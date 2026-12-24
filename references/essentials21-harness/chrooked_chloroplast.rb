@@ -10,6 +10,13 @@
 # those places, the damage calc's weather step included. The holder answers yes to Mega
 # Sol, and to nothing else, so it gets all of them, the AI's view too.
 #
+# A game without Mega Sol (Pokémon Revival, Essentials 21.1) asks no one by name; its
+# move code, damage calc and AI read user.effectiveWeather. There the holder's
+# effectiveWeather answers :Sun while it is the one acting, and the real weather
+# while another battler uses a move or the round ends, so a foe's Thunder, its own
+# sandstorm chip and the like still see the field (Chris, 2026-12-24: Revival).
+# Gated at the first call, after the game's data is loaded: inert where Mega Sol exists.
+#
 # Install, load order, the marker-gated oracle and the self-test registration at the
 # end: references/essentials21-harness/README.md. Its checks measure it.
 # ---------------------------------------------------------------------------
@@ -47,6 +54,54 @@ begin
           return true
         end
         chrooked_chloroplast_hasActiveAbility?(check_ability, ignore_fainted)
+      end
+    end
+  end
+  # No Mega Sol in the game: the holder's own weather is sun while it acts.
+  module ChrookedChloroplast
+    @acting = nil     # the battler whose move is being used now
+    @round_end = 0    # inside the end-of-round phase
+
+    class << self
+      attr_accessor :acting, :round_end
+
+      def native?
+        @native = !GameData::Ability.exists?(:MEGASOL) if @native.nil?
+        @native
+      end
+
+      def sunlit?(battler)
+        return false if !native? || @round_end > 0
+        return false if @acting && !@acting.equal?(battler)
+        battler.chrooked_chloroplast_hasActiveAbility?(:CHLOROPLAST)
+      end
+    end
+  end
+  Battle::Battler.class_eval do
+    unless method_defined?(:chrooked_chloroplast_effectiveWeather)
+      alias_method :chrooked_chloroplast_effectiveWeather, :effectiveWeather
+      def effectiveWeather
+        return :Sun if ChrookedChloroplast.sunlit?(self)
+        chrooked_chloroplast_effectiveWeather
+      end
+      alias_method :chrooked_chloroplast_pbUseMove, :pbUseMove
+      def pbUseMove(*args)
+        outer = ChrookedChloroplast.acting
+        ChrookedChloroplast.acting = self
+        chrooked_chloroplast_pbUseMove(*args)
+      ensure
+        ChrookedChloroplast.acting = outer
+      end
+    end
+  end
+  Battle.class_eval do
+    unless method_defined?(:chrooked_chloroplast_pbEndOfRoundPhase)
+      alias_method :chrooked_chloroplast_pbEndOfRoundPhase, :pbEndOfRoundPhase
+      def pbEndOfRoundPhase(*args)
+        ChrookedChloroplast.round_end += 1
+        chrooked_chloroplast_pbEndOfRoundPhase(*args)
+      ensure
+        ChrookedChloroplast.round_end -= 1
       end
     end
   end
@@ -101,7 +156,7 @@ begin
     without: [],
     fight: [:SOLARBEAM, :WEATHERBALL]
   }
-  ChrookedLog.line("[chrooked:chloroplast] installed: answers to Mega Sol by name")
+  ChrookedLog.line("[chrooked:chloroplast] installed: answers to Mega Sol by name; sun while acting where the game has none")
 rescue StandardError => e
   ChrookedLog.error("[chrooked:chloroplast] ERROR #{e.class}: #{e.message}")
 end
