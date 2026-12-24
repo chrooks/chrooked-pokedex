@@ -16,7 +16,7 @@
 #   - frostbitten mon takes its turn instead of losing it
 #   - its special move deals half damage; its physical move is unaffected
 #   - it loses 1/16 max HP at end of turn (Magic Guard exempt)
-#   - a Fire move it uses cures the status
+#   - a move that thaws its user (the :defrost flag) cures the status
 #   - Guts holder suffers no special damage penalty (mirrors burn)
 #   - Ice-types cannot be frostbitten (vanilla pbCanFreeze? already blocks them)
 
@@ -40,10 +40,10 @@ CHROOKED_STATUS_TURN_END[:FROZEN] = lambda { |battler, battle|
   battler.pbFaint if battler.isFainted?
 }
 
-# --- No turn skip, but keep the Fire-move thaw -----------------------------
+# --- No turn skip, but keep the thaw-move cure -----------------------------
 # The freeze block in pbTryUseMove (Battler.rb ~5723 on 14.0.20) is
 # `if self.status == :FROZEN` with no gate, and it sits inside a 200-line
-# method we must not redefine. So the prepend handles the Fire-move thaw
+# method we must not redefine. So the prepend handles the thaw-move cure
 # itself, then hides the status from the vanilla body for the duration of
 # that one call: @status is swapped to nil and restored in an ensure.
 #

@@ -265,9 +265,10 @@ SCENARIOS_ESSENTIALS21: dict[str, list[dict[str, object]]] = {
         {"stage": "A frostbitten Pokemon with Quick Feet uses Surf.", "select": {"case": "damage", "move": "SURF", "ability": "QUICKFEET", "source": "selftest"}, "expect": {"result": "NORMAL"}},
         {"stage": "A frostbitten Pokemon ends the round.", "select": {"case": "chip", "ability": "none", "source": "selftest"}, "expect": {"result": "CHIP"}},
         {"stage": "A frostbitten Pokemon with Magic Guard ends the round.", "select": {"case": "chip", "ability": "MAGICGUARD", "source": "selftest"}, "expect": {"result": "NONE"}},
-        # Any Fire-type move cures it (Chris, 2026-10-22); Ember is a plain one,
-        # with no thaw flag. The self-test also logs Flame Wheel, Scald and Tackle.
-        {"stage": "A frostbitten Pokemon uses Ember.", "select": {"case": "cure", "move": "EMBER", "source": "selftest"}, "expect": {"cured": "true"}},
+        # Only a move that thaws its user cures it (Chris, 2026-12-24); Ember is a
+        # plain Fire move, with no thaw flag. The self-test also logs Scald and Tackle.
+        {"stage": "A frostbitten Pokemon uses Flame Wheel.", "select": {"case": "cure", "move": "FLAMEWHEEL", "source": "selftest"}, "expect": {"cured": "true"}},
+        {"stage": "A frostbitten Pokemon uses Ember.", "select": {"case": "cure", "move": "EMBER", "source": "selftest"}, "expect": {"cured": "false"}},
         {"stage": "Frostbite is inflicted on an Ice-type.", "select": {"case": "immune", "target_types": "ICE", "source": "selftest"}, "expect": {"result": "IMMUNE"}},
     ],
     "fullmoon": [
