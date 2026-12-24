@@ -150,3 +150,18 @@ Battle::Battler.class_eval do
     true
   end if !method_defined?(:pbSuccessCheckAgainstTarget_CanHitSemiInvulnerableTarget?)
 end
+
+# A repair, not a name: Pokémon Revival's pbHasStatus? added a frostbite clause and
+# lost the stock last line, `@status == checkStatus`, so poisoned?, burned?, asleep?,
+# paralyzed? and frozen? answered false for a Pokemon in that status (Toxic Boost,
+# Flare Boost, Merciless, Venoshock, Dream Eater and Sleep Talk never saw it). This
+# restores the stock answer after the game's own; on an engine that already gives
+# it (Nova, stock 21.1) the extra test changes nothing.
+Battle::Battler.class_eval do
+  unless method_defined?(:chrooked_compat_pbHasStatus?)
+    alias_method :chrooked_compat_pbHasStatus?, :pbHasStatus?
+    def pbHasStatus?(checkStatus)
+      chrooked_compat_pbHasStatus?(checkStatus) || @status == checkStatus
+    end
+  end
+end
