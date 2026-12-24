@@ -61,7 +61,9 @@ MenuHandlers.add(:options_menu, :chrooked_redux, {
   "page"        => :gameplay,
   "name"        => _INTL("Redux Mode"),
   "order"       => 80,
-  "type"        => :array,
+  # Essentials 21.1 (Revival) builds each row with hash["type"].new;
+  # 21.99 (Nova) has no EnumOption and reads the :array symbol.
+  "type"        => (defined?(EnumOption) ? EnumOption : :array),
   "parameters"  => [_INTL("Off"), _INTL("On")],
   "description" => _INTL("Choose whether every Pokémon in battle has all of its species' abilities at once."),
   "get_proc"    => proc { next $PokemonSystem.chrooked_redux },
