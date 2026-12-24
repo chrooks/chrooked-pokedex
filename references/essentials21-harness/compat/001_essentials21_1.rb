@@ -165,3 +165,14 @@ Battle::Battler.class_eval do
     end
   end
 end
+
+# A repair: canon Thermal Exchange cannot be burned (Gen 9). Revival's only cures a
+# burn after it lands (StatusCure); the Ruleset's Thermal Exchange keeps the game's
+# own burn immunity, so a game without one gets the canon one. Inert where it exists.
+if Battle::AbilityEffects::StatusImmunity[:THERMALEXCHANGE].nil?
+  Battle::AbilityEffects::StatusImmunity.add(:THERMALEXCHANGE,
+    proc { |ability, battler, status|
+      next true if status == :BURN
+    }
+  )
+end
