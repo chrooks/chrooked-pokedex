@@ -18,10 +18,10 @@ effects:
     trigger: turn-order
     when: "a frostbitten Pokemon tries to act"
     effect: "let the move proceed; no turn-skip and no random thaw roll"
-  - summary: "A Fire move the holder uses clears the frostbite."
+  - summary: "A move that thaws its user clears the frostbite."
     trigger: on-hit
-    when: "the frostbitten holder uses any Fire-type move, or a move that can thaw its user"
-    effect: "cure the status before the move resolves"
+    when: "the frostbitten holder uses a move that can thaw its user (Flame Wheel, Scald, Steam Eruption...)"
+    effect: "cure the status before the move resolves; any other move, a plain Fire move included, leaves it"
 test_cases:
   - given: "a frostbitten Pokemon takes its turn"
     expect: "it acts normally — it never loses the turn the way freeze made it"
@@ -37,18 +37,22 @@ test_cases:
     expect: "it loses 1/16 of its maximum HP, the same fraction burn deals"
   - given: "a frostbitten Pokemon with a Magic Guard family ability ends its turn"
     expect: "no chip damage"
-  - given: "a frostbitten Pokemon uses a Fire-type move"
+  - given: "a frostbitten Pokemon uses a move that thaws its user (Flame Wheel or Scald)"
     expect: "the frostbite is cured"
+  - given: "a frostbitten Pokemon uses a Fire move that does not thaw its user (Ember)"
+    expect: "the frostbite stays"
   - given: "an Ice-type Pokemon is hit by Flash Freeze"
     expect: "nothing happens — Ice-types are immune to frostbite"
 notes:
   - "This is a reskin, not a rename. The engine keeps its :FROZEN symbol; only behavior and text change. Renaming would touch 46 references across 15 script files plus healing items, battle clauses, the AI, and save compatibility for any currently-frozen Pokemon."
   - "Freeze ceases to exist. Frostbite occupies its slot, which is why every freeze move now inflicts frostbite instead."
   - "Cure widened 2026-10-22 (Chris, settling the effect vs test-case wording): any Fire-type move the holder uses cures it, not only the moves that thaw their user. Those (Scald, Steam Eruption...) still cure it too."
+  - "Cure narrowed 2026-12-24 (Chris, adopting Pokémon Revival's built-in rule): only a move that thaws its user cures it. A plain Fire move (Ember, Flamethrower) no longer does. Reverses the 2026-10-22 widening."
+  - "Pokémon Revival (Essentials 21.1) has its own frostbite, :FROSTBITE, behind Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE. There the port turns that setting on and keeps the game's status instead of reskinning :FROZEN, adding only the Guts and Quick Feet exemption the game lacks."
   - "Rejuv 14.0.1x shipped its own frostbite gated behind Nevermelting Hail (state.effects[:NeverMeltIce]); 14.0.20 deleted it (2026-09-05 update), so the mod now implements all three effects itself instead of ungating the engine's."
   - "The chip is 1/16 so it matches burn, per the Ruleset decision that frostbite mirrors burn."
   - "Guts already grants its x1.5 Attack on any status, so only the damage-penalty exemption is new code."
   - "The Suicune Crest is exempt from all three effects in Rejuv. Left exactly as found."
 engine_hints:
-  rejuv: "14.0.20: the freeze block in Battler.rb pbTryUseMove (~5723) is `if self.status == :FROZEN` with no gate, inside a ~200-line method that must not be redefined. chrooked_frostbite.rb prepends pbTryUseMove: it does the Fire-move thaw itself, then swaps @status to nil around super (ivar, not the setter — `status=` has Truant/Petrified side effects) and restores it in an ensure. The damage penalty and the 1/16 chip go through CHROOKED_STATUS_DAMAGE_MODS / CHROOKED_STATUS_TURN_END in the core; neither checks NeverMeltIce any more because vanilla no longer handles that case. Text lives in prepends of pbFreeze and pbContinueStatus in Battle_Effects.rb."
+  rejuv: "14.0.20: the freeze block in Battler.rb pbTryUseMove (~5723) is `if self.status == :FROZEN` with no gate, inside a ~200-line method that must not be redefined. chrooked_frostbite.rb prepends pbTryUseMove: it does the thaw-move cure itself (canThawUser?, the :defrost flag), then swaps @status to nil around super (ivar, not the setter — `status=` has Truant/Petrified side effects) and restores it in an ensure. The damage penalty and the 1/16 chip go through CHROOKED_STATUS_DAMAGE_MODS / CHROOKED_STATUS_TURN_END in the core; neither checks NeverMeltIce any more because vanilla no longer handles that case. Text lives in prepends of pbFreeze and pbContinueStatus in Battle_Effects.rb."
   essentials: "Vanilla Essentials has no equivalent. Implement frostbite as its own status, or reskin FREEZE the same way: drop the turn-skip in pbTryUseMove, halve special damage in pbCalcDamage unless the attacker has Guts, and add a 1/16 end-of-round chip alongside the burn one."

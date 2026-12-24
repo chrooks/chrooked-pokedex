@@ -1525,3 +1525,8 @@ Gets Roost, Tailwind, U-Turn, Hurricane at end of learnset
 ## 2026-10-27 — Slowbro
 
 - **Direction:** Designed with Slowking. The numbed shell wall: Shell Armor / Unaware / Regenerator (Redux stack). BST 510. Slowpoke mirrors Slowbro. Chris: give it Teleport.; The design axis is the Shellder-tail symbiosis and enforced passivity: a creature that is constitutionally slow and pain-free, dragged into activity only by an external parasite/partner, with every ability and move radiating outward from that reluctant, numbed, coastal-predator identity.
+
+## 2026-12-24 — Frostbite cure narrowed to thawing moves
+
+- **Direction:** adopt Pokémon Revival's built-in cure rule. Only a move that thaws its user (Flame Wheel, Scald, Steam Eruption...) cures frostbite; a plain Fire move (Ember, Flamethrower) no longer does. Reverses the 2026-10-22 widening. Applies to every Target.
+- **Revival:** keeps its own `:FROSTBITE` status; the port adds only the Guts and Quick Feet exemption from the special-damage halving, which the game lacks.
