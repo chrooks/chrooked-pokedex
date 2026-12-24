@@ -59,9 +59,24 @@ unless defined?(ChrookedLog)
   end
 end
 
-# A game with its own frostbite (Pokémon Revival) needs none of this: its setting turns
-# every freeze into it. It registers the status only when the setting is on at boot.
+# A game with its own frostbite (Pokémon Revival, Essentials 21.1) keeps it: its
+# setting turns every freeze into :FROSTBITE, which already never costs a turn,
+# chips 1/16 (Magic Guard exempt) and is cured by a move that thaws its user. The
+# port turns that setting on and adds only what the Ruleset says and the game lacks
+# (Chris, 2026-12-24):
+#   N1. Guts and Quick Feet exempt the holder from the special-damage halving. The
+#       game halves in pbCalcDamageMults_Status (Deluxe Battle Kit) or, without the
+#       kit, in pbCalcDamageMultipliers; the wrapper undoes the halving for them.
+#       The AI's estimate (calc_status_condition_mults) gets the same exemption.
+#   N2. A move that thaws its user cures it before the move resolves, as the spec
+#       says. The game cures only after the move (pbEffectsAfterMove), so its first
+#       hit would still be halved; a wrapper on pbTryUseMove cures it first.
+#   N3. Ice types are immune. Revival's pbCanInflictStatus? turns :FROZEN into
+#       :FROSTBITE before its type check, which only knows :FROZEN, so Ice types
+#       could be frostbitten; a wrapper restores the immunity.
 module ChrookedFrostbite
+  EXEMPT = [:GUTS, :QUICKFEET].freeze
+
   def self.use_native
     return false if !defined?(Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE)
     if !Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE
@@ -73,8 +88,80 @@ module ChrookedFrostbite
         :id => :FROSTBITE, :name => _INTL("Frostbite"), :animation => "Frozen", :icon_position => 4
       })
     end
-    ChrookedLog.line("[chrooked:frostbite] the game's own frostbite is on; port not needed")
+    install_native
+    ChrookedLog.line("[chrooked:frostbite] the game's own frostbite is on; Guts/Quick Feet " \
+                     "exemption, pre-move thaw cure and Ice immunity installed")
     true
+  rescue StandardError => e
+    ChrookedLog.error("[chrooked:frostbite] ERROR #{e.class}: #{e.message}")
+    true
+  end
+
+  def self.install_native
+    # N1, the battle: undo the game's halving for an exempt holder.
+    Battle::Move.class_eval do
+      target = method_defined?(:pbCalcDamageMults_Status) ? :pbCalcDamageMults_Status : :pbCalcDamageMultipliers
+      orig = :"chrooked_frostbite_native_#{target}"
+      unless method_defined?(orig)
+        alias_method orig, target
+        define_method(target) do |user, target_b, numTargets, type, baseDmg, multipliers|
+          send(orig, user, target_b, numTargets, type, baseDmg, multipliers)
+          if user.status == :FROSTBITE && specialMove? && user.hasActiveAbility?(ChrookedFrostbite::EXEMPT)
+            multipliers[:final_damage_multiplier] *= 2
+          end
+        end
+      end
+    end
+    # N1, the AI's estimate (only where the kit's AI refactor exists).
+    if defined?(Battle::AI::AIMove) && Battle::AI::AIMove.method_defined?(:calc_status_condition_mults)
+      Battle::AI::AIMove.class_eval do
+        unless method_defined?(:chrooked_frostbite_native_calc_status_condition_mults)
+          alias_method :chrooked_frostbite_native_calc_status_condition_mults, :calc_status_condition_mults
+          def calc_status_condition_mults(user, target, base_dmg, calc_type, is_critical, multipliers)
+            chrooked_frostbite_native_calc_status_condition_mults(user, target, base_dmg, calc_type, is_critical, multipliers)
+            if @ai.trainer.high_skill? && user.status == :FROSTBITE && specialMove?(calc_type) &&
+               user.has_active_ability?(ChrookedFrostbite::EXEMPT)
+              multipliers[:final_damage_multiplier] *= 2
+            end
+          end
+        end
+      end
+    end
+    # N3: Ice types cannot be frostbitten.
+    Battle::Battler.class_eval do
+      unless method_defined?(:chrooked_frostbite_native_pbCanInflictStatus?)
+        alias_method :chrooked_frostbite_native_pbCanInflictStatus?, :pbCanInflictStatus?
+        def pbCanInflictStatus?(newStatus, user, showMessages, move = nil, ignoreStatus = false)
+          if [:FROZEN, :FROSTBITE].include?(newStatus) && !fainted? && self.status == :NONE && pbHasType?(:ICE)
+            @battle.pbDisplay(_INTL("No afecta a {1}...", pbThis(true))) if showMessages
+            return false
+          end
+          chrooked_frostbite_native_pbCanInflictStatus?(newStatus, user, showMessages, move, ignoreStatus)
+        end
+      end
+    end
+    # N2: a thawing move cures it before the move resolves.
+    Battle::Battler.class_eval do
+      unless method_defined?(:chrooked_frostbite_native_pbTryUseMove)
+        alias_method :chrooked_frostbite_native_pbTryUseMove, :pbTryUseMove
+        def pbTryUseMove(choice, move, specialUsage, skipAccuracyCheck)
+          if @status == :FROSTBITE && move.thawsUser?
+            pbCureStatus(false)
+            @battle.pbDisplay(_INTL("¡{1} se calentó!", pbThis))
+          end
+          chrooked_frostbite_native_pbTryUseMove(choice, move, specialUsage, skipAccuracyCheck)
+        end
+      end
+    end
+    ($chrooked_selftest_cases ||= {})["frostbite"] = {
+      ability: nil, user: :NUMEL, foe: :SNORLAX, neutral: true, status: :FROSTBITE,
+      turn: [[:TACKLE, 50]],
+      status_damage: [[:SURF, nil], [:TACKLE, nil], [:SURF, :GUTS], [:SURF, :QUICKFEET]],
+      chip: [nil, :MAGICGUARD],
+      cure: [:EMBER, :FLAMEWHEEL, :SCALD, :TACKLE],
+      immune: [[:ICE], [:NORMAL]],
+      calc: [], without: [], fight: []
+    }
   end
 end
 
