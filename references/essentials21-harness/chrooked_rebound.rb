@@ -41,11 +41,12 @@ begin
   ChrookedLog.line("[chrooked:rebound] load prior_on_being_hit=#{!Battle::AbilityEffects::OnBeingHit[:REBOUND].nil?}")
   Battle::AbilityEffects::OnBeingHit.add(:REBOUND,
     proc { |ability, user, target, move, battle|
-      next if !user || !move.pbContactMove?(user) || !user.affectedByContactEffect?
+      next if !user || !move.pbContactMove?(user)
       next if target.damageState.substitute
       recoil = 0
       battle.pbShowAbilitySplash(target)
-      if user.takesIndirectDamage?
+      # Pads and Magic Guard block only the recoil; Defense rises either way.
+      if user.affectedByContactEffect? && user.takesIndirectDamage?
         recoil = [target.damageState.hpLost / 4, 1].max
         battle.scene.pbDamageAnimation(user)
         user.pbReduceHP(recoil, false)
