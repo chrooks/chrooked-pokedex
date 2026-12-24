@@ -39,6 +39,7 @@ export function RedesignDeck({ entries, onExit }: Props) {
   const [sending, setSending] = useState<readonly string[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+  const [fetchingFor, setFetchingFor] = useState<string | null>(null);
   const saves = useRef<Promise<unknown>>(Promise.resolve());
 
   // --- the queue ----------------------------------------------------------- //
@@ -74,7 +75,9 @@ export function RedesignDeck({ entries, onExit }: Props) {
     return () => controller.abort();
   }, []);
   const moves = useMemo(() => rosterMap(roster?.moves ?? []), [roster]);
-  const abilities = useMemo(() => rosterMap(roster?.abilities ?? []), [roster]);
+  const abilities = useMemo(() => rosterMap(roster?.abilities.map((ability) => ability.name) ?? []), [roster]);
+
+  const about = useMemo(() => new Map(roster?.abilities.map((a) => [a.name, a.description])), [roster]);
 
   // --- open and move on ---------------------------------------------------- //
   const waiting = new Set(held === null ? sending : [...sending, held.id]);
@@ -184,6 +187,19 @@ export function RedesignDeck({ entries, onExit }: Props) {
         (error: unknown) => setProblem(`Your edit is not saved: ${messageOf(error)}`),
       );
   }
+  // Its own flag, not `run`: the wait is long, and editing and saving stay open.
+  async function moreAbilities(item: Redesign) {
+    setFetchingFor(item.id);
+    setProblem(null);
+    try {
+      const { ability_options } = await redesignApi.moreAbilities(item.id);
+      setItems((list) => (list ?? []).map((i) => (i.id === item.id ? { ...i, ability_options } : i)));
+    } catch (error) {
+      setProblem(`${item.name}: ${messageOf(error)}`);
+    } finally {
+      setFetchingFor(null);
+    }
+  }
   const dropDraft = (id: string) => setDrafts(({ [id]: _gone, ...rest }) => rest);
 
   async function confirm(item: Redesign) {
@@ -288,7 +304,8 @@ export function RedesignDeck({ entries, onExit }: Props) {
             ) : (
               <Work
                 item={current} group={groupOf(current, waiting)} entries={entries} isWide={isWide}
-                isWorking={isWorking} draft={draftOf(current)} moves={moves} abilities={abilities}
+                isWorking={isWorking} draft={draftOf(current)} moves={moves} abilities={abilities} about={about}
+                isFetchingOptions={fetchingFor !== null} onMoreOptions={() => void moreAbilities(current)}
                 onPick={(direction) => hold(current, "/pick", { direction })}
                 onWords={(words) => {
                   const draft = draftOf(current);
@@ -323,7 +340,7 @@ export function RedesignDeck({ entries, onExit }: Props) {
         )}
       </div>
       <datalist id="rd-moves">{roster?.moves.map((name) => <option key={name} value={name} />)}</datalist>
-      <datalist id="rd-abilities">{roster?.abilities.map((name) => <option key={name} value={name} />)}</datalist>
+      <datalist id="rd-abilities">{roster?.abilities.map(({ name, description }) => <option key={name} value={name}>{description}</option>)}</datalist>
     </div>
   );
 }
@@ -359,6 +376,9 @@ interface WorkProps {
   onSkip: () => void;
   onLeave: () => void;
   onReopen: () => void;
+  about: ReadonlyMap<string, string>;
+  isFetchingOptions: boolean;
+  onMoreOptions: () => void;
   onEdit: (draft: Draft) => void;
   onReset: () => void;
   onConfirm: () => void;
@@ -366,6 +386,7 @@ interface WorkProps {
 
 function Work({
   item, group, entries, isWide, isWorking, draft, moves, abilities,
+  about, isFetchingOptions, onMoreOptions,
   onPick, onWords, onDraft, onSkip, onLeave, onReopen, onEdit, onReset, onConfirm,
 }: WorkProps) {
   const [words, setWords] = useState("");
@@ -453,7 +474,8 @@ function Work({
           <div className="rd-table" data-kit="true">
             <KitView
               title={item.choice?.headline ?? "Finished kit"} draft={draft} built={item.built} hand={item.hand}
-              today={item.today}
+              today={item.today} about={about} options={item.ability_options} isWide={isWide}
+              isFetchingOptions={isFetchingOptions} onMoreOptions={isReady && isRosterReady ? onMoreOptions : undefined}
               moves={isRosterReady ? moves : rosterMap(draft.learnset.map((r) => r.move))}
               abilities={isRosterReady ? abilities : rosterMap(SLOTS.flatMap((slot) => draft.abilities[slot] ?? []))}
               isEditing={isReady && isRosterReady && (isWide || isEditing)}
@@ -461,10 +483,9 @@ function Work({
               onDone={isWide ? undefined : () => setIsEditing(false)}
               onChange={onEdit} onReset={onReset}
             />
-            {isWide && item.today !== null && <TodayColumn today={item.today} hasMoves />}
           </div>
         )}
-        {!isWide && item.today !== null && group !== "building" && (
+        {!isWide && !hasKit && item.today !== null && group !== "building" && (
           <details className="rd-details">
             <summary>Your design today</summary>
             <TodayColumn today={item.today} hasMoves />

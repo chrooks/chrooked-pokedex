@@ -12,8 +12,10 @@ on the line's final stage, and gyarados already has one there.
 from __future__ import annotations
 
 import dataclasses
+import logging
 import re
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable
@@ -21,10 +23,12 @@ from typing import Any, Callable
 from fastapi import APIRouter, BackgroundTasks, Body, HTTPException
 
 from . import crud as crudmod
-from . import design_queue, design_realize
+from . import design_propose, design_queue, design_realize
 from . import dex as dexmod
 from .design_store import DesignError, DesignRecord, DesignStore
 from .learnset_skeleton import _fuel_table, _matches, is_battle_gimmick
+
+logger = logging.getLogger(__name__)
 
 CLOSED_SCOPE = "target:closed"
 CLOSED_LABEL = "Closed games (shared redesigns)"
@@ -34,6 +38,7 @@ STAT_MAX = 255
 LEVEL_MAX = 100
 MAX_TOKENS = 6000
 ATTEMPTS = 2  # one retry that names what was wrong
+MAX_OPTIONS = 8
 MIN_DIRECTIONS, MAX_DIRECTIONS = 2, 3
 BUSY = ("drafting", "building")
 
@@ -66,6 +71,7 @@ class RedesignRecord:
     today: dict[str, Any] | None = None
     directions: list[dict[str, Any]] = field(default_factory=list)
     choice: dict[str, Any] | None = None
+    ability_options: list[dict[str, Any]] = field(default_factory=list)
     built: dict[str, Any] | None = None
     kit: dict[str, Any] | None = None
     built_hand: dict[str, Any] = field(default_factory=lambda: dict(NO_HAND))
@@ -254,6 +260,11 @@ _DIRECTION = _obj({
     "gives_up": {**_TEXT, "description": "at most 10 words: what this direction loses"},
     "moves": {**_NAMES, "description": "8 to 14 level-up moves that define this direction"},
 })
+_OPTIONS = _obj({"abilities": {"type": "array", "items": _obj({
+    "name": _TEXT, "slot": {"type": "string", "enum": list(SLOTS)},
+    "why": {**_TEXT, "description": "at most 18 words: the profile fact or kept move it rests on"},
+    "but": {**_TEXT, "description": "at most 10 words: the main drawback"},
+})}})
 _CHANGE = _obj({
     "abilities": _SLOTS, "stats": _SPREAD, "remove": _NAMES,
     "put": {"type": "array", "items": _obj({"move": _TEXT, "level": {"type": "integer"}}),
@@ -440,6 +451,43 @@ def _direction_from_words(record: RedesignRecord, words: str, work: _Work, provi
     )
 
 
+def _ability_options(record: RedesignRecord, chosen: dict[str, Any], taken: list[str], work: _Work,
+                     provider: Any, lore: Any) -> list[dict[str, Any]]:
+    """Runner-up abilities for one direction, argued like the blind design's section A:
+    each rests on a lore fact about the creature or on a move the kit keeps."""
+    design = DesignRecord(id=record.id, line=record.line, forms=record.forms)
+    try:
+        profile = design_propose.build_line_profile(design, work.snapshot, work.view, lore, provider)
+    except Exception as error:  # noqa: BLE001 — lore sharpens the list; it is not required
+        logger.warning("redesign %s: ability options without lore: %s", record.id, error)
+        profile = "(no lore available)"
+    used = {n.casefold() for n in taken}
+
+    def check(reply: dict[str, Any]) -> list[dict[str, Any]]:
+        known, good = _by_key([a["name"] for a in work.abilities]), {}
+        for raw in reply.get("abilities") or []:
+            key = str(raw.get("name") or "").strip().casefold()
+            if key in known and key not in used and raw.get("slot") in SLOTS:
+                good.setdefault(key, {"name": known[key], "slot": raw["slot"],
+                                      "why": str(raw.get("why") or "").strip(), "but": str(raw.get("but") or "").strip()})
+        if not good:
+            raise DesignError(422, "name pool abilities that are not already taken")
+        return list(good.values())[:MAX_OPTIONS]
+
+    return _ask(
+        provider, _pools_text(work.moves, work.abilities),
+        f"What the creature is:\n{profile}\n\n{_today_text(record.name, record.today)}\n\n"
+        f"Chosen direction: {chosen['headline']}. Keeps {chosen['keeps']}. Stats {chosen['stats']}. "
+        f"Moves: {', '.join(chosen['moves'])}.\nAlready taken, do not repeat: {', '.join(taken)}.\n\n"
+        f"Propose {MAX_OPTIONS} more abilities the designer could swap in, clearly different from each other. "
+        "Rest about half on what the creature is and half on what the lost abilities did or the moves use. "
+        "Each must do something for this direction in battle. Skip abilities that only work for one "
+        "species or form, and any legendary's own ability. Say a move is boosted only when its pool line "
+        "shows the flag or effect the ability needs. Say which slot each fits.",
+        _OPTIONS, check,
+    )
+
+
 def _as_design(record: RedesignRecord, abilities: dict[str, str | None], stats: dict[str, int], moves: list[str] = (),
                axis: str = "", notes: str = "") -> DesignRecord:
     """The batch pipeline's record shape, so its kit builder and stat scaling are reused.
@@ -461,16 +509,25 @@ def run_build(ctx: Any, store: RedesignStore, record_id: str, direction: dict[st
         work = _load(ctx, [*record.line, *record.forms])
         provider = ctx.llm_provider()
         chosen = direction or _direction_from_words(record, words, work, provider)
-        preview = design_realize.realize(
-            _as_design(record, chosen["abilities"], chosen["stats"], chosen["moves"],
-                       chosen["headline"], f"Keep: {chosen['keeps']}. {words}".strip()),
-            work.snapshot, work.view, provider, ctx.lore_provider(work.snapshot, "blind"),
-        )
+        lore = ctx.lore_provider(work.snapshot, "blind")
+        with ThreadPoolExecutor(max_workers=1) as pool:  # beside the kit, so the wait does not grow
+            extra = pool.submit(_ability_options, record, chosen, [n for n in chosen["abilities"].values() if n],
+                                work, provider, lore)
+            preview = design_realize.realize(
+                _as_design(record, chosen["abilities"], chosen["stats"], chosen["moves"],
+                           chosen["headline"], f"Keep: {chosen['keeps']}. {words}".strip()),
+                work.snapshot, work.view, provider, lore,
+            )
+        try:
+            options = extra.result()
+        except Exception as error:  # noqa: BLE001 — the kit stands; the screen can ask again
+            logger.warning("redesign %s: no ability options: %s", record_id, error)
+            options = []
         kit = validate_kit(
             {"abilities": chosen["abilities"], "stats": chosen["stats"], "learnset": preview["learnset"]["rows"]},
             work.moves, work.abilities,
         )
-        store.update(record_id, ("building",), state="ready", error=None, choice=chosen,
+        store.update(record_id, ("building",), state="ready", error=None, choice=chosen, ability_options=options,
                      built=kit, kit=kit, built_hand=dict(NO_HAND), hand=dict(NO_HAND))
     except Exception as error:  # noqa: BLE001
         store.update(record_id, ("building",), state="pick", error=_message(error))
@@ -605,9 +662,9 @@ def build_router(ctx: Any) -> APIRouter:
         return [recovered(r).as_dict() for r in sorted(store.list(), key=lambda r: (r.order, r.id))]
 
     @router.get("/roster")
-    def roster() -> dict[str, list[str]]:
+    def roster() -> dict[str, list[Any]]:
         work = _load(ctx)
-        return {"moves": [m["move"] for m in work.moves], "abilities": [a["name"] for a in work.abilities]}
+        return {"moves": [m["move"] for m in work.moves], "abilities": [{"name": a["name"], "description": a.get("description") or ""} for a in work.abilities]}
 
     @router.post("/{species_id}")
     def add(species_id: str, background: BackgroundTasks) -> dict[str, Any]:
@@ -667,6 +724,24 @@ def build_router(ctx: Any) -> APIRouter:
         def go() -> dict[str, Any]:
             record = store.get(record_id)
             return store.update(record_id, ("ready",), kit=record.built, hand=record.built_hand, error=None).as_dict()
+        return _http(go)
+
+    @router.post("/{record_id}/abilities")
+    def more_abilities(record_id: str) -> dict[str, Any]:
+        """Add more ability candidates to the list. The kit itself is not touched."""
+        def go() -> dict[str, Any]:
+            record = store.get(record_id)
+            if record.state != "ready" or record.choice is None:
+                raise DesignError(409, f"{record.name} has no kit to suggest abilities for.")
+            work = _load(ctx)
+            offered = [o["name"] for o in record.ability_options]
+            taken = [n for kit in (record.built, record.kit) for n in kit["abilities"].values() if n]
+            found = _ability_options(record, record.choice, list(dict.fromkeys([*taken, *offered])), work,
+                                     ctx.llm_provider(), ctx.lore_provider(work.snapshot, "blind"))
+            names = {n.casefold() for n in offered}
+            now = store.get(record_id).ability_options
+            return store.update(record_id, ("ready",),
+                                ability_options=[*now, *(f for f in found if f["name"].casefold() not in names)]).as_dict()
         return _http(go)
 
     @router.post("/{record_id}/change")

@@ -37,7 +37,8 @@ def _snapshot() -> dict[str, Any]:
     snap["moves"]["tackle"]["flags"] = ["contact"]
     for cid, name in (("dragonclaw", "Dragon Claw"), ("aquatail", "Aqua Tail"), ("bodyslam", "Body Slam")):
         snap["moves"][cid] = _move(cid, name, "Dragon", 80)
-    snap["abilities"]["hydration"] = {"chrooked_id": "hydration", "name": "Hydration", "description": "x", "aka": {}}
+    for cid, name in (("hydration", "Hydration"), ("damp", "Damp")):
+        snap["abilities"][cid] = {"chrooked_id": cid, "name": name, "description": "x", "aka": {}}
     return snap
 
 
@@ -136,6 +137,22 @@ def test_a_working_ability_keeps_its_slot(env):
     llm.replies = [{"directions": [_direction(abilities={**ABILITIES, "secondary": "Sap Sipper", "primary": "Hydration", "hidden": "Sap Sipper"})] * 2}]
     client.post("/api/redesign/goodra")
     assert [d["abilities"]["secondary"] for d in _rec(client)["directions"]] == ["Gooey", "Gooey"]
+
+
+def test_ability_options_skip_what_is_used_and_leave_the_kit_alone(env):
+    client, llm, _ = env
+    before = _ready(client, llm)  # the scripted model had no options reply: the kit still stands
+    assert before["state"] == "ready" and before["ability_options"] == []
+    option = {"slot": "hidden", "why": "It is a slug.", "but": "Slow."}
+    used = {**before["kit"], "abilities": {"primary": "Gooey", "secondary": None, "hidden": None}}
+    client.put("/api/redesign/goodra/kit", json=used)
+    llm.replies = [{"abilities": [{"name": n, **option} for n in ("Gooey", "Mud Form", "Hydration")]}] * 2
+    assert client.post("/api/redesign/goodra/abilities").status_code == 502  # all taken or custom
+    first = next(a["name"] for a in client.get("/api/redesign/roster").json()["abilities"] if a["name"] not in ABILITIES.values())
+    llm.replies = [{"abilities": [{"name": n, **option} for n in ("Gooey", first.upper(), first)]}]
+    rec = client.post("/api/redesign/goodra/abilities").json()
+    assert rec["ability_options"] == [{"name": first, **option}]
+    assert rec["kit"]["abilities"]["primary"] == "Gooey" and rec["hand"]["abilities"]
 
 
 def test_an_empty_slot_is_saved_as_the_primary(env):
@@ -258,7 +275,7 @@ def test_words_become_a_direction_of_their_own(env):
     client.post("/api/redesign/goodra/pick", json={"words": "make it a wall"})
     rec = _rec(client)
     assert rec["choice"]["headline"] == "Wall" and rec["kit"]["abilities"]["primary"] == "Hydration"
-    assert "make it a wall" in llm.prompts[-1]["user"]
+    assert any("make it a wall" in p["user"] for p in llm.prompts)
 
 
 def test_no_route_holds_the_event_loop(env):

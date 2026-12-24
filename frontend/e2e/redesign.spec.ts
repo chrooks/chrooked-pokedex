@@ -15,6 +15,7 @@ const mon = (id: string, name: string, state: string) => ({
   today: { types: ["Ghost", "Poison"], stats, abilities: [{ slot: "primary", name: "Medium", description: "Contact moves use Sp. Atk.", custom: true }],
     learnset: [{ level: 1, move: "Hypnosis", custom: false, broken: false }, { level: 16, move: "Lick", custom: false, broken: true }] },
   directions: [direction("Special ghost"), direction("Physical brawler")],
+  ability_options: [{ name: "Infiltrator", slot: "hidden", why: "Slips through walls.", but: "No power." }],
   choice: state === "ready" ? direction("Special ghost") : null,
   built: state === "ready" ? kit : null, kit: state === "ready" ? kit : null,
   hand: { abilities: [], stats: [], moves: [], removed: [] },
@@ -29,7 +30,7 @@ async function openDeck(page: Page) {
     if (!path.startsWith("/api/redesign")) return route.fulfill({ json: [] });
     if (path === "/api/redesign") return route.fulfill({ json: items });
     if (path.endsWith("/roster"))
-      return route.fulfill({ json: { moves: ["Shadow Ball", "Hypnosis", "Hex", "Dark Pulse"], abilities: ["Cursed Body", "Levitate"] } });
+      return route.fulfill({ json: { moves: ["Shadow Ball", "Hypnosis", "Hex", "Dark Pulse"], abilities: ["Cursed Body", "Levitate", "Infiltrator"].map((name) => ({ name, description: `${name} text` })) } });
     sent.push({ url: path, body: request.postDataJSON() });
     const item = items.find((i) => path.includes(i.id))!;
     if (path.endsWith("/pick") || path.endsWith("/change")) item.state = "building";
@@ -89,6 +90,18 @@ test.describe("phone", () => {
     await page.goBack();
     await expect(page.getByRole("navigation", { name: "Queue" })).toBeVisible();
   });
+});
+
+test("desk: the same move shares a line, and an option drops into a slot", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sent = await openDeck(page);
+  await page.getByRole("button", { name: "Reuniclus" }).click();
+  const line = page.locator(".rd-moves li", { has: page.locator('input[value="Hypnosis"]') });
+  await expect(line.locator(".rd-was")).toContainText("Hypnosis");
+  await page.getByRole("group", { name: "Use Infiltrator as" }).getByRole("button", { name: "Primary" }).click();
+  await expect(page.getByLabel("Primary ability")).toHaveValue("Infiltrator");
+  await expect(page.getByRole("group", { name: "Use Cursed Body as" })).toBeVisible(); // swapped out, still on offer
+  await expect.poll(() => sent.map((s) => s.url)).toEqual(["/api/redesign/reuniclus/kit"]);
 });
 
 test("desk: number keys pick, but not while typing", async ({ page }) => {

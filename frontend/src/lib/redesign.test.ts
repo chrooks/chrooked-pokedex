@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addRow, editCount, editRow, groupOf, kitProblem, nextIn, removeRow, rosterMap, toDraft, toKit, whatBroke,
+  addRow, alignMoves, editCount, editRow, groupOf, kitProblem, nextIn, putAbility, removeRow, rosterMap, toDraft, toKit, whatBroke,
   type Kit, type Redesign,
 } from "./redesign";
 
@@ -10,7 +10,7 @@ const kit: Kit = {
   learnset: [{ level: 1, move: "Hypnosis" }, { level: 26, move: "Hex" }],
 };
 const mon = (id: string, state: Redesign["state"], over: Partial<Redesign> = {}): Redesign => ({
-  id, name: id, state, lost: [], broken_moves: [], attack_count: 0, today: null, directions: [], choice: null,
+  id, name: id, state, lost: [], broken_moves: [], attack_count: 0, today: null, directions: [], choice: null, ability_options: [],
   built: null, kit: null, hand: { abilities: [], stats: [], moves: [], removed: [] }, left_as_is: false,
   error: null, ...over,
 });
@@ -32,6 +32,24 @@ describe("queue", () => {
       "Medium and Vampiric do not work in closed games. 1 of 22 attacks are lost or weaker.",
     );
   });
+});
+
+it("lines moves up: same move together, near levels facing, the rest alone", () => {
+  const row = (level: number, move: string) => ({ level, move });
+  const lines = alignMoves(
+    [row(0, "Shadow Ball"), row(1, "Confuse Ray"), row(1, "Hypnosis"), row(14, "Smog"), row(30, "Hex")],
+    [row(0, "Shadow Ball"), row(1, "Hypnosis"), row(16, "Lick"), row(26, "Hex"), row(60, "Knock Off")],
+  );
+  expect(lines.map(([a, b]) => [a?.move, b?.move])).toEqual([
+    ["Shadow Ball", "Shadow Ball"], ["Confuse Ray", undefined], ["Hypnosis", "Hypnosis"],
+    ["Smog", "Lick"], ["Hex", "Hex"], [undefined, "Knock Off"],
+  ]);
+});
+
+it("puts an ability in a slot, trading places when it is already used", () => {
+  const slots = { primary: "A", secondary: "B", hidden: null };
+  expect(putAbility(slots, "hidden", "C")).toEqual({ primary: "A", secondary: "B", hidden: "C" });
+  expect(putAbility(slots, "primary", "B")).toEqual({ primary: "B", secondary: "A", hidden: null });
 });
 
 describe("kit draft", () => {

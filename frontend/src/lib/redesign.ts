@@ -33,6 +33,13 @@ export interface Direction {
   keeps: string;
   gives_up: string;
 }
+/** A runner-up ability the model argued for. The designer can drop it in any slot. */
+export interface AbilityOption {
+  name: string;
+  slot: Slot;
+  why: string;
+  but: string;
+}
 export interface Today {
   types: string[];
   stats: Record<StatKey, number>;
@@ -49,6 +56,7 @@ export interface Redesign {
   today: Today | null;
   directions: Direction[];
   choice: Direction | null;
+  ability_options: AbilityOption[];
   built: Kit | null;
   kit: Kit | null;
   hand: Hand;
@@ -57,7 +65,7 @@ export interface Redesign {
 }
 export interface Roster {
   moves: string[];
-  abilities: string[];
+  abilities: { name: string; description: string }[];
 }
 
 const at = (id: string, step: string) => `/api/redesign/${encodeURIComponent(id)}${step}`;
@@ -70,6 +78,7 @@ export const redesignApi = {
   roster: (signal?: AbortSignal) => getJson<Roster>("/api/redesign/roster", signal),
   draft: (id: string) => post(id, ""),
   confirm: (id: string, kit: Kit) => post(id, "/confirm", { kit }),
+  moreAbilities: (id: string) => post(id, "/abilities"),
   reset: (id: string) => post(id, "/reset"),
   skip: (id: string) => post(id, "/skip"),
   leave: (id: string) => post(id, "/leave"),
@@ -180,6 +189,43 @@ export function inRoster(name: string, names: ReadonlyMap<string, string>): stri
 
 export function rosterMap(names: string[]): Map<string, string> {
   return new Map(names.map((name) => [name.toLowerCase(), name]));
+}
+
+/** Put `name` in `slot`. When another slot holds it already, the two trade places. */
+export function putAbility(slots: Slots, slot: Slot, name: string): Slots {
+  const from = SLOTS.find((other) => slots[other] === name);
+  return { ...slots, ...(from === undefined ? {} : { [from]: slots[slot] }), [slot]: name };
+}
+
+/** Level gap at which two different moves stop sharing a line. */
+const PAIR_LEVELS = 6;
+
+/** Line two level-sorted move lists up: the same move shares a line, a move near the
+    level of another faces it, and the rest face a blank. Order never changes. */
+export function alignMoves<A extends KitRow, B extends KitRow>(left: A[], right: B[]): [A | null, B | null][] {
+  const SAME = -1000;
+  const cost = Array.from({ length: left.length + 1 }, () => new Array<number>(right.length + 1).fill(0));
+  const pair = (i: number, j: number) =>
+    (left[i].move === right[j].move ? SAME : Math.abs(left[i].level - right[j].level)) + cost[i + 1][j + 1];
+  const alone = PAIR_LEVELS / 2;
+  for (let i = left.length; i >= 0; i--)
+    for (let j = right.length; j >= 0; j--) {
+      if (i === left.length && j === right.length) continue;
+      cost[i][j] = Math.min(
+        i < left.length && j < right.length ? pair(i, j) : Infinity,
+        i < left.length ? alone + cost[i + 1][j] : Infinity,
+        j < right.length ? alone + cost[i][j + 1] : Infinity,
+      );
+    }
+  const lines: [A | null, B | null][] = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length || j < right.length) {
+    if (i < left.length && j < right.length && cost[i][j] === pair(i, j)) lines.push([left[i++], right[j++]]);
+    else if (i < left.length && cost[i][j] === alone + cost[i + 1][j]) lines.push([left[i++], null]);
+    else lines.push([null, right[j++]]);
+  }
+  return lines;
 }
 
 /** What is wrong with one ability slot, or null. */
