@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Body, HTTPException
 
 from . import design_propose, design_queue, design_realize, design_ship
 from . import dex as dexmod
@@ -222,12 +222,16 @@ def build_router(ctx: DesignContext) -> APIRouter:
             raise raise_http(error) from error
 
     @router.put("/{record_id}/decisions")
-    async def put_decisions(
-        record_id: str, request: Request, background_tasks: BackgroundTasks, realize: bool = True
+    def put_decisions(
+        record_id: str,
+        background_tasks: BackgroundTasks,
+        body: Any = Body(None),
+        realize: bool = True,
     ) -> dict[str, Any]:
+        # Plain `def`: loading the Ruleset takes seconds, and in an `async def` it
+        # held the event loop, so every other request waited for it (#110).
         # `realize=true` (default) enqueues Realize unless a custom is pending —
         # the custom lane finishes with its own PUT setting `custom.written`.
-        body = await request.json()
         decisions = validate_decisions(body, ctx.load_snapshot(), ctx.load_ruleset())
         try:
             record = ctx.store.transition(record_id, "decided", decisions=decisions)

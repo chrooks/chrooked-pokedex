@@ -38,8 +38,13 @@ from .schema import (
 )
 
 
+# libyaml's C parser when PyYAML was built with it: the full Ruleset loads several
+# times faster, and the web layer reloads it per request. Same safe schema.
+_SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 def _read_yaml(path: Path) -> dict[str, Any]:
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    data = yaml.load(path.read_text(encoding="utf-8"), Loader=_SAFE_LOADER) or {}
     if not isinstance(data, dict):
         raise ValueError(f"{path.name}: expected a YAML mapping at the top level")
     return data

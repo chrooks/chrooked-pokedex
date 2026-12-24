@@ -284,3 +284,17 @@ def test_respace_never_moves_a_pinned_row():
     assert by_move["Thunderbolt"] == 47
     levels = sorted(r["level"] for r in out if r["level"] > 1)
     assert all(b - a >= 2 for a, b in zip(levels, levels[1:])), levels
+
+
+def test_slow_routes_stay_off_the_event_loop():
+    # An `async def` handler that loads the Ruleset or applies freezes every other
+    # request until it returns (#110: reads waited 9 s behind one decision).
+    import inspect
+
+    from chrooked_pokedex.web import design as designmod
+
+    router = designmod.build_router(ctx=None)
+    slow = {"/api/design/{record_id}/decisions", "/api/design/ship"}
+    found = {r.path: r.endpoint for r in router.routes if r.path in slow}
+    assert set(found) == slow
+    assert not [p for p, fn in found.items() if inspect.iscoroutinefunction(fn)]

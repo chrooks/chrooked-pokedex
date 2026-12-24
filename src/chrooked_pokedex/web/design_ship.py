@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Body, HTTPException, Request
 
 from . import crud as crudmod
 from . import design_log, design_queue
@@ -307,8 +307,11 @@ def remove_queue_rows(queue_path: Path, shipped_ids: set[str], snapshot: dict[st
 
 def register(router: APIRouter, ctx: Any) -> None:
     @router.post("/ship")
-    async def ship_records(request: Request) -> dict[str, Any]:
-        body = await request.json() if await request.body() else {}
+    def ship_records(body: Any = Body(None)) -> dict[str, Any]:
+        # Plain `def`: a whole apply runs here and must not hold the event loop (#110).
+        body = body or {}
+        if not isinstance(body, dict):
+            raise HTTPException(status_code=422, detail="ship needs a JSON object.")
         target_id = body.get("target_id")
         if not isinstance(target_id, str) or not target_id:
             raise HTTPException(status_code=422, detail="ship needs a `target_id`.")
