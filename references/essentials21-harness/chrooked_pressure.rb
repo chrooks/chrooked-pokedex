@@ -93,7 +93,13 @@ begin
         move = foe.moves[0]
         pp = move.pp
         foe.pbReducePP(move)                                   # the move's own PP
-        foe.send(:pbUseMove_RemoveExtraPP, move, foe, [holder])   # Nova's Pressure
+        if foe.respond_to?(:pbUseMove_RemoveExtraPP, true)
+          foe.send(:pbUseMove_RemoveExtraPP, move, foe, [holder])   # Nova's Pressure
+        else
+          # Essentials 21.1 (Revival) has the extra PP inline in pbUseMove, gated on
+          # the same question; this asks it of the holder as that loop does.
+          foe.pbReducePP(move) if holder.opposes?(foe) && holder.hasActiveAbility?(:PRESSURE)
+        end
         "pp_used=#{pp - move.pp}"
       }]
     ],

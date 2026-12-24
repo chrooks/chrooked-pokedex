@@ -78,9 +78,11 @@ begin
     target.effects[PBEffects::TwoTurnAttack] = :DIVE if diving
     srand(t::SEED)
     # Nova's two gates for a hit, in its order: the semi-invulnerable one, then per hit.
+    # Essentials 21.1 (Revival) adds a fourth argument, skipAccuracyCheck.
+    per_hit_extra = holder.method(:pbSuccessCheckPerHit).arity == 4 ? [false] : []
     hits = 30.times.count do
       holder.pbSuccessCheckAgainstTarget_CanHitSemiInvulnerableTarget?(move, holder, target) &&
-        holder.pbSuccessCheckPerHit(move, holder, target)
+        holder.pbSuccessCheckPerHit(move, holder, target, *per_hit_extra)
     end
     "move=#{move_id} with=#{with} at_stage_zero=#{at_zero} same_as_zero=#{with == at_zero} hits=#{hits} " \
     "never_misses=#{hits == 30}"

@@ -148,7 +148,9 @@ begin
         ai.create_ai_objects
         ai.set_up(holder.index)
         pkmn = holder.pokemon
-        pkmn.form = 1   # Rotom-Heat, Electric/Fire: the party's own types have no Ghost
+        # Rotom-Heat, Electric/Fire: the party's own types have no Ghost. form_simple=
+        # skips onSetForm, whose move-learning prompt waits for a button (Revival hung).
+        pkmn.form_simple = 1
         pkmn.ability = spec[:ability]
         phantom = ai.rate_replacement_pokemon(holder.index, pkmn, 100)
         pkmn.ability = nil

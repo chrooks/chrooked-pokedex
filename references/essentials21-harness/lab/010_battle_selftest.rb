@@ -771,9 +771,20 @@ module ChrookedSelfTest
     end
   end
 
+  # A case sets an ability its species does not list (Order Taker on a Numel). The
+  # zz_abilityresync mod re-derives such an ability from the species, as it must for
+  # a save after a Ruleset change, so the case's ability would vanish. The lab boot
+  # runs no save, so the self-test restores the game's own Pokemon#ability_id.
+  def self.keep_set_abilities
+    return if !Pokemon.method_defined?(:chrooked_abilityresync_ability_id)
+    Pokemon.class_eval { alias_method :ability_id, :chrooked_abilityresync_ability_id }
+    log("abilityresync off for the self-test")
+  end
+
   def self.run_all(mechanics)
     log("start mechanics=#{mechanics.join(',')} ruby=#{RUBY_VERSION} platform=#{RUBY_PLATFORM} " \
         "saves=#{save_dir} registered=#{($chrooked_selftest_cases || {}).size}")
+    keep_set_abilities
     mechanics.each { |mechanic| guard("mechanic #{mechanic}") { run(mechanic) } }
   ensure
     log("DONE")
