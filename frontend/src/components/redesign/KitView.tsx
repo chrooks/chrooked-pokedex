@@ -5,12 +5,13 @@
 import { useEffect, useRef } from "react";
 import { STAT_LABEL, STAT_ORDER, type StatKey } from "../../lib/format";
 import {
-  addRow, editCount, editRow, inRoster, removeRow,
-  type Draft, type DraftRow, type Hand, type Kit, type Today,
+  SLOTS, addRow, editCount, editRow, inRoster, removeRow, slotProblem,
+  type Draft, type DraftRow, type Hand, type Kit, type Slot, type Today,
 } from "../../lib/redesign";
 import { IconClose } from "../icons";
 
 const STAT_BAR_MAX = 160;
+const SLOT_LABEL: Record<Slot, string> = { primary: "Primary", secondary: "Secondary", hidden: "Hidden" };
 
 export function StatBar({ value }: { value: number }) {
   return (
@@ -53,7 +54,6 @@ interface Props {
   draft: Draft;
   built: Kit;
   hand: Hand;
-  lost: string[];
   today: Today | null;
   moves: ReadonlyMap<string, string>;
   abilities: ReadonlyMap<string, string>;
@@ -66,7 +66,7 @@ interface Props {
 }
 
 export function KitView({
-  title, draft, built, hand, lost, today, moves, abilities, isEditing, onEdit, onDone, onChange, onReset,
+  title, draft, built, hand, today, moves, abilities, isEditing, onEdit, onDone, onChange, onReset,
 }: Props) {
   const focusRow = useRef<number | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -86,8 +86,6 @@ export function KitView({
     inRoster(row.move, moves) === null
       ? "not in closed games"
       : isMine(row) ? "edited by you" : todayMoves.has(row.move) ? "" : "new";
-  const isAbilityMine = hand.ability || draft.ability !== built.ability;
-  const isAbilityKnown = inRoster(draft.ability, abilities) !== null;
 
   return (
     <section className="rd-kit" ref={root} aria-label="Finished kit">
@@ -103,20 +101,39 @@ export function KitView({
         )}
       </div>
 
-      <div className="rd-kit__ability" data-mine={isAbilityMine} data-bad={!isAbilityKnown}>
-        <span className="rd-label" id="rd-ability-label">Ability</span>
-        {isEditing ? (
-          <Field
-            className="rd-field" aria-labelledby="rd-ability-label" list="rd-abilities" value={draft.ability}
-            aria-invalid={!isAbilityKnown}
-            onCommit={(value) => onChange({ ...draft, ability: inRoster(value, abilities) ?? value })}
-          />
-        ) : (
-          <strong>{draft.ability}</strong>
-        )}
-        <span className="rd-note">
-          {!isAbilityKnown ? "not in closed games" : isAbilityMine ? "edited by you" : lost.length > 0 ? `replaces ${lost.join(", ")}` : ""}
-        </span>
+      <div className="rd-abilities">
+        {SLOTS.map((slot) => {
+          const name = draft.abilities[slot];
+          const trouble = slotProblem(draft.abilities, slot, abilities);
+          const isSlotMine = hand.abilities.includes(slot) || name !== built.abilities[slot];
+          const before = today?.abilities.find((ability) => ability.slot === slot);
+          const note =
+            trouble ??
+            (isSlotMine ? "edited by you"
+              : name === null ? "same as primary"
+              : before === undefined ? ""
+              : before.name === name ? "unchanged" : `replaces ${before.name}`);
+          return (
+            <div className="rd-ability" key={slot} data-mine={isSlotMine} data-bad={trouble !== null}>
+              <span className="rd-label">{SLOT_LABEL[slot]}</span>
+              {isEditing ? (
+                <Field
+                  className="rd-field" aria-label={`${SLOT_LABEL[slot]} ability`} list="rd-abilities" value={name ?? ""}
+                  aria-invalid={trouble !== null}
+                  onCommit={(value) =>
+                    onChange({
+                      ...draft,
+                      abilities: { ...draft.abilities, [slot]: value === "" ? null : (inRoster(value, abilities) ?? value) },
+                    })
+                  }
+                />
+              ) : (
+                <strong>{name ?? "—"}</strong>
+              )}
+              <span className="rd-note">{note}</span>
+            </div>
+          );
+        })}
       </div>
 
       <div className="rd-stats">

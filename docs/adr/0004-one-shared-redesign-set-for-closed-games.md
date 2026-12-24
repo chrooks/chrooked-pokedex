@@ -11,6 +11,6 @@ A closed game is a compiled game: its data can be patched, its code cannot, so c
 ## Consequences
 
 - Rejuv, Nova and Africanvs never read `closed`. No apply reads it yet; composing it for closed Targets waits on #128 and the apply profile (#129).
-- An entry is a whole kit: types, stats, learnset, and one ability written to all three slots. The overlay merges ability slots one by one, so an empty slot would let the main design's custom ability back in.
+- An entry is a whole kit: types, stats, learnset, and all three ability slots, each with its own replacement. The overlay merges slots one by one, so an unwritten slot would let the main design's custom ability back in; a slot left empty in the deck is written as the primary.
 - Redesigns are drafted against canon moves and abilities at canon numbers. Whether a given game has them is checked at apply.
 - A species without a closed entry keeps the closed game's own version.

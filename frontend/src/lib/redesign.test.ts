@@ -5,13 +5,13 @@ import {
 } from "./redesign";
 
 const kit: Kit = {
-  ability: "Levitate",
+  abilities: { primary: "Levitate", secondary: "Cursed Body", hidden: null },
   stats: { hp: 65, atk: 80, def: 60, spa: 135, spd: 80, spe: 120 },
   learnset: [{ level: 1, move: "Hypnosis" }, { level: 26, move: "Hex" }],
 };
 const mon = (id: string, state: Redesign["state"], over: Partial<Redesign> = {}): Redesign => ({
   id, name: id, state, lost: [], broken_moves: [], attack_count: 0, today: null, directions: [], choice: null,
-  built: null, kit: null, hand: { ability: false, stats: [], moves: [], removed: [] }, left_as_is: false,
+  built: null, kit: null, hand: { abilities: [], stats: [], moves: [], removed: [] }, left_as_is: false,
   error: null, ...over,
 });
 
@@ -36,7 +36,7 @@ describe("queue", () => {
 
 describe("kit draft", () => {
   const moves = rosterMap(["Hypnosis", "Hex", "Dark Pulse"]);
-  const abilities = rosterMap(["Levitate"]);
+  const abilities = rosterMap(["Levitate", "Cursed Body"]);
   it("round-trips without counting an edit", () => {
     expect(toKit(toDraft(kit))).toEqual(kit);
     expect(editCount(toDraft(kit), kit)).toBe(0);
@@ -51,7 +51,11 @@ describe("kit draft", () => {
     const added = addRow(toDraft(kit));
     expect(kitProblem(added.draft, moves, abilities)).toBe("Fix the marked move first");
     expect(kitProblem(editRow(added.draft, added.key, { move: "dark pulse" }), moves, abilities)).toBeNull();
-    expect(kitProblem({ ...toDraft(kit), ability: "Medium" }, moves, abilities)).toBe("Fix the marked ability first");
+    for (const secondary of ["Medium", "Levitate"]) {
+      const next = { ...toDraft(kit), abilities: { ...kit.abilities, secondary } }; // unknown, then used twice
+      expect(kitProblem(next, moves, abilities)).toBe("Fix the marked ability first");
+      expect(editCount(next, kit)).toBe(1);
+    }
     expect(kitProblem(removeRow(removeRow(toDraft(kit), 0), 1), moves, abilities)).toBe("Add at least one move");
   });
 });

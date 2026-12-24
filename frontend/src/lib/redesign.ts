@@ -10,20 +10,25 @@ export interface KitRow {
   level: number;
   move: string;
 }
+export const SLOTS = ["primary", "secondary", "hidden"] as const;
+export type Slot = (typeof SLOTS)[number];
+/** Only the primary must be filled. An empty slot is saved as the primary. */
+export type Slots = Record<Slot, string | null>;
+
 export interface Kit {
-  ability: string;
+  abilities: Slots;
   stats: Record<StatKey, number>;
   learnset: KitRow[];
 }
 export interface Hand {
-  ability: boolean;
+  abilities: Slot[];
   stats: StatKey[];
   moves: string[];
   removed: string[];
 }
 export interface Direction {
   headline: string;
-  ability: string;
+  abilities: Slots;
   stats: Record<StatKey, number>;
   keeps: string;
   gives_up: string;
@@ -31,7 +36,7 @@ export interface Direction {
 export interface Today {
   types: string[];
   stats: Record<StatKey, number>;
-  abilities: { name: string; description: string; custom: boolean }[];
+  abilities: { slot: Slot; name: string; description: string; custom: boolean }[];
   learnset: (KitRow & { custom: boolean; broken: boolean })[];
 }
 export interface Redesign {
@@ -177,13 +182,21 @@ export function rosterMap(names: string[]): Map<string, string> {
   return new Map(names.map((name) => [name.toLowerCase(), name]));
 }
 
+/** What is wrong with one ability slot, or null. */
+export function slotProblem(slots: Slots, slot: Slot, abilities: ReadonlyMap<string, string>): string | null {
+  const name = slots[slot];
+  if (name === null || name === "") return slot === "primary" ? "needs an ability" : null;
+  if (inRoster(name, abilities) === null) return "not in closed games";
+  return SLOTS.some((other) => other !== slot && slots[other] === name) ? "used twice" : null;
+}
+
 /** Why the kit cannot be saved yet, or null. */
 export function kitProblem(
   draft: Draft,
   moves: ReadonlyMap<string, string>,
   abilities: ReadonlyMap<string, string>,
 ): string | null {
-  if (inRoster(draft.ability, abilities) === null) return "Fix the marked ability first";
+  if (SLOTS.some((slot) => slotProblem(draft.abilities, slot, abilities) !== null)) return "Fix the marked ability first";
   if (draft.learnset.length === 0) return "Add at least one move";
   return draft.learnset.some((row) => inRoster(row.move, moves) === null)
     ? "Fix the marked move first"
@@ -199,5 +212,5 @@ export function editCount(draft: Draft, built: Kit): number {
   const added = draft.learnset.filter((r) => !before.has(`${r.level} ${r.move}`)).length;
   const removed = built.learnset.filter((r) => !now.has(`${r.level} ${r.move}`)).length;
   const stats = (Object.keys(built.stats) as StatKey[]).filter((k) => draft.stats[k] !== built.stats[k]);
-  return Math.max(added, removed) + stats.length + (draft.ability === built.ability ? 0 : 1);
+  return Math.max(added, removed) + stats.length + SLOTS.filter((slot) => draft.abilities[slot] !== built.abilities[slot]).length;
 }

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { STAT_LABEL, STAT_ORDER } from "../../lib/format";
 import {
-  GROUPS, UNDO_MS, groupOf, kitProblem, nextIn, redesignApi, rosterMap, sendBuild, toDraft, toKit, whatBroke,
+  GROUPS, SLOTS, UNDO_MS, groupOf, kitProblem, nextIn, redesignApi, rosterMap, sendBuild, toDraft, toKit, whatBroke,
   type Draft, type GroupKey, type Redesign, type Roster, type Send, type Today,
 } from "../../lib/redesign";
 import type { DexEntry } from "../../types";
@@ -413,7 +413,18 @@ function Work({
             {item.directions.map((direction, index) => (
               <button type="button" className="rd-direction" key={index} onClick={() => onPick(index)}>
                 <strong className="rd-direction__name">{direction.headline}</strong>
-                <span className="rd-direction__ability">{direction.ability}</span>
+                <span className="rd-direction__abilities">
+                  {SLOTS.map((slot) => {
+                    const name = direction.abilities[slot];
+                    const before = item.today?.abilities.find((ability) => ability.slot === slot)?.name;
+                    return name === null ? null : (
+                      <span key={slot}>
+                        {name}
+                        {before !== undefined && <span className="rd-note">{before === name ? "unchanged" : `for ${before}`}</span>}
+                      </span>
+                    );
+                  })}
+                </span>
                 {isWide ? (
                   <span className="rd-stats">
                     {STAT_ORDER.map((key) => (
@@ -442,9 +453,9 @@ function Work({
           <div className="rd-table" data-kit="true">
             <KitView
               title={item.choice?.headline ?? "Finished kit"} draft={draft} built={item.built} hand={item.hand}
-              lost={item.lost} today={item.today}
+              today={item.today}
               moves={isRosterReady ? moves : rosterMap(draft.learnset.map((r) => r.move))}
-              abilities={isRosterReady ? abilities : rosterMap([draft.ability])}
+              abilities={isRosterReady ? abilities : rosterMap(SLOTS.flatMap((slot) => draft.abilities[slot] ?? []))}
               isEditing={isReady && isRosterReady && (isWide || isEditing)}
               onEdit={isReady && !isWide ? () => setIsEditing(true) : undefined}
               onDone={isWide ? undefined : () => setIsEditing(false)}
@@ -525,7 +536,7 @@ function TodayColumn({ today, hasMoves = false }: { today: Today; hasMoves?: boo
       <h3>Your design today</h3>
       <ul className="rd-today__abilities">
         {today.abilities.map((ability) => (
-          <li key={ability.name} data-lost={ability.custom}>
+          <li key={ability.slot} data-lost={ability.custom}>
             <strong>{ability.name}</strong>{ability.custom && <span className="rd-note"> lost</span>}
             <p>{ability.description}</p>
           </li>

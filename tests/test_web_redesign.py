@@ -29,16 +29,20 @@ STATS = {"hp": 90, "atk": 100, "def": 70, "spa": 110, "spd": 150, "spe": 60}
 SWAP = {**STATS, "atk": 110, "spa": 100}
 
 
+ABILITIES = {"primary": "Sap Sipper", "secondary": "Gooey", "hidden": "Hydration"}
+
+
 def _snapshot() -> dict[str, Any]:
     snap = copy.deepcopy(_SNAPSHOT)
     snap["moves"]["tackle"]["flags"] = ["contact"]
     for cid, name in (("dragonclaw", "Dragon Claw"), ("aquatail", "Aqua Tail"), ("bodyslam", "Body Slam")):
         snap["moves"][cid] = _move(cid, name, "Dragon", 80)
+    snap["abilities"]["hydration"] = {"chrooked_id": "hydration", "name": "Hydration", "description": "x", "aka": {}}
     return snap
 
 
 def _direction(**over: Any) -> dict[str, Any]:
-    return {"headline": "Heavy dragon", "ability": "Gooey", "stats": STATS, "keeps": "Its bulk",
+    return {"headline": "Heavy dragon", "abilities": ABILITIES, "stats": STATS, "keeps": "Its bulk",
             "gives_up": "Its custom ability", "moves": ["Dragon Claw", "Aqua Tail"], **over}
 
 
@@ -122,17 +126,33 @@ def test_a_kept_move_is_pinned_to_todays_level(env):
     client, llm, _ = env
     _ready(client, llm)
     record = client.app.state.redesign_store.get("goodra")
-    design = redesign._as_design(record, "Gooey", STATS, ["Tackle", "Aqua Tail"])
+    design = redesign._as_design(record, ABILITIES, STATS, ["Tackle", "Aqua Tail"])
     assert design.decisions["pins"] == {"Tackle": 1}
+    assert design.decisions["abilities"] == ["Sap Sipper", "Gooey", "Hydration"]
+
+
+def test_a_working_ability_keeps_its_slot(env):
+    client, llm, _ = env  # today: Mud Form / Gooey / Mud Form, and Gooey is canon
+    llm.replies = [{"directions": [_direction(abilities={**ABILITIES, "secondary": "Sap Sipper", "primary": "Hydration", "hidden": "Sap Sipper"})] * 2}]
+    client.post("/api/redesign/goodra")
+    assert [d["abilities"]["secondary"] for d in _rec(client)["directions"]] == ["Gooey", "Gooey"]
+
+
+def test_an_empty_slot_is_saved_as_the_primary(env):
+    client, llm, folder = env
+    kit = {**_ready(client, llm)["kit"], "abilities": {"primary": "Sap Sipper", "secondary": None, "hidden": None}}
+    assert client.post("/api/redesign/goodra/confirm", json={"kit": kit}).status_code == 200
+    saved = Ruleset.load_namespace(folder, "closed").species["goodra"].abilities
+    assert (saved.primary, saved.secondary, saved.hidden) == ("Sap Sipper",) * 3
 
 
 def test_custom_names_and_wrong_totals_are_refused_then_retried(env):
     client, llm, _ = env
-    bad = {"directions": [_direction(ability="Mud Form"), _direction(stats={**STATS, "hp": 200})]}
+    bad = {"directions": [_direction(abilities={**ABILITIES, "primary": "Mud Form"}), _direction(stats={**STATS, "hp": 200})]}
     llm.replies = [bad, {"directions": [_direction(), _direction()]}]
     client.post("/api/redesign/goodra")
     assert _rec(client)["state"] == "pick"
-    assert "'Mud Form' is not in the pool" in llm.prompts[1]["user"]
+    assert "'Mud Form' (primary) is not in closed games" in llm.prompts[1]["user"]
 
 
 def test_failed_jobs_return_to_a_state_with_a_retry(env):
@@ -158,29 +178,30 @@ def test_a_job_lost_to_a_restart_is_recovered_on_read(env):
 def test_hand_edits_survive_a_text_change_and_reset(env):
     client, llm, _ = env
     rec = _ready(client, llm)
-    mine = {"ability": "Sap Sipper", "stats": {**STATS, "hp": 95}, "learnset": [
+    mine = {"abilities": {**ABILITIES, "hidden": None}, "stats": {**STATS, "hp": 95}, "learnset": [
         {"level": 0, "move": "Body Slam"}, {"level": 1, "move": "tackle"}, {"level": 44, "move": "Dragon Claw"}]}
     hand = client.put("/api/redesign/goodra/kit", json=mine).json()["hand"]
-    assert hand == {"ability": True, "stats": ["hp"], "moves": ["Dragon Claw"], "removed": ["Aqua Tail"]}
-    llm.replies = [{"ability": "Gooey", "stats": {**STATS, "hp": 1, "spe": 70},
+    assert hand == {"abilities": ["hidden"], "stats": ["hp"], "moves": ["Dragon Claw"], "removed": ["Aqua Tail"]}
+    llm.replies = [{"abilities": {"primary": "Hydration", "secondary": "Gooey", "hidden": "Sap Sipper"}, "stats": {**STATS, "hp": 1, "spe": 70},
                     "remove": ["Dragon Claw", "Tackle"],
                     "put": [{"move": "Aqua Tail", "level": 9}, {"move": "Dragon Claw", "level": 9},
                             {"move": "Dragon Pulse", "level": 50}]}]
     client.post("/api/redesign/goodra/change", json={"words": "faster", "kit": mine})
     rec = _rec(client)
     assert rec["error"] is None, rec["error"]
-    assert rec["kit"]["ability"] == "Sap Sipper"
+    assert rec["kit"]["abilities"] == {"primary": "Hydration", "secondary": "Gooey", "hidden": None}
     assert rec["kit"]["stats"]["hp"] == 95 and rec["kit"]["stats"]["spe"] == 70
     assert rec["kit"]["learnset"] == [{"level": 0, "move": "Body Slam"}, {"level": 44, "move": "Dragon Claw"},
                                       {"level": 50, "move": "Dragon Pulse"}]
     # An edit after the change can be undone without losing the earlier ones.
-    client.put("/api/redesign/goodra/kit", json={**rec["kit"], "ability": "Gooey"})
+    client.put("/api/redesign/goodra/kit", json={**rec["kit"], "abilities": ABILITIES})
     back = client.post("/api/redesign/goodra/reset").json()
     assert back["kit"] == rec["kit"] and back["hand"] == hand
 
 
 @pytest.mark.parametrize("patch", [
-    {"ability": "Mud Form"}, {"learnset": [{"level": 5, "move": "Mudfall"}]}, {"learnset": []},
+    {"abilities": {**ABILITIES, "hidden": "Mud Form"}}, {"abilities": {**ABILITIES, "hidden": "Gooey"}},
+    {"abilities": {**ABILITIES, "primary": None}}, {"learnset": [{"level": 5, "move": "Mudfall"}]}, {"learnset": []},
     {"learnset": [{"level": 101, "move": "Tackle"}]}, {"stats": {**STATS, "hp": 256}}, {"stats": {"hp": 1}},
 ])
 def test_a_kit_the_game_cannot_hold_is_refused_and_not_saved(env, patch):
@@ -203,7 +224,7 @@ def test_confirm_saves_the_family_apart_and_leaks_nothing_custom(env):
     assert set(overlay.species) == {"goomy", "sliggoo", "goodra", "goodramega"}
     merged = compose_ruleset(Ruleset.load(folder), overlay)
     final = merged.species["goodra"]
-    assert (final.abilities.primary, final.abilities.secondary, final.abilities.hidden) == ("Gooey",) * 3
+    assert (final.abilities.primary, final.abilities.secondary, final.abilities.hidden) == ("Sap Sipper", "Gooey", "Hydration")
     assert [m.move for m in final.learnset] == ["Body Slam", "Tackle", "Dragon Claw", "Aqua Tail"]
     assert merged.species["goodramega"].learnset == final.learnset
     assert overlay.species["goodramega"].abilities is None  # its own ability is canon
@@ -233,10 +254,10 @@ def test_words_become_a_direction_of_their_own(env):
     client, llm, _ = env
     llm.replies = [{"directions": [_direction(), _direction()]}]
     client.post("/api/redesign/goodra")
-    llm.replies = [_direction(headline="Wall", ability="Sap Sipper")]
+    llm.replies = [_direction(headline="Wall", abilities={**ABILITIES, "primary": "Hydration", "hidden": "Sap Sipper"})]
     client.post("/api/redesign/goodra/pick", json={"words": "make it a wall"})
     rec = _rec(client)
-    assert rec["choice"]["headline"] == "Wall" and rec["kit"]["ability"] == "Sap Sipper"
+    assert rec["choice"]["headline"] == "Wall" and rec["kit"]["abilities"]["primary"] == "Hydration"
     assert "make it a wall" in llm.prompts[-1]["user"]
 
 

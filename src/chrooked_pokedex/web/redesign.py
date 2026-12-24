@@ -29,6 +29,7 @@ from .learnset_skeleton import _fuel_table, _matches, is_battle_gimmick
 CLOSED_SCOPE = "target:closed"
 CLOSED_LABEL = "Closed games (shared redesigns)"
 STAT_ORDER = design_realize.STAT_ORDER
+SLOTS = design_realize.ABILITY_SLOTS
 STAT_MAX = 255
 LEVEL_MAX = 100
 MAX_TOKENS = 6000
@@ -36,7 +37,7 @@ ATTEMPTS = 2  # one retry that names what was wrong
 MIN_DIRECTIONS, MAX_DIRECTIONS = 2, 3
 BUSY = ("drafting", "building")
 
-NO_HAND: dict[str, Any] = {"ability": False, "stats": [], "moves": [], "removed": []}
+NO_HAND: dict[str, Any] = {"abilities": [], "stats": [], "moves": [], "removed": []}
 
 
 def _now() -> str:
@@ -139,13 +140,26 @@ def _stats(raw: Any) -> dict[str, int]:
     return {k: raw[k] for k in STAT_ORDER}
 
 
+def check_abilities(raw: Any, abilities: list[dict[str, Any]]) -> dict[str, str | None]:
+    """One canon ability per slot, no repeats. Only the primary slot must be filled."""
+    raw, known = raw if isinstance(raw, dict) else {}, _by_key([a["name"] for a in abilities])
+    out: dict[str, str | None] = {}
+    for slot in SLOTS:
+        name = str(raw.get(slot) or "").strip()
+        out[slot] = known.get(name.casefold())
+        if out[slot] is None and (name or slot == "primary"):
+            raise DesignError(422, f"Ability {name!r} ({slot}) is not in closed games.")
+    names = [n for n in out.values() if n]
+    if len(names) != len(set(names)):
+        raise DesignError(422, "Each ability slot needs a different ability.")
+    return out
+
+
 def validate_kit(kit: Any, moves: list[dict[str, Any]], abilities: list[dict[str, Any]]) -> dict[str, Any]:
     """A kit in canonical casing and level order, or a 422 naming the first problem."""
     if not isinstance(kit, dict):
         raise DesignError(422, "A kit must be an object.")
-    ability = _by_key([a["name"] for a in abilities]).get(str(kit.get("ability") or "").strip().casefold())
-    if ability is None:
-        raise DesignError(422, f"Ability {kit.get('ability')!r} is not in closed games.")
+    slots = check_abilities(kit.get("abilities"), abilities)
     known = _by_key([m["move"] for m in moves])
     rows: list[dict[str, Any]] = []
     if not isinstance(kit.get("learnset"), list) or not kit["learnset"]:
@@ -159,7 +173,7 @@ def validate_kit(kit: Any, moves: list[dict[str, Any]], abilities: list[dict[str
             raise DesignError(422, f"{move} needs a level from 0 to {LEVEL_MAX}.")
         if {"level": level, "move": move} not in rows:
             rows.append({"level": level, "move": move})
-    return {"ability": ability, "stats": _stats(kit.get("stats")),
+    return {"abilities": slots, "stats": _stats(kit.get("stats")),
             "learnset": sorted(rows, key=lambda r: r["level"])}
 
 
@@ -181,7 +195,7 @@ def merge_hand(before: dict[str, Any], built: dict[str, Any], kit: dict[str, Any
     removed = {m for m in [*before["removed"], *old] if m not in new}
     stats = set(before["stats"]) | {k for k in STAT_ORDER if kit["stats"][k] != built["stats"][k]}
     return {
-        "ability": before["ability"] or kit["ability"] != built["ability"],
+        "abilities": [s for s in SLOTS if s in before["abilities"] or kit["abilities"][s] != built["abilities"][s]],
         "stats": [k for k in STAT_ORDER if k in stats],
         "moves": sorted(moves), "removed": sorted(removed),
     }
@@ -203,8 +217,9 @@ def apply_change(
             {"move": new.get("move"), "level": new.get("level")}
         ]
     stats = {**kit["stats"], **{k: v for k, v in (change.get("stats") or {}).items() if k not in hand["stats"]}}
-    ability = kit["ability"] if hand["ability"] else (change.get("ability") or kit["ability"])
-    return validate_kit({"ability": ability, "stats": stats, "learnset": rows}, moves, abilities)
+    asked = change.get("abilities") or {}
+    slots = {s: kit["abilities"][s] if s in hand["abilities"] else (asked.get(s) or kit["abilities"][s]) for s in SLOTS}
+    return validate_kit({"abilities": slots, "stats": stats, "learnset": rows}, moves, abilities)
 
 
 # --------------------------------------------------------------------------- #
@@ -229,16 +244,18 @@ def _obj(props: dict[str, Any]) -> dict[str, Any]:
 _TEXT = {"type": "string"}
 _NAMES = {"type": "array", "items": _TEXT}
 _SPREAD = _obj({k: {"type": "integer"} for k in STAT_ORDER})
+_SLOTS = _obj({s: _TEXT for s in SLOTS})
 _DIRECTION = _obj({
     "headline": {**_TEXT, "description": "two or three plain words, like 'Special ghost'"},
-    "ability": _TEXT,
+    "abilities": {**_SLOTS, "description": "three different pool abilities; each one stands in for the "
+                                           "lost ability of its own slot, as this direction needs it"},
     "stats": {**_SPREAD, "description": "all six stats; the total must equal today's total"},
     "keeps": {**_TEXT, "description": "at most 10 words: what survives of today's design"},
     "gives_up": {**_TEXT, "description": "at most 10 words: what this direction loses"},
     "moves": {**_NAMES, "description": "8 to 14 level-up moves that define this direction"},
 })
 _CHANGE = _obj({
-    "ability": _TEXT, "stats": _SPREAD, "remove": _NAMES,
+    "abilities": _SLOTS, "stats": _SPREAD, "remove": _NAMES,
     "put": {"type": "array", "items": _obj({"move": _TEXT, "level": {"type": "integer"}}),
             "description": "moves to add, or to move to a new level"},
 })
@@ -284,7 +301,8 @@ def _today(entry: dict[str, Any], snapshot: dict[str, Any], ruleset: Any) -> dic
                      "category": str(m.get("category") or "").casefold(), "power": m.get("power"),
                      "flags": m.get("flags") or [], "custom": bool(m.get("custom"))})
     info = {a["name"]: a for a in dexmod.build_abilities(snapshot, ruleset)}
-    names = list(dict.fromkeys(n for n in entry["abilities"].values() if n))
+    slots = [(s, entry["abilities"][s]) for s in SLOTS if entry["abilities"].get(s)]
+    names = list(dict.fromkeys(n for _, n in slots))
     lost = [info[n] for n in names if info.get(n, {}).get("custom")]
     for row in rows:
         fact = facts.get(row["move"].casefold(), {})
@@ -292,8 +310,8 @@ def _today(entry: dict[str, Any], snapshot: dict[str, Any], ruleset: Any) -> dic
             row["custom"] or any(_needs(ability, fact) for ability in lost))
     return {
         "types": list(entry["types"]), "stats": {k: int(entry["stats"][k]) for k in STAT_ORDER},
-        "abilities": [{"name": n, "description": info.get(n, {}).get("description", ""),
-                       "custom": bool(info.get(n, {}).get("custom"))} for n in names],
+        "abilities": [{"slot": s, "name": n, "description": info.get(n, {}).get("description", ""),
+                       "custom": bool(info.get(n, {}).get("custom"))} for s, n in slots],
         "learnset": rows,
     }
 
@@ -306,7 +324,7 @@ def _attacks(today: dict[str, Any], broken: bool = False) -> list[str]:
 def _today_text(name: str, today: dict[str, Any]) -> str:
     lines = [f"{name}, {'/'.join(today['types'])}. Stats {today['stats']}, "
              f"total {sum(today['stats'].values())}.", "Abilities today:"]
-    lines += [f"- {a['name']}{' [CUSTOM, LOST]' if a['custom'] else ''}: {a['description']}"
+    lines += [f"- {a['slot']}: {a['name']}{' [CUSTOM, LOST]' if a['custom'] else ' [STILL WORKS, KEEP]'}: {a['description']}"
               for a in today["abilities"]]
     lines.append("Level-up moves today:")
     lines += [f"- L{r['level']} {r['move']} | {r['type']} {r['category']} BP {r['power']} "
@@ -333,9 +351,7 @@ def _ask(provider: Any, pools: str, user: str, schema: dict[str, Any], check: Ca
 def check_direction(
     raw: dict[str, Any], total: int, moves: list[dict[str, Any]], abilities: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    ability = _by_key([a["name"] for a in abilities]).get(str(raw.get("ability") or "").strip().casefold())
-    if ability is None:
-        raise DesignError(422, f"ability {raw.get('ability')!r} is not in the pool")
+    slots = check_abilities(raw.get("abilities"), abilities)
     stats = _stats(raw.get("stats"))
     if sum(stats.values()) != total:
         raise DesignError(422, f"stats total {sum(stats.values())}, must be {total}")
@@ -344,7 +360,7 @@ def check_direction(
     text = {k: str(raw.get(k) or "").strip() for k in ("headline", "keeps", "gives_up")}
     if not named or not all(text.values()):
         raise DesignError(422, "every direction needs a headline, keeps, gives_up and pool moves")
-    return {**text, "ability": ability, "stats": stats, "moves": list(dict.fromkeys(named))}
+    return {**text, "abilities": slots, "stats": stats, "moves": list(dict.fromkeys(named))}
 
 
 # --------------------------------------------------------------------------- #
@@ -380,11 +396,14 @@ def run_draft(ctx: Any, store: RedesignStore, record_id: str) -> None:
         entry = dexmod.build_dex_entry(work.snapshot, work.ruleset, record.id)
         today = _today(entry, work.snapshot, work.ruleset)
         total = sum(today["stats"].values())
+        working = {a["slot"]: a["name"] for a in today["abilities"] if not a["custom"]}
 
         def check(reply: dict[str, Any]) -> dict[str, Any]:
             good, bad = [], []
             for raw in (reply.get("directions") or [])[:MAX_DIRECTIONS]:
                 try:
+                    if isinstance(raw.get("abilities"), dict):  # what still works is not up for redesign
+                        raw = {**raw, "abilities": {**raw["abilities"], **working}}
                     good.append(check_direction(raw, total, work.moves, work.abilities))
                 except DesignError as error:
                     bad.append(error.message)
@@ -403,7 +422,7 @@ def run_draft(ctx: Any, store: RedesignStore, record_id: str) -> None:
         )
         store.update(
             record_id, ("drafting",), state="pick", error=None, today=today,
-            lost=[a["name"] for a in today["abilities"] if a["custom"]],
+            lost=list(dict.fromkeys(a["name"] for a in today["abilities"] if a["custom"])),
             attack_count=len(_attacks(today)), broken_moves=_attacks(today, broken=True), **result,
         )
     except Exception as error:  # noqa: BLE001 — the record carries the failure
@@ -412,7 +431,7 @@ def run_draft(ctx: Any, store: RedesignStore, record_id: str) -> None:
 
 def _direction_from_words(record: RedesignRecord, words: str, work: _Work, provider: Any) -> dict[str, Any]:
     total = sum(record.today["stats"].values())
-    ideas = "\n".join(f"- {d['headline']}: {d['ability']}. {d['keeps']}" for d in record.directions)
+    ideas = "\n".join(f"- {d['headline']}: {', '.join(n for n in d['abilities'].values() if n)}. {d['keeps']}" for d in record.directions)
     return _ask(
         provider, _pools_text(work.moves, work.abilities),
         f"{_today_text(record.name, record.today)}\n\nDirections already offered:\n{ideas}\n\n"
@@ -421,7 +440,7 @@ def _direction_from_words(record: RedesignRecord, words: str, work: _Work, provi
     )
 
 
-def _as_design(record: RedesignRecord, ability: str, stats: dict[str, int], moves: list[str] = (),
+def _as_design(record: RedesignRecord, abilities: dict[str, str | None], stats: dict[str, int], moves: list[str] = (),
                axis: str = "", notes: str = "") -> DesignRecord:
     """The batch pipeline's record shape, so its kit builder and stat scaling are reused.
 
@@ -430,7 +449,7 @@ def _as_design(record: RedesignRecord, ability: str, stats: dict[str, int], move
     levels = {r["move"]: r["level"] for r in reversed((record.today or {}).get("learnset") or [])}
     return DesignRecord(
         id=record.id, line=record.line, forms=record.forms, packet={"axis": axis, "moves": []},
-        decisions={"abilities": [ability], "anchors": list(moves), "stats": dict(stats), "notes": notes,
+        decisions={"abilities": [n for n in abilities.values() if n], "anchors": list(moves), "stats": dict(stats), "notes": notes,
                    "pins": {m: levels[m] for m in moves if m in levels}},
     )
 
@@ -443,12 +462,12 @@ def run_build(ctx: Any, store: RedesignStore, record_id: str, direction: dict[st
         provider = ctx.llm_provider()
         chosen = direction or _direction_from_words(record, words, work, provider)
         preview = design_realize.realize(
-            _as_design(record, chosen["ability"], chosen["stats"], chosen["moves"],
+            _as_design(record, chosen["abilities"], chosen["stats"], chosen["moves"],
                        chosen["headline"], f"Keep: {chosen['keeps']}. {words}".strip()),
             work.snapshot, work.view, provider, ctx.lore_provider(work.snapshot, "blind"),
         )
         kit = validate_kit(
-            {"ability": chosen["ability"], "stats": chosen["stats"], "learnset": preview["learnset"]["rows"]},
+            {"abilities": chosen["abilities"], "stats": chosen["stats"], "learnset": preview["learnset"]["rows"]},
             work.moves, work.abilities,
         )
         store.update(record_id, ("building",), state="ready", error=None, choice=chosen,
@@ -464,15 +483,15 @@ def run_change(ctx: Any, store: RedesignStore, record_id: str, words: str) -> No
         work = _load(ctx)
         kit, hand = record.kit, record.hand
         rows = "\n".join(f"- L{r['level']} {r['move']}" for r in kit["learnset"])
-        fixed = [*hand["moves"], *hand["stats"], *(["ability"] if hand["ability"] else [])]
+        fixed = [*hand["moves"], *hand["stats"], *(f"{s} ability" for s in hand["abilities"])]
         changed = _ask(
             ctx.llm_provider(), _pools_text(work.moves, work.abilities),
-            f"{record.name}, {'/'.join(record.today['types'])}. Closed-game kit so far: ability "
-            f"{kit['ability']}, stats {kit['stats']}, moves:\n{rows}\n\n"
+            f"{record.name}, {'/'.join(record.today['types'])}. Closed-game kit so far: abilities "
+            f"{kit['abilities']}, stats {kit['stats']}, moves:\n{rows}\n\n"
             f"Set by the designer, do not change: {', '.join(fixed) or 'nothing'}.\n"
             f"Removed by the designer, do not add back: {', '.join(hand['removed']) or 'nothing'}.\n\n"
             f"Requested change: {words}\nReturn only what the request needs. Repeat the current "
-            "ability and stats when they stay the same.",
+            "abilities and stats when they stay the same.",
             _CHANGE, lambda reply: apply_change(kit, hand, reply, work.moves, work.abilities),
         )
         if changed == kit:
@@ -491,14 +510,14 @@ def family_payloads(record: RedesignRecord, kit: dict[str, Any], work: _Work) ->
     """Every stage's whole closed-game entry (CLAUDE.md evolution-line rules).
 
     The final and its Megas keep the L0 row, pre-evos drop it, and only stats scale.
-    The one ability fills all three slots: the overlay merges slot by slot, so a slot
-    left out would let the main design's custom ability back in. A Mega keeps its own
+    Every slot is written: the overlay merges slot by slot, so one left out would let the
+    main design's custom ability back in. An empty slot repeats the primary. A Mega keeps its own
     ability unless that is custom too.
     """
     stats = design_realize.stats_for_line(
-        _as_design(record, kit["ability"], kit["stats"]), work.snapshot, work.ruleset)
+        _as_design(record, kit["abilities"], kit["stats"]), work.snapshot, work.ruleset)
     canon = {a["name"] for a in work.abilities}
-    slots = dict.fromkeys(design_realize.ABILITY_SLOTS, kit["ability"])
+    slots = {s: name or kit["abilities"]["primary"] for s, name in kit["abilities"].items()}
     out: dict[str, dict[str, Any]] = {}
     for cid in [*record.line, *record.forms]:
         entry = dexmod.build_dex_entry(work.snapshot, work.ruleset, cid)

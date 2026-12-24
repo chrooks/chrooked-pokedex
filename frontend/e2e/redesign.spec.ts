@@ -4,19 +4,20 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const stats = { hp: 65, atk: 80, def: 60, spa: 135, spd: 80, spe: 120 };
+const abilities = { primary: "Cursed Body", secondary: "Levitate", hidden: null };
 const kit = {
-  ability: "Cursed Body", stats,
+  abilities, stats,
   learnset: [{ level: 0, move: "Shadow Ball" }, { level: 1, move: "Hypnosis" }, { level: 26, move: "Hex" }],
 };
-const direction = (headline: string) => ({ headline, ability: "Cursed Body", stats, keeps: "Hypnosis, Hex", gives_up: "The claws" });
+const direction = (headline: string) => ({ headline, abilities, stats, keeps: "Hypnosis, Hex", gives_up: "The claws" });
 const mon = (id: string, name: string, state: string) => ({
   id, name, state, lost: ["Medium"], broken_moves: ["Lick"], attack_count: 22, error: null, left_as_is: false,
-  today: { types: ["Ghost", "Poison"], stats, abilities: [{ name: "Medium", description: "Contact moves use Sp. Atk.", custom: true }],
+  today: { types: ["Ghost", "Poison"], stats, abilities: [{ slot: "primary", name: "Medium", description: "Contact moves use Sp. Atk.", custom: true }],
     learnset: [{ level: 1, move: "Hypnosis", custom: false, broken: false }, { level: 16, move: "Lick", custom: false, broken: true }] },
   directions: [direction("Special ghost"), direction("Physical brawler")],
   choice: state === "ready" ? direction("Special ghost") : null,
   built: state === "ready" ? kit : null, kit: state === "ready" ? kit : null,
-  hand: { ability: false, stats: [], moves: [], removed: [] },
+  hand: { abilities: [], stats: [], moves: [], removed: [] },
 });
 
 async function openDeck(page: Page) {

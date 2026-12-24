@@ -198,6 +198,16 @@
   font-size: var(--text-md);
   line-height: 1.25;
 }
+.rd-direction__abilities {
+  display: grid;
+  gap: 2px;
+}
+.rd-direction__abilities > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
 .rd-direction__stats {
   font-size: var(--text-sm);
   color: var(--text-dim);
@@ -287,19 +297,21 @@
   margin: 0 auto 0 0;
   font-size: var(--text-md);
 }
-.rd-kit__ability {
-  display: flex;
-  flex-wrap: wrap;
+.rd-abilities {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 var(--space-4);
+}
+.rd-ability {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 220px) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-1) var(--space-3);
-  margin: var(--space-2) 0 var(--space-4);
+  min-height: 30px;
 }
 .rd-label {
   color: var(--text-dim);
   font-size: var(--text-sm);
-}
-.rd-kit__ability .rd-field {
-  flex: 0 1 220px;
 }
 .rd-kit__foot {
   display: flex;
@@ -365,6 +377,16 @@
 }
 .rd-field.mono {
   font-variant-numeric: tabular-nums;
+}
+/* Safari paints the number steppers as white blocks on the dark field; typing is the
+   way in, and the arrow keys still step. */
+.rd-field[type="number"] {
+  appearance: textfield;
+}
+.rd-field[type="number"]::-webkit-inner-spin-button,
+.rd-field[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 [data-mine="true"] > .rd-field {
@@ -496,6 +518,15 @@
     grid-row: 2;
   }
   .rd-moves[data-editing="true"] .rd-note:empty {
+    display: none;
+  }
+  .rd-ability {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .rd-ability .rd-note {
+    grid-column: 2;
+  }
+  .rd-ability .rd-note:empty {
     display: none;
   }
   .rd-remove {
