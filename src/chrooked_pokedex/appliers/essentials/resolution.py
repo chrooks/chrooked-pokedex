@@ -4,7 +4,8 @@ Built from the Ruleset's `aka:` hints and the target project's own PBS sections.
 Species fall back to a name-derived INTERNAL (`Goodra` -> `GOODRA`); moves,
 abilities, and types resolve by the target's own display `Name` lines so a move
 the Ruleset cites as `Flamethrower` finds the `[FLAMETHROWER]` section even if its
-internal name were spelled differently. Unresolved names are surfaced as None, not
+internal name were spelled differently, and fall back to the INTERNAL name itself
+for a game whose display names are translated. Unresolved names are surfaced as None, not
 guessed, so the Apply Report can show what the target genuinely lacks.
 """
 
@@ -16,6 +17,19 @@ from typing import Optional
 
 from ...model import Ruleset
 from . import pbs_read, vocab
+
+
+def _resolve(by_name: dict[str, str], name: str) -> Optional[str]:
+    """The section `name` refers to: by display `Name` first, else by INTERNAL name.
+
+    The second step carries a translated game (Pokémon Revival shows `Fuego` over
+    `[FIRE]`): only a section the target really has is returned, never a guess.
+    """
+    found = by_name.get(name.lower())
+    if found is not None:
+        return found
+    internal = vocab.internal_name(name)
+    return internal if internal in by_name.values() else None
 
 
 @dataclass
@@ -38,16 +52,16 @@ class ResolutionMap:
         # None (not a fabricated INTERNAL) for a type the target lacks, so the
         # species tier marks it unresolved rather than writing a token that fails
         # to load. Standard types are pre-seeded in `type_by_name` as a safety net.
-        return self.type_by_name.get(name.lower())
+        return _resolve(self.type_by_name, name)
 
     def ability(self, name: str) -> Optional[str]:
-        return self.ability_by_name.get(name.lower())
+        return _resolve(self.ability_by_name, name)
 
     def move(self, name: str) -> Optional[str]:
-        return self.move_by_name.get(name.lower())
+        return _resolve(self.move_by_name, name)
 
     def item(self, name: str) -> Optional[str]:
-        return self.item_by_name.get(name.lower())
+        return _resolve(self.item_by_name, name)
 
 
 def _read(target: Path, rel: str) -> str:

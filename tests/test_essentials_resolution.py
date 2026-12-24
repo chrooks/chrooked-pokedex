@@ -9,6 +9,8 @@ unresolved instead of inventing a token.
 
 from pathlib import Path
 
+import pytest
+
 from chrooked_pokedex.appliers.essentials import vocab
 from chrooked_pokedex.appliers.essentials.resolution import build_resolution_map
 from chrooked_pokedex.model import Ruleset
@@ -128,3 +130,33 @@ def test_resolution_prefers_essentials_aka_hint(tmp_path):
     ruleset = _ruleset(tmp_path)
     resmap = build_resolution_map(target, ruleset)
     assert resmap.species("goodra", {"essentials": "GOODRA_HISUI"}) == "GOODRA_HISUI"
+
+
+@pytest.mark.unit
+def test_translated_display_names_resolve_by_internal_name(tmp_path):
+    # Pokémon Revival ships Spanish display names over the standard INTERNAL names.
+    pbs = tmp_path / "PBS"
+    pbs.mkdir()
+    (pbs / "types.txt").write_text("[FIRE]\nName = Fuego\n", encoding="utf-8")
+    (pbs / "abilities.txt").write_text("[ROCKHEAD]\nName = Cabeza Roca\n", encoding="utf-8")
+    (pbs / "moves.txt").write_text("[TACKLE]\nName = Placaje\n", encoding="utf-8")
+    (pbs / "items.txt").write_text("[UTILITYUMBRELLA]\nName = Parasol\n", encoding="utf-8")
+
+    resmap = build_resolution_map(tmp_path, Ruleset())
+
+    assert resmap.type("Fire") == "FIRE"
+    assert resmap.ability("Rock Head") == "ROCKHEAD"
+    assert resmap.move("Tackle") == "TACKLE"
+    assert resmap.item("Utility Umbrella") == "UTILITYUMBRELLA"
+    assert resmap.type("Fuego") == "FIRE"
+    assert resmap.type("Sound") is None
+
+
+@pytest.mark.unit
+def test_a_display_name_match_wins_over_an_internal_name_match(tmp_path):
+    pbs = tmp_path / "PBS"
+    pbs.mkdir()
+    (pbs / "abilities.txt").write_text(
+        "[STURDY]\nName = Old Sturdy\n[STURDYNEW]\nName = Sturdy\n", encoding="utf-8")
+
+    assert build_resolution_map(tmp_path, Ruleset()).ability("Sturdy") == "STURDYNEW"
