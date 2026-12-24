@@ -61,3 +61,4 @@ frontend/playwright-report/
 
 # Batch blind-design pipeline state (#103) — app-owned, never canon.
 .chrooked/design/
+.chrooked/redesign/

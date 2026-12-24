@@ -97,6 +97,8 @@ class DesignRecord:
 class DesignStore:
     """JSON-file store under one directory; every write is atomic (tmp + rename)."""
 
+    record_type: Any = DesignRecord  # the closed-game deck stores its own shape
+
     def __init__(self, directory: Path) -> None:
         self.directory = Path(directory)
 
@@ -110,10 +112,10 @@ class DesignStore:
         if not self.directory.is_dir():
             return []
         records = [
-            DesignRecord.from_dict(json.loads(p.read_text(encoding="utf-8")))
+            self.record_type.from_dict(json.loads(p.read_text(encoding="utf-8")))
             for p in sorted(self.directory.glob("*.json"))
         ]
-        return sorted(records, key=lambda r: r.created, reverse=True)
+        return sorted(records, key=lambda r: getattr(r, "created", ""), reverse=True)
 
     def exists(self, record_id: str) -> bool:
         return self._path(record_id).is_file()
@@ -122,7 +124,7 @@ class DesignStore:
         path = self._path(record_id)
         if not path.is_file():
             raise DesignError(404, f"No design record {record_id!r}.")
-        return DesignRecord.from_dict(json.loads(path.read_text(encoding="utf-8")))
+        return self.record_type.from_dict(json.loads(path.read_text(encoding="utf-8")))
 
     def save(self, record: DesignRecord) -> DesignRecord:
         self.directory.mkdir(parents=True, exist_ok=True)

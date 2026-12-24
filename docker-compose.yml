@@ -32,6 +32,9 @@ services:
       # deploy happen on the Windows PC (scripts/nova_apply.sh); no sync block here.
       - /home/chrooks/projects/nova-game:/home/chrooks/projects/nova-game
       - ./targets.json:/app/targets.json
+      # Closed-game redesign records (#129): hand-made decisions, so they must
+      # outlive a container rebuild.
+      - ./.chrooked/redesign:/app/.chrooked/redesign
       # Key + known_hosts + config the in-process mirror uses to reach the Thor.
       - /home/chrooks/projects/rejuv-ssh:/root/.ssh:ro
       # Save-state row: conflict-file glob source, read-only.

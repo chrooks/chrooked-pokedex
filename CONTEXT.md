@@ -90,6 +90,13 @@ snapshot → base [[Override]] → Target Override, last wins per field.
 _Avoid_: per-game patch, target diff, local override, regional form (it is not a
 distinct entity — it shares the base entry's `chrooked_id`).
 
+**Redesign**:
+A species' second design for closed games (compiled games that run no custom
+code), built from canon abilities and moves only. Made once, shared by every
+closed game, and stored whole in `ruleset/targets/closed/` (ADR 0004). A species
+with no Redesign keeps the closed game's own version.
+_Avoid_: fallback, port, closed-game makeover.
+
 **Addresses file**:
 The fork's statement of where each data table lives in a closed ROM
 (`monomyth.addresses.json`): the ROM's sha1, species and type names, and each

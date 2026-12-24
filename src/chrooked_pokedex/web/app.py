@@ -11,6 +11,7 @@ server hosts the SPA separately).
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import logging
 import os
@@ -37,6 +38,7 @@ from . import design as designmod
 from . import mods as modsmod
 from ..appliers.rejuv.behavior_install import _DEFAULT_SOURCE_DIR as _REJUV_HARNESS
 from . import design_log as designlogmod
+from . import redesign as redesignmod
 from .design_store import DesignStore
 from . import dex as dexmod
 from . import folder_picker as pickermod
@@ -1737,17 +1739,27 @@ def create_app(
         inner = _lore_provider(snapshot, lore_mode)
         return None if inner is None else loremod.GameTextLore(inner, snapshot["species"])
 
+    design_context = designmod.DesignContext(
+        store=app.state.design_store,
+        load_snapshot=_load_design_snapshot,
+        load_ruleset=_load_ruleset_or_503,
+        llm_provider=_llm_provider,
+        lore_provider=_design_lore_provider,
+        ruleset_dir=ruleset_dir,
+        queue_path=ruleset_dir / "QUEUE.md",
+        app=app,
+    )
+    app.include_router(designmod.build_router(design_context))
+
+    # Closed-game redesigns (#129): same ports, own records beside the design store,
+    # and the canon snapshot only (a closed game has no Target-original forms).
+    app.state.redesign_store = redesignmod.RedesignStore(
+        app.state.design_store.directory.parent / "redesign"
+    )
     app.include_router(
-        designmod.build_router(
-            designmod.DesignContext(
-                store=app.state.design_store,
-                load_snapshot=_load_design_snapshot,
-                load_ruleset=_load_ruleset_or_503,
-                llm_provider=_llm_provider,
-                lore_provider=_design_lore_provider,
-                ruleset_dir=ruleset_dir,
-                queue_path=ruleset_dir / "QUEUE.md",
-                app=app,
+        redesignmod.build_router(
+            dataclasses.replace(
+                design_context, store=app.state.redesign_store, load_snapshot=_load_snapshot_or_503
             )
         )
     )

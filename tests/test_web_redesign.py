@@ -1,0 +1,229 @@
+"""`/api/redesign` (#129) — hermetic over TestClient, with a scripted LLM Port.
+
+The acceptance criteria live here: the main Ruleset never changes, a saved kit leaks
+no custom content through the overlay, and hand edits survive a text change.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import shutil
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from fastapi.testclient import TestClient
+
+from chrooked_pokedex.model import Ruleset
+from chrooked_pokedex.model.compose import compose_ruleset
+from chrooked_pokedex.web import design_realize, redesign
+from chrooked_pokedex.web import lore as loremod
+from chrooked_pokedex.web.app import create_app
+from test_web_design import _SAMPLE, _SNAPSHOT, _move
+
+pytestmark = pytest.mark.unit
+
+STATS = {"hp": 90, "atk": 100, "def": 70, "spa": 110, "spd": 150, "spe": 60}
+SWAP = {**STATS, "atk": 110, "spa": 100}
+
+
+def _snapshot() -> dict[str, Any]:
+    snap = copy.deepcopy(_SNAPSHOT)
+    for cid, name in (("dragonclaw", "Dragon Claw"), ("aquatail", "Aqua Tail"), ("bodyslam", "Body Slam")):
+        snap["moves"][cid] = _move(cid, name, "Dragon", 80)
+    return snap
+
+
+def _direction(**over: Any) -> dict[str, Any]:
+    return {"headline": "Heavy dragon", "ability": "Gooey", "stats": STATS, "keeps": "Its bulk",
+            "gives_up": "Its custom ability", "moves": ["Dragon Claw", "Aqua Tail"], **over}
+
+
+class _Llm:
+    def __init__(self) -> None:
+        self.replies: list[Any] = []
+        self.prompts: list[dict[str, Any]] = []
+
+    def propose(self, **kwargs: Any) -> dict[str, Any]:
+        self.prompts.append(kwargs)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+@pytest.fixture
+def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, _Llm, Path]:
+    folder = tmp_path / "ruleset"
+    shutil.copytree(_SAMPLE, folder)
+    (folder / "abilities" / "mudform.yaml").write_text(
+        yaml.safe_dump({"name": "Mud Form", "chrooked_id": "mudform", "description": "custom"}))
+    (folder / "moves" / "mudbomb2.yaml").write_text(yaml.safe_dump({
+        "name": "Mudfall", "chrooked_id": "mudfall", "type": "Water", "category": "special", "power": 90}))
+    (folder / "species" / "goodra.yaml").write_text(yaml.safe_dump({
+        "name": "Goodra", "chrooked_id": "goodra", "stats": STATS,
+        "abilities": {"primary": "Mud Form", "secondary": "Gooey", "hidden": "Mud Form"},
+        "learnset": [{"level": 1, "move": "Tackle"}, {"level": 30, "move": "Mudfall"}]}))
+    snap = tmp_path / "snap.json"
+    snap.write_text(json.dumps(_snapshot()), encoding="utf-8")
+    # The kit builder has its own tests; here it returns the anchors as a ladder.
+    monkeypatch.setattr(design_realize, "realize", lambda record, *_: {"learnset": {"rows": [
+        {"level": 0, "move": "Body Slam"}, {"level": 1, "move": "Tackle"},
+        *({"level": 20 + 10 * i, "move": m} for i, m in enumerate(record.decisions["anchors"]))]}})
+    llm = _Llm()
+    app = create_app(ruleset_dir=folder, snapshot_path=snap, llm_provider=llm,
+                     lore_provider=loremod.NullLoreProvider(), design_dir=tmp_path / "design")
+    return TestClient(app, raise_server_exceptions=False), llm, folder
+
+
+def _rec(client: TestClient) -> dict[str, Any]:
+    return client.get("/api/redesign").json()[0]
+
+
+def _ready(client: TestClient, llm: _Llm) -> dict[str, Any]:
+    llm.replies = [{"directions": [_direction(), _direction(headline="Fast dragon", stats=SWAP)],
+                    "broken_moves": ["mudfall", "Not In Kit"]}]
+    assert client.post("/api/redesign/goomy").status_code == 200  # any stage names the line
+    resp = client.post("/api/redesign/goodra/pick", json={"direction": 0})
+    assert resp.status_code == 200 and resp.json()["state"] == "building"
+    return _rec(client)
+
+
+def _main_files(folder: Path) -> dict[str, bytes]:
+    return {str(p): p.read_bytes() for p in folder.rglob("*")
+            if p.is_file() and "targets" not in p.parts and p.name != "ledger.ndjson"}
+
+
+def test_draft_sees_todays_kit_and_only_canon_pools(env):
+    client, llm, _ = env
+    rec = _ready(client, llm)
+    prompt = llm.prompts[0]
+    assert "Goodra" in prompt["user"] and "Mud Form [CUSTOM, LOST]" in prompt["user"]
+    assert "Mud Form" not in prompt["cached_context"] and "Mudfall" not in prompt["cached_context"]
+    assert rec["lost"] == ["Mud Form"]
+    assert rec["broken_moves"] == ["Mudfall"] and rec["attack_count"] == 2
+    assert [d["headline"] for d in rec["directions"]] == ["Heavy dragon", "Fast dragon"]
+    assert rec["state"] == "ready" and rec["kit"] == rec["built"]
+
+
+def test_custom_names_and_wrong_totals_are_refused_then_retried(env):
+    client, llm, _ = env
+    bad = {"directions": [_direction(ability="Mud Form"), _direction(stats={**STATS, "hp": 200})], "broken_moves": []}
+    llm.replies = [bad, {"directions": [_direction(), _direction()], "broken_moves": []}]
+    client.post("/api/redesign/goodra")
+    assert _rec(client)["state"] == "pick"
+    assert "'Mud Form' is not in the pool" in llm.prompts[1]["user"]
+
+
+def test_failed_jobs_return_to_a_state_with_a_retry(env):
+    client, llm, _ = env
+    llm.replies = [RuntimeError("no credit")]
+    client.post("/api/redesign/goodra")
+    assert (_rec(client)["state"], _rec(client)["error"]) == ("queued", "no credit")
+    _ready(client, llm)
+    llm.replies = [RuntimeError("no credit")]
+    client.post("/api/redesign/goodra/change", json={"words": "faster", "kit": _rec(client)["kit"]})
+    assert (_rec(client)["state"], _rec(client)["error"]) == ("ready", "no credit")
+
+
+def test_a_job_lost_to_a_restart_is_recovered_on_read(env):
+    client, llm, _ = env
+    _ready(client, llm)
+    store = client.app.state.redesign_store
+    store.update("goodra", ("ready",), state="building")
+    rec = _rec(client)
+    assert rec["state"] == "ready" and "restarted" in rec["error"]
+
+
+def test_hand_edits_survive_a_text_change_and_reset(env):
+    client, llm, _ = env
+    rec = _ready(client, llm)
+    mine = {"ability": "Sap Sipper", "stats": {**STATS, "hp": 95}, "learnset": [
+        {"level": 0, "move": "Body Slam"}, {"level": 1, "move": "tackle"}, {"level": 44, "move": "Dragon Claw"}]}
+    hand = client.put("/api/redesign/goodra/kit", json=mine).json()["hand"]
+    assert hand == {"ability": True, "stats": ["hp"], "moves": ["Dragon Claw"], "removed": ["Aqua Tail"]}
+    llm.replies = [{"ability": "Gooey", "stats": {**STATS, "hp": 1, "spe": 70},
+                    "remove": ["Dragon Claw", "Tackle"],
+                    "put": [{"move": "Aqua Tail", "level": 9}, {"move": "Dragon Claw", "level": 9},
+                            {"move": "Dragon Pulse", "level": 50}]}]
+    client.post("/api/redesign/goodra/change", json={"words": "faster", "kit": mine})
+    rec = _rec(client)
+    assert rec["error"] is None, rec["error"]
+    assert rec["kit"]["ability"] == "Sap Sipper"
+    assert rec["kit"]["stats"]["hp"] == 95 and rec["kit"]["stats"]["spe"] == 70
+    assert rec["kit"]["learnset"] == [{"level": 0, "move": "Body Slam"}, {"level": 44, "move": "Dragon Claw"},
+                                      {"level": 50, "move": "Dragon Pulse"}]
+    # An edit after the change can be undone without losing the earlier ones.
+    client.put("/api/redesign/goodra/kit", json={**rec["kit"], "ability": "Gooey"})
+    back = client.post("/api/redesign/goodra/reset").json()
+    assert back["kit"] == rec["kit"] and back["hand"] == hand
+
+
+@pytest.mark.parametrize("patch", [
+    {"ability": "Mud Form"}, {"learnset": [{"level": 5, "move": "Mudfall"}]}, {"learnset": []},
+    {"learnset": [{"level": 101, "move": "Tackle"}]}, {"stats": {**STATS, "hp": 256}}, {"stats": {"hp": 1}},
+])
+def test_a_kit_the_game_cannot_hold_is_refused_and_not_saved(env, patch):
+    client, llm, folder = env
+    kit = {**_ready(client, llm)["kit"], **patch}
+    assert client.put("/api/redesign/goodra/kit", json=kit).status_code == 422
+    assert client.post("/api/redesign/goodra/confirm", json={"kit": kit}).status_code == 422
+    assert not (folder / "targets" / "closed").exists()
+
+
+def test_confirm_saves_the_family_apart_and_leaks_nothing_custom(env):
+    client, llm, folder = env
+    kit = _ready(client, llm)["kit"]
+    before = _main_files(folder)
+    done = client.post("/api/redesign/goodra/confirm", json={"kit": kit})
+    assert done.status_code == 200, done.text
+    assert done.json()["state"] == "done"
+    assert _main_files(folder) == before
+    overlay = Ruleset.load_namespace(folder, "closed")
+    assert set(overlay.species) == {"goomy", "sliggoo", "goodra", "goodramega"}
+    merged = compose_ruleset(Ruleset.load(folder), overlay)
+    final = merged.species["goodra"]
+    assert (final.abilities.primary, final.abilities.secondary, final.abilities.hidden) == ("Gooey",) * 3
+    assert [m.move for m in final.learnset] == ["Body Slam", "Tackle", "Dragon Claw", "Aqua Tail"]
+    assert merged.species["goodramega"].learnset == final.learnset
+    assert overlay.species["goodramega"].abilities is None  # its own ability is canon
+    assert [m.move for m in merged.species["goomy"].learnset] == ["Tackle", "Dragon Claw", "Aqua Tail"]
+    # Done is read-only until reopened.
+    assert client.put("/api/redesign/goodra/kit", json=kit).status_code == 409
+    assert client.post("/api/redesign/goodra/reopen").json()["state"] == "ready"
+
+
+def test_leave_skip_and_illegal_moves(env):
+    client, llm, folder = env
+    llm.replies = [{"directions": [_direction(), _direction()], "broken_moves": []}] * 2
+    client.post("/api/redesign/goodra")
+    client.post("/api/redesign/vaporeon")
+    assert client.post("/api/redesign/eevee").status_code == 422  # branches
+    assert client.post("/api/redesign/goodra/pick", json={"direction": 9}).status_code == 422
+    assert client.post("/api/redesign/goodra/pick", json={}).status_code == 422
+    client.post("/api/redesign/goodra/skip")
+    assert [r["id"] for r in client.get("/api/redesign").json()] == ["vaporeon", "goodra"]
+    assert client.post("/api/redesign/goodra/leave").json()["left_as_is"] is True
+    assert client.post("/api/redesign/goodra/confirm", json={}).status_code == 422
+    assert client.post("/api/redesign/goodra/reopen").json()["state"] == "pick"
+    assert not (folder / "targets" / "closed").exists()
+
+
+def test_words_become_a_direction_of_their_own(env):
+    client, llm, _ = env
+    llm.replies = [{"directions": [_direction(), _direction()], "broken_moves": []}]
+    client.post("/api/redesign/goodra")
+    llm.replies = [_direction(headline="Wall", ability="Sap Sipper")]
+    client.post("/api/redesign/goodra/pick", json={"words": "make it a wall"})
+    rec = _rec(client)
+    assert rec["choice"]["headline"] == "Wall" and rec["kit"]["ability"] == "Sap Sipper"
+    assert "make it a wall" in llm.prompts[-1]["user"]
+
+
+def test_no_route_holds_the_event_loop(env):
+    import inspect
+
+    routes = redesign.build_router(type("Ctx", (), {"store": None})()).routes
+    assert routes and not [r.path for r in routes if inspect.iscoroutinefunction(r.endpoint)]
