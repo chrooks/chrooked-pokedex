@@ -133,6 +133,16 @@ export function IconLive({ className }: IconProps) {
   );
 }
 
+/** Redesigns: a card deck, one card over another. */
+export function IconRedesigns({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M5 1.5h8.5a1 1 0 0 1 1 1V11h-2V3.5H5Z" />
+      <rect x="1.5" y="5" width="9.5" height="9.5" rx="1" />
+    </svg>
+  );
+}
+
 /** Search. */
 export function IconSearch({ className }: IconProps) {
   return (

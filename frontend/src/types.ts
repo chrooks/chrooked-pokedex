@@ -449,7 +449,8 @@ export type KindKey =
   | "mods"
   | "targets"
   | "ledger"
-  | "companion";
+  | "companion"
+  | "redesigns";
 
 /** The engines a Target fork can be (only pokeemerald applies end-to-end in M3;
     essentials is recorded for later). */

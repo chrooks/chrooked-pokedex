@@ -80,6 +80,9 @@ _KIT_STARTERS: dict[str, tuple[str, ...]] = {
 # them. (Moved here from suggest.py so the slot builder and the ability
 # shortlist share one set.)
 SIGNATURE_MOVES: frozenset[str] = frozenset({
+    # Added 2026-12-24 — Astral Barrage (Shadow Rider Calyrex) offered to Gengar;
+    # Glacial Lance is its Ice Rider twin.
+    "astral barrage", "glacial lance",
     # Added 2026-10-27 — offered as filler during the Hatterene, Naganadel and
     # Ferrothorn passes (Magearna, Latias, Galarian Slowbro, Necrozma, partner
     # Eevee, Tinkaton, Keldeo).

@@ -1,0 +1,512 @@
+/* Closed-game redesign deck (#129). Tokens only; see DESIGN.md. Amber keeps its one
+   job here: a value you set yourself. */
+
+.rd {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--surface-1);
+  accent-color: var(--chrome);
+}
+
+.rd-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border-bottom: 2px solid var(--chrome-dim);
+}
+.rd-top h1 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.rd-left {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+.rd-back {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: var(--text-base);
+}
+.rd-back:hover {
+  color: var(--text);
+}
+
+.rd-cols {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* Queue: the whole screen on the phone, a column at the desk. */
+.rd-queue {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-6);
+}
+.rd[data-wide="true"] .rd-queue {
+  flex: 0 0 264px;
+  background: var(--surface-0);
+  border-right: 1px solid var(--line);
+}
+.rd-queue h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.rd-queue section:first-child h2 {
+  margin-top: var(--space-1);
+}
+.rd-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+}
+.rd-item strong {
+  flex: none;
+}
+.rd-item .rd-note {
+  margin-left: auto;
+  text-align: right;
+}
+.rd-item:hover {
+  background: var(--surface-2);
+}
+.rd-item[aria-current="true"] {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+}
+.rd-queue section[data-group="building"] .rd-item,
+.rd-queue section[data-group="done"] .rd-item {
+  color: var(--text-dim);
+}
+
+.rd-empty {
+  max-width: 46ch;
+  color: var(--text-dim);
+}
+.rd-note {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+}
+
+/* Work: the body scrolls, the actions stay in thumb reach. */
+.rd-work {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rd-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+.rd-mon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.rd-mon > :first-child {
+  flex: none;
+}
+.rd-mon h2 {
+  display: inline;
+  margin: 0 var(--space-3) 0 0;
+  font-size: var(--text-lg);
+  line-height: 1.2;
+}
+.rd-types {
+  display: inline-flex;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  vertical-align: 3px;
+}
+.rd-types .type-chip {
+  padding: 1px var(--space-2);
+}
+.rd-mon p {
+  margin: var(--space-1) 0 0;
+  max-width: 68ch;
+  color: var(--text-dim);
+}
+.rd-error {
+  max-width: 68ch;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--chrome);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--chrome) 12%, var(--surface-1));
+  overflow-wrap: anywhere;
+}
+
+.rd-table {
+  display: grid;
+  gap: var(--space-3);
+}
+.rd[data-wide="true"] .rd-table {
+  grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  align-items: stretch;
+  gap: var(--space-4);
+}
+.rd[data-wide="true"] .rd-table[data-kit="true"] {
+  grid-template-columns: minmax(400px, 3fr) minmax(280px, 2fr);
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 1080px;
+}
+
+/* A direction is one big button: the whole card picks. */
+.rd-direction {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.rd-direction:hover {
+  background: var(--surface-3);
+  border-color: var(--chrome);
+}
+.rd-direction:active {
+  background: var(--surface-1);
+}
+.rd-direction__name {
+  font-size: var(--text-md);
+  line-height: 1.25;
+}
+.rd-direction__stats {
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+.rd-direction .rd-stats {
+  margin: var(--space-2) 0;
+}
+.rd-direction__line {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+.rd-direction__line b {
+  color: var(--text);
+  font-weight: 600;
+}
+.rd-direction__go {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.rd-direction__go kbd {
+  min-width: 24px;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
+/* Stats */
+.rd-stats {
+  display: grid;
+  gap: var(--space-1);
+}
+.rd-stat {
+  display: grid;
+  grid-template-columns: 34px minmax(40px, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.rd-kit .rd-stat {
+  grid-template-columns: 34px minmax(40px, 1fr) 72px 96px;
+}
+.rd-stat__key {
+  color: var(--text-dim);
+}
+.rd-stat__value {
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rd-stat[data-changed="true"] .rd-stat__value {
+  font-weight: 700;
+}
+.rd-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-0);
+  overflow: hidden;
+}
+.rd-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--text-faint);
+  transform-origin: left;
+  transition: transform var(--dur-mid) var(--ease-out);
+}
+.rd-total {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+
+/* Kit */
+.rd-kit__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.rd-kit__head h3 {
+  margin: 0 auto 0 0;
+  font-size: var(--text-md);
+}
+.rd-kit__ability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 var(--space-4);
+}
+.rd-label {
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+.rd-kit__ability .rd-field {
+  flex: 0 1 220px;
+}
+.rd-kit__foot {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.rd-moves {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-moves li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.rd-moves[data-editing="true"] li {
+  grid-template-columns: 60px minmax(0, 1fr) auto 36px;
+  padding: 3px 0;
+}
+.rd-moves__level {
+  color: var(--text-dim);
+  text-align: right;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rd-remove {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-faint);
+}
+.rd-remove svg {
+  width: 14px;
+  height: 14px;
+}
+.rd-remove:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.rd-field {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-0);
+  color: var(--text);
+  caret-color: var(--chrome);
+  font-size: var(--text-base);
+}
+.rd-field::placeholder {
+  color: var(--text-faint);
+}
+.rd-field.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-mine="true"] > .rd-field {
+  border-color: var(--edited);
+}
+[data-mine="true"] > .rd-note,
+.rd-total [data-mine="true"] {
+  color: var(--edited);
+}
+[data-bad="true"] > .rd-field[aria-invalid="true"] {
+  border-color: var(--chrome);
+  outline: 1px solid var(--chrome);
+}
+[data-bad="true"] > .rd-note {
+  color: color-mix(in oklch, var(--chrome) 60%, var(--text));
+}
+
+/* Today's design, for comparison */
+.rd-today {
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+.rd-today h3 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-base);
+}
+.rd-today__abilities {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.rd-today__abilities li + li {
+  margin-top: var(--space-2);
+}
+.rd-today__abilities li[data-lost="true"] strong {
+  text-decoration: line-through;
+  text-decoration-color: var(--chrome);
+  text-decoration-thickness: 2px;
+}
+.rd-today__abilities p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-dim);
+}
+.rd-details {
+  margin-top: var(--space-5);
+}
+.rd-details summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+/* Actions and notices */
+.rd-actions {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface-1);
+}
+.rd-actions .btn {
+  justify-content: center;
+  min-height: 44px;
+}
+.rd-words {
+  display: flex;
+  gap: var(--space-2);
+}
+.rd-words .rd-field {
+  min-height: 44px;
+}
+.rd-actions__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.rd[data-wide="true"] .rd-actions {
+  grid-template-columns: minmax(0, 560px) auto;
+  justify-content: space-between;
+}
+/* Blocked, it says what to fix, so it must stay readable. */
+.rd-confirm:disabled {
+  opacity: 1;
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text-dim);
+}
+.rd[data-wide="true"] .rd-confirm {
+  min-width: 180px;
+}
+
+.rd-notices {
+  order: 1;
+  display: grid;
+}
+.rd-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface-3);
+}
+.rd-notice > span {
+  overflow-wrap: anywhere;
+}
+.rd-notice[data-tone="error"] {
+  border-top-color: var(--chrome);
+}
+
+/* Fingers: every target at least 44px, and 16px text so iOS does not zoom a field. */
+@media (max-width: 899px), (pointer: coarse) {
+  .rd-field {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .rd .btn {
+    min-height: 44px;
+  }
+  .rd-moves[data-editing="true"] li {
+    grid-template-columns: 60px minmax(0, 1fr) 44px;
+  }
+  .rd-moves[data-editing="true"] .rd-note {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+  .rd-moves[data-editing="true"] .rd-note:empty {
+    display: none;
+  }
+  .rd-remove {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-bar > span,
+  .rd-direction {
+    transition: none;
+  }
+}

@@ -14,6 +14,7 @@ import {
   IconLedger,
   IconLive,
   IconMods,
+  IconRedesigns,
   IconTable,
   IconSpecies,
   IconMoves,
@@ -49,6 +50,7 @@ const HEADER_TABS: TabDef[] = [
   { key: "team", label: "Team", Icon: IconTeam },
   { key: "ledger", label: "Ledger", Icon: IconLedger },
   { key: "companion", label: "Live", Icon: IconLive },
+  { key: "redesigns", label: "Redesigns", Icon: IconRedesigns },
 ];
 
 type Props = {

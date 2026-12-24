@@ -12,6 +12,7 @@ on the line's final stage, and gyarados already has one there.
 from __future__ import annotations
 
 import dataclasses
+import re
 import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ from . import crud as crudmod
 from . import design_queue, design_realize
 from . import dex as dexmod
 from .design_store import DesignError, DesignRecord, DesignStore
-from .learnset_skeleton import is_battle_gimmick
+from .learnset_skeleton import _fuel_table, _matches, is_battle_gimmick
 
 CLOSED_SCOPE = "target:closed"
 CLOSED_LABEL = "Closed games (shared redesigns)"
@@ -215,7 +216,8 @@ RUBRIC = (
     "custom abilities or custom moves, so the design must work with the canon pools "
     "you are given, at canon numbers. Keep the idea of the original; do not redesign "
     "the creature from scratch. Only use names from the pools. Never use Glaive Rush. "
-    "Do not use another species' signature move. Write for the designer in short "
+    "Do not use another species' signature move. When a direction attacks with the "
+    "other offensive stat, trade the two so its attacks hit hard. Write for the designer in short "
     "plain sentences, and be honest about what is lost."
 )
 
@@ -251,6 +253,27 @@ def _pools_text(moves: list[dict[str, Any]], abilities: list[dict[str, Any]]) ->
     return "ABILITIES:\n" + "\n".join(lines)
 
 
+_FLAG_WORDS = {"contact": "contact", "sound": "sound", "punch": "punching", "slic": "slicing",
+               "bit": "biting", "wind": "wind", "pulse": "pulse", "ball": "ballistic"}
+
+
+def _needs(ability: dict[str, Any], move: dict[str, Any]) -> bool:
+    """Does this attack feed that ability? The fuel table decides; an ability it does not
+    list falls back to the move flags its description names ("Contact moves use ...").
+
+    Computed, never asked: the model marked 0 of Gengar's 22 attacks, then all 22.
+    ponytail: an ability in neither place breaks nothing here, so the count is a floor.
+    """
+    fuel = _fuel_table().get(ability["chrooked_id"])
+    if fuel is not None:
+        if fuel.get("filter"):
+            return _matches(move, fuel["filter"], None)
+        return move.get("type") in (fuel.get("stab_types") or [])
+    text = (ability.get("description") or "").casefold()
+    wanted = {flag for stem, flag in _FLAG_WORDS.items() if re.search(rf"\b{stem}\w*", text)}
+    return bool(wanted & set(move.get("flags") or []))
+
+
 def _today(entry: dict[str, Any], snapshot: dict[str, Any], ruleset: Any) -> dict[str, Any]:
     """Today's main design, with each row's move facts and whether it is custom."""
     facts = {m["move"].casefold(): m for m in dexmod.build_move_pool(snapshot, ruleset)}
@@ -262,6 +285,11 @@ def _today(entry: dict[str, Any], snapshot: dict[str, Any], ruleset: Any) -> dic
                      "flags": m.get("flags") or [], "custom": bool(m.get("custom"))})
     info = {a["name"]: a for a in dexmod.build_abilities(snapshot, ruleset)}
     names = list(dict.fromkeys(n for n in entry["abilities"].values() if n))
+    lost = [info[n] for n in names if info.get(n, {}).get("custom")]
+    for row in rows:
+        fact = facts.get(row["move"].casefold(), {})
+        row["broken"] = row["category"] in ("physical", "special") and (
+            row["custom"] or any(_needs(ability, fact) for ability in lost))
     return {
         "types": list(entry["types"]), "stats": {k: int(entry["stats"][k]) for k in STAT_ORDER},
         "abilities": [{"name": n, "description": info.get(n, {}).get("description", ""),
@@ -270,9 +298,9 @@ def _today(entry: dict[str, Any], snapshot: dict[str, Any], ruleset: Any) -> dic
     }
 
 
-def _attacks(today: dict[str, Any]) -> list[str]:
-    return list(dict.fromkeys(
-        r["move"] for r in today["learnset"] if r["category"] in ("physical", "special")))
+def _attacks(today: dict[str, Any], broken: bool = False) -> list[str]:
+    return list(dict.fromkeys(r["move"] for r in today["learnset"]
+                              if r["category"] in ("physical", "special") and (r["broken"] or not broken)))
 
 
 def _today_text(name: str, today: dict[str, Any]) -> str:
@@ -282,7 +310,8 @@ def _today_text(name: str, today: dict[str, Any]) -> str:
               for a in today["abilities"]]
     lines.append("Level-up moves today:")
     lines += [f"- L{r['level']} {r['move']} | {r['type']} {r['category']} BP {r['power']} "
-              f"{','.join(r['flags'])}{' [CUSTOM, LOST]' if r['custom'] else ''}" for r in today["learnset"]]
+              f"{','.join(r['flags'])}{' [CUSTOM, LOST]' if r['custom'] else ' [NEEDS LOST ABILITY]' if r['broken'] else ''}"
+              for r in today["learnset"]]
     return "\n".join(lines)
 
 
@@ -350,7 +379,7 @@ def run_draft(ctx: Any, store: RedesignStore, record_id: str) -> None:
         work = _load(ctx, [*record.line, *record.forms])
         entry = dexmod.build_dex_entry(work.snapshot, work.ruleset, record.id)
         today = _today(entry, work.snapshot, work.ruleset)
-        total, attacks = sum(today["stats"].values()), _attacks(today)
+        total = sum(today["stats"].values())
 
         def check(reply: dict[str, Any]) -> dict[str, Any]:
             good, bad = [], []
@@ -361,24 +390,21 @@ def run_draft(ctx: Any, store: RedesignStore, record_id: str) -> None:
                     bad.append(error.message)
             if len(good) < MIN_DIRECTIONS:
                 raise DesignError(422, "; ".join(bad) or "return two or three directions")
-            named = {str(m).casefold() for m in reply.get("broken_moves") or []}
-            return {"directions": good, "broken_moves": [m for m in attacks if m.casefold() in named]}
+            return {"directions": good}
 
         result = _ask(
             ctx.llm_provider(), _pools_text(work.moves, work.abilities),
             _today_text(record.name, today)
-            + "\n\nReturn 2 or 3 clearly different directions for a closed game. Also list in "
-              "broken_moves every attack above that loses power or its purpose without the lost "
-              "abilities, including lost custom attacks.",
-            _obj({"broken_moves": _NAMES, "directions": {
-                "type": "array", "items": _DIRECTION,
-                "minItems": MIN_DIRECTIONS, "maxItems": MAX_DIRECTIONS}}),
+            + "\n\nMoves marked NEEDS LOST ABILITY lose power or their purpose in a closed game."
+              "\nReturn 2 or 3 clearly different directions for a closed game.",
+            _obj({"directions": {"type": "array", "items": _DIRECTION,
+                                 "minItems": MIN_DIRECTIONS, "maxItems": MAX_DIRECTIONS}}),
             check,
         )
         store.update(
             record_id, ("drafting",), state="pick", error=None, today=today,
             lost=[a["name"] for a in today["abilities"] if a["custom"]],
-            attack_count=len(attacks), **result,
+            attack_count=len(_attacks(today)), broken_moves=_attacks(today, broken=True), **result,
         )
     except Exception as error:  # noqa: BLE001 — the record carries the failure
         store.update(record_id, ("drafting",), state="queued", error=_message(error))
@@ -397,10 +423,15 @@ def _direction_from_words(record: RedesignRecord, words: str, work: _Work, provi
 
 def _as_design(record: RedesignRecord, ability: str, stats: dict[str, int], moves: list[str] = (),
                axis: str = "", notes: str = "") -> DesignRecord:
-    """The batch pipeline's record shape, so its kit builder and stat scaling are reused."""
+    """The batch pipeline's record shape, so its kit builder and stat scaling are reused.
+
+    A move the design already has stays at today's level (a pin); only new ones get seated.
+    """
+    levels = {r["move"]: r["level"] for r in reversed((record.today or {}).get("learnset") or [])}
     return DesignRecord(
         id=record.id, line=record.line, forms=record.forms, packet={"axis": axis, "moves": []},
-        decisions={"abilities": [ability], "anchors": list(moves), "stats": dict(stats), "notes": notes},
+        decisions={"abilities": [ability], "anchors": list(moves), "stats": dict(stats), "notes": notes,
+                   "pins": {m: levels[m] for m in moves if m in levels}},
     )
 
 

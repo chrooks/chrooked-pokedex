@@ -31,6 +31,7 @@ SWAP = {**STATS, "atk": 110, "spa": 100}
 
 def _snapshot() -> dict[str, Any]:
     snap = copy.deepcopy(_SNAPSHOT)
+    snap["moves"]["tackle"]["flags"] = ["contact"]
     for cid, name in (("dragonclaw", "Dragon Claw"), ("aquatail", "Aqua Tail"), ("bodyslam", "Body Slam")):
         snap["moves"][cid] = _move(cid, name, "Dragon", 80)
     return snap
@@ -59,7 +60,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, _L
     folder = tmp_path / "ruleset"
     shutil.copytree(_SAMPLE, folder)
     (folder / "abilities" / "mudform.yaml").write_text(
-        yaml.safe_dump({"name": "Mud Form", "chrooked_id": "mudform", "description": "custom"}))
+        yaml.safe_dump({"name": "Mud Form", "chrooked_id": "mudform", "description": "Contact moves are boosted."}))
     (folder / "moves" / "mudbomb2.yaml").write_text(yaml.safe_dump({
         "name": "Mudfall", "chrooked_id": "mudfall", "type": "Water", "category": "special", "power": 90}))
     (folder / "species" / "goodra.yaml").write_text(yaml.safe_dump({
@@ -83,8 +84,7 @@ def _rec(client: TestClient) -> dict[str, Any]:
 
 
 def _ready(client: TestClient, llm: _Llm) -> dict[str, Any]:
-    llm.replies = [{"directions": [_direction(), _direction(headline="Fast dragon", stats=SWAP)],
-                    "broken_moves": ["mudfall", "Not In Kit"]}]
+    llm.replies = [{"directions": [_direction(), _direction(headline="Fast dragon", stats=SWAP)]}]
     assert client.post("/api/redesign/goomy").status_code == 200  # any stage names the line
     resp = client.post("/api/redesign/goodra/pick", json={"direction": 0})
     assert resp.status_code == 200 and resp.json()["state"] == "building"
@@ -103,15 +103,33 @@ def test_draft_sees_todays_kit_and_only_canon_pools(env):
     assert "Goodra" in prompt["user"] and "Mud Form [CUSTOM, LOST]" in prompt["user"]
     assert "Mud Form" not in prompt["cached_context"] and "Mudfall" not in prompt["cached_context"]
     assert rec["lost"] == ["Mud Form"]
-    assert rec["broken_moves"] == ["Mudfall"] and rec["attack_count"] == 2
+    assert rec["broken_moves"] == ["Tackle", "Mudfall"] and rec["attack_count"] == 2
     assert [d["headline"] for d in rec["directions"]] == ["Heavy dragon", "Fast dragon"]
     assert rec["state"] == "ready" and rec["kit"] == rec["built"]
 
 
+@pytest.mark.parametrize(("ability", "move", "needs"), [
+    ({"chrooked_id": "medium", "description": "Contact moves use the user's Sp. Atk."}, {"flags": ["contact"]}, True),
+    ({"chrooked_id": "medium", "description": "Contact moves use the user's Sp. Atk."}, {"flags": ["sound"]}, False),
+    ({"chrooked_id": "bonebreaker", "description": ""}, {"flags": ["bone"], "category": "physical", "power": 60}, True),
+    ({"chrooked_id": "x", "description": "Heals each turn."}, {"flags": ["contact"]}, False),
+])
+def test_what_an_ability_needs_is_computed(ability, move, needs):
+    assert redesign._needs(ability, move) is needs
+
+
+def test_a_kept_move_is_pinned_to_todays_level(env):
+    client, llm, _ = env
+    _ready(client, llm)
+    record = client.app.state.redesign_store.get("goodra")
+    design = redesign._as_design(record, "Gooey", STATS, ["Tackle", "Aqua Tail"])
+    assert design.decisions["pins"] == {"Tackle": 1}
+
+
 def test_custom_names_and_wrong_totals_are_refused_then_retried(env):
     client, llm, _ = env
-    bad = {"directions": [_direction(ability="Mud Form"), _direction(stats={**STATS, "hp": 200})], "broken_moves": []}
-    llm.replies = [bad, {"directions": [_direction(), _direction()], "broken_moves": []}]
+    bad = {"directions": [_direction(ability="Mud Form"), _direction(stats={**STATS, "hp": 200})]}
+    llm.replies = [bad, {"directions": [_direction(), _direction()]}]
     client.post("/api/redesign/goodra")
     assert _rec(client)["state"] == "pick"
     assert "'Mud Form' is not in the pool" in llm.prompts[1]["user"]
@@ -197,7 +215,7 @@ def test_confirm_saves_the_family_apart_and_leaks_nothing_custom(env):
 
 def test_leave_skip_and_illegal_moves(env):
     client, llm, folder = env
-    llm.replies = [{"directions": [_direction(), _direction()], "broken_moves": []}] * 2
+    llm.replies = [{"directions": [_direction(), _direction()]}] * 2
     client.post("/api/redesign/goodra")
     client.post("/api/redesign/vaporeon")
     assert client.post("/api/redesign/eevee").status_code == 422  # branches
@@ -213,7 +231,7 @@ def test_leave_skip_and_illegal_moves(env):
 
 def test_words_become_a_direction_of_their_own(env):
     client, llm, _ = env
-    llm.replies = [{"directions": [_direction(), _direction()], "broken_moves": []}]
+    llm.replies = [{"directions": [_direction(), _direction()]}]
     client.post("/api/redesign/goodra")
     llm.replies = [_direction(headline="Wall", ability="Sap Sipper")]
     client.post("/api/redesign/goodra/pick", json={"words": "make it a wall"})

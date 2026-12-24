@@ -26,6 +26,7 @@ import { BehaviorsTab } from "./components/tabs/BehaviorsTab";
 import { ModsTab } from "./components/tabs/ModsTab";
 import { TargetsTab } from "./components/tabs/TargetsTab";
 import { LedgerTab } from "./components/tabs/LedgerTab";
+import { RedesignDeck } from "./components/redesign/RedesignDeck";
 import { useGamepad, type GamepadAction } from "./hooks/useGamepad";
 import { activateFocused, clearPadFocus, focusInDirection } from "./lib/spatialNav";
 import { GamepadProbe } from "./components/GamepadProbe";
@@ -556,6 +557,11 @@ export default function App() {
     enabled: isEditedFilterable,
     hasSelection: selectedEntry !== null || patch !== null,
   });
+
+  // The deck owns the whole screen: on a phone the device chrome would eat it.
+  if (view.kind === "redesigns") {
+    return <RedesignDeck entries={all} onExit={() => update({ kind: "dex", selected: null })} />;
+  }
 
   return (
     <EntityInfoProvider moves={moves.data} abilities={abilityRecords.data}>

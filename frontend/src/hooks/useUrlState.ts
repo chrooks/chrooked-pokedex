@@ -81,6 +81,7 @@ const KINDS: readonly KindKey[] = [
   "targets",
   "ledger",
   "companion",
+  "redesigns",
 ];
 
 // useSyncExternalStore requires a STABLE snapshot: getSnapshot must return the
