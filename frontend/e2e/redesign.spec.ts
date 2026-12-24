@@ -96,6 +96,7 @@ test("desk: the same move shares a line, and an option drops into a slot", async
   await page.setViewportSize({ width: 1440, height: 900 });
   const sent = await openDeck(page);
   await page.getByRole("button", { name: "Reuniclus" }).click();
+  await expect(page.locator("#rd-abilities option").first()).toHaveText("Cursed Body: Cursed Body text");
   const line = page.locator(".rd-moves li", { has: page.locator('input[value="Hypnosis"]') });
   await expect(line.locator(".rd-was")).toContainText("Hypnosis");
   await page.getByRole("group", { name: "Use Infiltrator as" }).getByRole("button", { name: "Primary" }).click();

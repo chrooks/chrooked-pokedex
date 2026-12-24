@@ -340,7 +340,12 @@ export function RedesignDeck({ entries, onExit }: Props) {
         )}
       </div>
       <datalist id="rd-moves">{roster?.moves.map((name) => <option key={name} value={name} />)}</datalist>
-      <datalist id="rd-abilities">{roster?.abilities.map(({ name, description }) => <option key={name} value={name}>{description}</option>)}</datalist>
+      {/* Safari lists an option's text and hides its value, so the text must carry the name. */}
+      <datalist id="rd-abilities">
+        {roster?.abilities.map(({ name, description }) => (
+          <option key={name} value={name}>{description === "" ? name : `${name}: ${description}`}</option>
+        ))}
+      </datalist>
     </div>
   );
 }
