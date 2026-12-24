@@ -196,7 +196,8 @@ def test_has_plugin_requires_a_valid_port(tmp_path):
 def test_lab_scripts_are_harvested_beside_the_ports():
     lab = _REPO_PORTS / "lab"
     names = sorted(p.name for p in lab.glob("*.rb"))
-    assert names == ["001_register_black_weather.rb", "002_lab_save_dir.rb", "010_battle_selftest.rb"]
+    assert names == ["001_register_black_weather.rb", "002_lab_save_dir.rb",
+                     "005_debug_scene_stubs.rb", "010_battle_selftest.rb"]
     selftest = (lab / "010_battle_selftest.rb").read_text(encoding="utf-8")
     # Cases come from the installed ports (NV-8), never from a table kept here.
     assert "cases = $chrooked_selftest_cases || {}" in selftest

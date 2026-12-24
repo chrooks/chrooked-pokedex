@@ -60,6 +60,26 @@ unless defined?(ChrookedLog)
   end
 end
 
+# A game with its own frostbite (Pokémon Revival) needs none of this: its setting turns
+# every freeze into it. It registers the status only when the setting is on at boot.
+module ChrookedFrostbite
+  def self.use_native
+    return false if !defined?(Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE)
+    if !Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE
+      Settings.send(:remove_const, :FREEZE_EFFECTS_CAUSE_FROSTBITE)
+      Settings.const_set(:FREEZE_EFFECTS_CAUSE_FROSTBITE, true)
+    end
+    if !GameData::Status.exists?(:FROSTBITE)
+      GameData::Status.register({
+        :id => :FROSTBITE, :name => _INTL("Frostbite"), :animation => "Frozen", :icon_position => 4
+      })
+    end
+    ChrookedLog.line("[chrooked:frostbite] the game's own frostbite is on; port not needed")
+    true
+  end
+end
+
+if !ChrookedFrostbite.use_native
 begin
   ChrookedLog.line("[chrooked:frostbite] load prior=#{Battle::Battler.method_defined?(:chrooked_frostbite_pbTryUseMove)}")
 
@@ -188,4 +208,5 @@ begin
                    "status text, pbCalcDamageMultipliersStatusConditions, pbEORStatusProblemDamage, AI can_attack?")
 rescue StandardError => e
   ChrookedLog.error("[chrooked:frostbite] ERROR #{e.class}: #{e.message}")
+end
 end

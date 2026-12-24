@@ -192,13 +192,23 @@ module ChrookedSelfTest
   end
 
   def self.swap_save_dir(dir)
-    SaveData.send(:remove_const, :DIRECTORY)
-    SaveData.const_set(:DIRECTORY, dir)
+    # 21.99 keeps the folder in DIRECTORY; 21.1 only the whole path, FILE_PATH.
+    if SaveData.const_defined?(:DIRECTORY)
+      SaveData.send(:remove_const, :DIRECTORY)
+      SaveData.const_set(:DIRECTORY, dir)
+    else
+      SaveData.send(:remove_const, :FILE_PATH)
+      SaveData.const_set(:FILE_PATH, dir + "Game.rxdata")
+    end
+  end
+
+  def self.save_dir
+    SaveData.const_defined?(:DIRECTORY) ? SaveData::DIRECTORY : File.dirname(SaveData::FILE_PATH) + "/"
   end
 
   def self.with_test_state
     old = [$player, $bag, $stats, $game_switches, $game_variables, $PokemonSystem]
-    old_dir = SaveData::DIRECTORY
+    old_dir = save_dir
     Dir.mkdir(SAVE_SCRATCH) unless File.directory?(SAVE_SCRATCH)
     swap_save_dir(SAVE_SCRATCH)
     $player         = Player.new("Lab", GameData::TrainerType.keys.first)
@@ -749,7 +759,7 @@ module ChrookedSelfTest
 
   def self.run_all(mechanics)
     log("start mechanics=#{mechanics.join(',')} ruby=#{RUBY_VERSION} platform=#{RUBY_PLATFORM} " \
-        "saves=#{SaveData::DIRECTORY} registered=#{($chrooked_selftest_cases || {}).size}")
+        "saves=#{save_dir} registered=#{($chrooked_selftest_cases || {}).size}")
     mechanics.each { |mechanic| guard("mechanic #{mechanic}") { run(mechanic) } }
   ensure
     log("DONE")

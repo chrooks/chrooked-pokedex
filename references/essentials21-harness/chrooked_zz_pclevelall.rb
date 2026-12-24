@@ -49,7 +49,7 @@ module ChrookedPCLevelAll
     mon.level = target # also sets exp (Pokemon#level=)
     mon.calc_stats
     mon.changeHappiness("vitamin")
-    if learn_moves && $PokemonSystem.skip_move_learning == 0
+    if learn_moves && (!$PokemonSystem.respond_to?(:skip_move_learning) || $PokemonSystem.skip_move_learning == 0)
       mon.getMoveList.each do |row|
         next if row[0] <= old_level || row[0] > mon.level
 
@@ -107,25 +107,55 @@ module ChrookedPCLevelAll
   end
 end
 
-MenuHandlers.add(:storage_box_interact, :chrooked_level_all, {
-  "name"  => _INTL("Level up all"),
-  "order" => 40
-})
+if defined?(UI::PokemonStorage)
+  MenuHandlers.add(:storage_box_interact, :chrooked_level_all, {
+    "name"  => _INTL("Level up all"),
+    "order" => 40
+  })
 
-UI::PokemonStorage::ACTIONS.add(:chrooked_level_all, {
-  :effect => proc { |screen|
-    ChrookedPCLevelAll.run(screen, ChrookedPCLevelAll.all_mons(screen.storage)) { screen.refresh }
-  }
-})
+  UI::PokemonStorage::ACTIONS.add(:chrooked_level_all, {
+    :effect => proc { |screen|
+      ChrookedPCLevelAll.run(screen, ChrookedPCLevelAll.all_mons(screen.storage)) { screen.refresh }
+    }
+  })
 
-# Party screen: the same menu that holds "Access Pokémon Boxes", party only.
-MenuHandlers.add(:party_screen_menu, :chrooked_level_all_party, {
-  "name"  => _INTL("Level up party"),
-  "order" => 15
-})
+  # Party screen: the same menu that holds "Access Pokémon Boxes", party only.
+  MenuHandlers.add(:party_screen_menu, :chrooked_level_all_party, {
+    "name"  => _INTL("Level up party"),
+    "order" => 15
+  })
 
-UI::Party::ACTIONS.add(:chrooked_level_all_party, {
-  :effect => proc { |screen|
-    ChrookedPCLevelAll.run(screen, screen.party.compact) { screen.refresh_party; screen.refresh }
-  }
-})
+  UI::Party::ACTIONS.add(:chrooked_level_all_party, {
+    :effect => proc { |screen|
+      ChrookedPCLevelAll.run(screen, screen.party.compact) { screen.refresh_party; screen.refresh }
+    }
+  })
+else
+  # Stock 21.1 (Pokémon Revival) has the older screens: the PC's first menu carries
+  # "Level up all", the party menu "Level up party", through plain message boxes.
+  module ChrookedPCLevelAll
+    module Messages
+      def self.show_message(text); pbMessage(text); end
+      def self.show_confirm_message(text); pbConfirmMessage(text); end
+      def self.show_choice_message(text, choices); pbMessage(text, choices, -1); end
+      def self.update; end
+    end
+  end
+
+  MenuHandlers.add(:pc_menu, :chrooked_level_all, {
+    "name"   => _INTL("Level up all"),
+    "order"  => 15,
+    "effect" => proc { |_menu|
+      ChrookedPCLevelAll.run(ChrookedPCLevelAll::Messages, ChrookedPCLevelAll.all_mons($PokemonStorage))
+      next false
+    }
+  })
+
+  MenuHandlers.add(:party_menu, :chrooked_level_all_party, {
+    "name"   => _INTL("Level up party"),
+    "order"  => 55,
+    "effect" => proc { |screen, party, _party_idx|
+      ChrookedPCLevelAll.run(ChrookedPCLevelAll::Messages, party.compact) { screen.pbHardRefresh }
+    }
+  })
+end
