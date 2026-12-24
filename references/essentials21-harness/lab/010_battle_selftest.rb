@@ -44,6 +44,15 @@ module ChrookedSelfTest
   LEVEL        = 50
   SEED         = 12_345
 
+  # A case names the Ruleset's frostbite as :FROZEN, Nova's reskinned freeze. A game
+  # with its own frostbite (Revival: Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE) inflicts
+  # :FROSTBITE instead, so the case's status is read as that game's.
+  def self.game_status(status)
+    return status if status != :FROZEN
+    return status if !defined?(Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE) || !Settings::FREEZE_EFFECTS_CAUSE_FROSTBITE
+    :FROSTBITE
+  end
+
   # One case per ported mechanic, registered by the port itself when it loads:
   #   ($chrooked_selftest_cases ||= {})["kindle"] = { ability: :KINDLE, ... }
   # A port generated from its spec's template: block writes that line from the
@@ -299,7 +308,7 @@ module ChrookedSelfTest
   #   stat_values - the user's stats outright, e.g. {ATTACK: 170, SPECIAL_ATTACK: 65} (NV-23)
   #   stages   - the user's stat stages, e.g. {ATTACK: 2} (NV-23)
   def self.arrange(b, user, target, setup)
-    user.status = setup[:status] if setup[:status]
+    user.status = game_status(setup[:status]) if setup[:status]
     (setup[:stat_values] || {}).each do |stat, value|
       stat == :ATTACK ? user.attack = value : user.spatk = value
     end
@@ -349,7 +358,7 @@ module ChrookedSelfTest
       target.statusCount = 0
       target.effects[PBEffects::Flinch] = false
       Battle::AbilityEffects.triggerOnDealingHit(user.ability, user, target, move, b)
-      statused += 1 if status && target.status == status
+      statused += 1 if status && target.status == game_status(status)
       flinched += 1 if target.effects[PBEffects::Flinch]
     end
     [statused, flinched]
@@ -379,7 +388,7 @@ module ChrookedSelfTest
       attacker.status      = :NONE
       attacker.statusCount = 0
       Battle::AbilityEffects.triggerOnBeingHit(holder.ability, attacker, holder, move, b)
-      count += 1 if attacker.status == status
+      count += 1 if attacker.status == game_status(status)
     end
     count
   end
@@ -673,11 +682,16 @@ module ChrookedSelfTest
   # Whether using a move cures the user of the status: the self-cure step of
   # pbUseMove, after the move's type for this use is set, as pbUseMove does.
   def self.cured_by?(spec, move_id)
-    b, user, _target = pair(spec, move_id)
+    b, user, target = pair(spec, move_id)
     user.status = spec[:status]
     move = Battle::Move.from_pokemon_move(b, Pokemon::Move.new(move_id))
     move.calcType = move.pbCalcType(user)
-    user.pbUseMove_CureUserStatus(move)
+    if user.respond_to?(:pbUseMove_CureUserStatus)
+      user.pbUseMove_CureUserStatus(move)
+    else
+      # Essentials 21.1 has no such step; the port cures in pbTryUseMove (Revival).
+      user.pbTryUseMove([:UseMove, 0, move, target.index, 0], move, false, false)
+    end
     user.status != spec[:status]
   end
 
