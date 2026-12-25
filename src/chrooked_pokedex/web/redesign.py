@@ -492,12 +492,16 @@ def _as_design(record: RedesignRecord, abilities: dict[str, str | None], stats: 
                axis: str = "", notes: str = "") -> DesignRecord:
     """The batch pipeline's record shape, so its kit builder and stat scaling are reused.
 
-    A move the design already has stays at today's level (a pin); only new ones get seated.
+    A status move and the evolution move (L0) stay at today's level (a pin). Attacks do not:
+    a pin outranks the ladder rules, and pinned attacks broke them (Toxtricity kept Shock Wave
+    at L8 and Venoshock at L15, twelve rule breaks in one kit). A move pinned at L0 or L1 is
+    not an anchor as well: the builder would demand a rung for it higher up.
     """
-    levels = {r["move"]: r["level"] for r in reversed((record.today or {}).get("learnset") or [])}
+    levels = {r["move"]: r["level"] for r in reversed((record.today or {}).get("learnset") or [])
+              if r["level"] == 0 or r["category"] == "status"}
     return DesignRecord(
         id=record.id, line=record.line, forms=record.forms, packet={"axis": axis, "moves": []},
-        decisions={"abilities": [n for n in abilities.values() if n], "anchors": list(moves), "stats": dict(stats), "notes": notes,
+        decisions={"abilities": [n for n in abilities.values() if n], "anchors": [m for m in moves if levels.get(m, 2) > 1], "stats": dict(stats), "notes": notes,
                    "pins": {m: levels[m] for m in moves if m in levels}},
     )
 
@@ -510,21 +514,22 @@ def run_build(ctx: Any, store: RedesignStore, record_id: str, direction: dict[st
         provider = ctx.llm_provider()
         chosen = direction or _direction_from_words(record, words, work, provider)
         lore = ctx.lore_provider(work.snapshot, "blind")
+        design = _as_design(record, chosen["abilities"], chosen["stats"], chosen["moves"],
+                            chosen["headline"], f"Keep: {chosen['keeps']}. {words}".strip())
         with ThreadPoolExecutor(max_workers=1) as pool:  # beside the kit, so the wait does not grow
             extra = pool.submit(_ability_options, record, chosen, [n for n in chosen["abilities"].values() if n],
                                 work, provider, lore)
-            preview = design_realize.realize(
-                _as_design(record, chosen["abilities"], chosen["stats"], chosen["moves"],
-                           chosen["headline"], f"Keep: {chosen['keeps']}. {words}".strip()),
-                work.snapshot, work.view, provider, lore,
-            )
+            preview = design_realize.realize(design, work.snapshot, work.view, provider, lore)
         try:
             options = extra.result()
         except Exception as error:  # noqa: BLE001 — the kit stands; the screen can ask again
             logger.warning("redesign %s: no ability options: %s", record_id, error)
             options = []
+        rows, pins = preview["learnset"]["rows"], design.decisions["pins"]
+        if 0 in pins.values():  # the kept evolution move is the only one
+            rows = [r for r in rows if r["level"] != 0 or pins.get(r["move"]) == 0]
         kit = validate_kit(
-            {"abilities": chosen["abilities"], "stats": chosen["stats"], "learnset": preview["learnset"]["rows"]},
+            {"abilities": chosen["abilities"], "stats": chosen["stats"], "learnset": rows},
             work.moves, work.abilities,
         )
         store.update(record_id, ("building",), state="ready", error=None, choice=chosen, ability_options=options,

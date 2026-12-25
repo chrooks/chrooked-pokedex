@@ -474,6 +474,47 @@ _BASIC_KIT_STATUS = (
     "Bide", "Splash", "Sing", "Yawn", "Astonish", "Rage",
 )
 
+def _seat_moves(wanted: list[list[str]]) -> dict[int, str]:
+    """A different move for each slot: ``{slot index: move}``, earlier slots first.
+
+    ``wanted`` lists each slot's moves, best first. Bipartite matching: a slot is left out
+    only when no reshuffle of the seated ones frees a move for it."""
+    holder: dict[str, int] = {}
+    seated: dict[int, str] = {}
+
+    def seat(index: int, seen: set[str]) -> bool:
+        options = [m for m in wanted[index] if m.casefold() not in seen]
+        for move in sorted(options, key=lambda m: m.casefold() in holder):  # a free move first
+            key = move.casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            if key not in holder or seat(holder[key], seen):
+                holder[key], seated[index] = index, move
+                return True
+        return False
+
+    for index in range(len(wanted)):
+        seat(index, set())
+    return seated
+
+
+def _reserve_lone_moves(slots: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Take a slot's only move off every other slot's list, until nothing changes.
+
+    Offered in both, the model spends it in the wide slot and strands the narrow one."""
+    while True:
+        lone = {s["candidates"][0].casefold() for s in slots if len(s["candidates"]) == 1}
+        trimmed = [
+            s if len(s["candidates"]) == 1
+            else {**s, "candidates": [c for c in s["candidates"] if c.casefold() not in lone]}
+            for s in slots
+        ]
+        if trimmed == slots:
+            return slots
+        slots = trimmed
+
+
 def build_skeleton(
     entry: dict[str, Any],
     all_abilities: list[dict[str, Any]],
@@ -920,26 +961,22 @@ def build_skeleton(
             "cap and late-game BP floor at its grid level — slot dropped"
         )
         resolved.remove(spec)
-    # Second singleton pass, AFTER level assignment and pacing narrowed the
-    # lists: the first pass ran on wider candidate sets, so two rungs that both
-    # collapsed to the same lone move (Alakazam L5/L9 → Confusion, first real
-    # batch 2026-09-16) slipped through and made the fill unsatisfiable under the
-    # repeat-move rule. Same rule, same message; anchors still claim first.
-    late_claimed: set[str] = set()
-    late_struck: list[dict[str, Any]] = []
-    for spec in sorted(resolved, key=lambda s: 0 if s.get("anchor") else 1):
-        if len(spec["candidates"]) == 1 and spec.get("level") != 0:
-            key = spec["candidates"][0].casefold()
-            if key in late_claimed:
-                dropped.append(
-                    f"crowded: {spec['label']} lost its only candidate to "
-                    "another slot that claimed the same move"
-                )
-                late_struck.append(spec)
-                continue
-            late_claimed.add(key)
-    for spec in late_struck:
-        resolved.remove(spec)
+    # AFTER level assignment and pacing narrowed the lists, check that every slot can
+    # hold a different move; the first pass ran on wider sets and only sees lone
+    # candidates. Two rungs collapsed onto Confusion (Alakazam), and Kricketune's
+    # last Punk Rock slot wanted a move that slots with two options also needed: no
+    # draft could ever pass. Anchors claim first, spare fuel last.
+    levelled = sorted(
+        (s for s in resolved if s.get("level") != 0),
+        key=lambda s: (0 if s.get("anchor") else 1, s["role"] == "fuel"),
+    )
+    seated = _seat_moves([s["candidates"] for s in levelled])
+    dropped += [
+        f"crowded: {spec['label']} lost its only candidate to another slot that claimed the same move"
+        for index, spec in enumerate(levelled) if index not in seated
+    ]
+    resolved = [s for s in resolved if s.get("level") == 0] + _reserve_lone_moves(
+        [s for index, s in enumerate(levelled) if index in seated])
 
     resolved.sort(key=lambda s: (s["level"], s["role"] != "kit", s["label"]))
     slots = [
@@ -1190,8 +1227,7 @@ def autofill(
 
     kept: list[dict[str, Any]] = []
     notes: list[str] = []
-    used_nonzero: set[str] = set()
-    used_zero: set[str] = set()
+    filled: list[tuple[dict[str, Any], dict[str, Any]]] = []
     unfilled: list[dict[str, Any]] = []
 
     for level, slots in sorted(slots_by_level.items()):
@@ -1207,7 +1243,7 @@ def autofill(
                 continue
             at_level.remove(hit)
             kept.append(hit)
-            (used_zero if level == 0 else used_nonzero).add(hit["move"].casefold())
+            filled.append((hit, slot))
         for stray in at_level:
             notes.append(
                 f"auto-repair: dropped {stray.get('move')} @L{level} — it fits "
@@ -1221,21 +1257,30 @@ def autofill(
                 "no slot at that level"
             )
 
-    for slot in unfilled:
-        used = used_zero if slot["level"] == 0 else used_nonzero
-        pick = next(
-            (c for c in slot["candidates"] if c.casefold() not in used), None
-        )
-        if pick is None:
-            continue  # nothing unused — re-validation will fail honestly
-        used.add(pick.casefold())
-        kept.append({
-            "level": slot["level"],
-            "move": pick,
-            "reasoning": "auto-filled by the server — the draft left this "
-                         f"slot ({slot['label']}) empty",
-        })
-        notes.append(f"auto-repair: filled {slot['label']} with {pick}")
+    for level_zero in (True, False):  # a move may sit at L0 and at one later level
+        slots = [s for s in unfilled if (s["level"] == 0) == level_zero]
+        group = [r for r in kept if (r["level"] == 0) == level_zero]
+        slot_of = {id(r): s for r, s in filled if (r["level"] == 0) == level_zero}
+        # Rows the draft got right come first and keep their move unless a stranded slot needs it.
+        order = [slot_of[id(r)] for r in group] + slots
+        wanted = [
+            [r["move"], *(c for c in slot_of[id(r)]["candidates"] if c != r["move"])] for r in group
+        ] + [list(s["candidates"]) for s in slots]
+        for index, move in _seat_moves(wanted).items():
+            slot = order[index]
+            if index < len(group):
+                row = group[index]
+                if row["move"] != move:
+                    notes.append(f"auto-repair: {slot['label']} takes {move}, so {row['move']} can fill another slot")
+                    kept[next(k for k, r in enumerate(kept) if r is row)] = {**row, "move": move}
+                continue
+            kept.append({
+                "level": slot["level"],
+                "move": move,
+                "reasoning": "auto-filled by the server — the draft left this "
+                             f"slot ({slot['label']}) empty",
+            })
+            notes.append(f"auto-repair: filled {slot['label']} with {move}")
 
     kept.sort(key=lambda r: (r["level"], r["move"]))
     return kept, notes

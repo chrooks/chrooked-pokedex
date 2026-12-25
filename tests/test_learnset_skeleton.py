@@ -223,6 +223,29 @@ def test_singleton_claim_strikes_other_slots() -> None:
             assert not set(slot["candidates"]) <= set(singles)
 
 
+def test_slots_that_cannot_all_hold_different_moves_lose_the_last_one() -> None:
+    """Three slots over two moves: no lone candidate at first, yet no draft can fill them."""
+    seats = sk._seat_moves([["Uproar", "Hyper Voice"], ["Uproar"], ["Hyper Voice", "uproar"]])
+    assert seats == {0: "Hyper Voice", 1: "Uproar"}
+
+
+def _slot(level: int, *candidates: str) -> dict[str, Any]:
+    return {"level": level, "label": f"slot {level}", "role": "stab", "candidates": list(candidates)}
+
+
+def test_a_move_one_slot_depends_on_is_offered_nowhere_else() -> None:
+    slots = sk._reserve_lone_moves([_slot(65, "Boomburst", "Hyper Beam", "Wring Out"), _slot(68, "Boomburst")])
+    assert [s["candidates"] for s in slots] == [["Hyper Beam", "Wring Out"], ["Boomburst"]]
+
+
+def test_autofill_moves_a_right_row_when_another_slot_needs_its_move() -> None:
+    """Kricketune: Boomburst at L65 was legal, and left L68 with nothing."""
+    skeleton = {"slots": [_slot(5, "Snore", "Swift"), _slot(65, "Boomburst", "Hyper Beam"), _slot(68, "Boomburst")]}
+    rows, _ = sk.autofill([{"level": 5, "move": "Swift"}, {"level": 65, "move": "Boomburst"}], skeleton)
+    assert [(r["level"], r["move"]) for r in rows] == [(5, "Swift"), (65, "Hyper Beam"), (68, "Boomburst")]
+    assert sk.validate_against_skeleton(rows, skeleton) == []
+
+
 def test_battle_gimmicks_are_not_learnset_moves() -> None:
     """Z-moves and Dynamax/G-Max moves never belong in a generated learnset.
 

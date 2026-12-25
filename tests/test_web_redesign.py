@@ -127,12 +127,15 @@ def test_what_an_ability_needs_is_computed(ability, move, needs):
     assert redesign._needs(ability, move) is needs
 
 
-def test_a_kept_move_is_pinned_to_todays_level(env):
+def test_only_status_and_evolution_moves_keep_todays_level(env):
     client, llm, _ = env
     _ready(client, llm)
     record = client.app.state.redesign_store.get("goodra")
-    design = redesign._as_design(record, ABILITIES, STATS, ["Tackle", "Aqua Tail"])
-    assert design.decisions["pins"] == {"Tackle": 1}
+    rows = [("Growl", 1, "status"), ("Body Slam", 0, "physical"), ("Tackle", 8, "physical")]
+    record.today["learnset"] = [{"move": m, "level": lv, "category": c} for m, lv, c in rows]
+    design = redesign._as_design(record, ABILITIES, STATS, ["Growl", "Body Slam", "Tackle", "Aqua Tail"])
+    assert design.decisions["pins"] == {"Growl": 1, "Body Slam": 0}  # the ladder seats Tackle
+    assert design.decisions["anchors"] == ["Tackle", "Aqua Tail"]  # the pins already seat the others
     assert design.decisions["abilities"] == ["Sap Sipper", "Gooey", "Hydration"]
 
 
