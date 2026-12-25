@@ -67,11 +67,12 @@ Follow runbook 29 Leg 0. Record:
   - **Data the game left out:** canon data Ruleset entries depend on. *Example:* Revival lacked
     the Wind and Slicing move flags, which `scripts/essentials21_canon_flags.py` restores.
 
-  Paste the report into the game's runbook under Leg 0. **Stop and ask Chris** about every ⚠ row
-  and every overlapping mechanic: keep the
-  game's version, take the Ruleset's, or mix them (Revival's frostbite: keep the game's status and
+  Don't paste the report anywhere: it regenerates in seconds and goes stale when the snapshot
+  moves. Show it to Chris, then **stop and ask** about every ⚠ group and every overlapping
+  mechanic: keep the game's version, take the Ruleset's, or mix them (Revival's frostbite: keep the game's status and
   adopt its cure rule). These are his design calls. The answers become Target Overrides in
-  `ruleset/targets/<game>/` or Ruleset edits.
+  `ruleset/targets/<game>/` or Ruleset edits. The game's runbook records only those decisions
+  under Leg 0, next to the one command that regenerates the report.
 
 Start `mjolnir/docs/runbooks/NN-run-<game>-on-kirin.md`, modelled on 38, and the game's section in
 `mjolnir/TODO.md`.
