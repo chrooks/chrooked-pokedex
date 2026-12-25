@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report what an Essentials 21 fan game changed from canon: species and move data.
+"""Report what an Essentials 21 (or v19 flat-CSV) fan game changed from canon: species and move data.
 
 Canon is the committed base snapshot (ruleset/.base/1.11.2.json). For every species
 (and matched form) the game ships, this lists changed typing, base stats, abilities
@@ -28,6 +28,7 @@ from typing import Any
 import yaml
 
 from chrooked_pokedex.appliers.essentials.pbs_read import parse_sections
+from chrooked_pokedex.appliers.essentials162.csv_io import split_columns
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = REPO_ROOT / "ruleset" / ".base" / "1.11.2.json"
@@ -120,12 +121,54 @@ class Report:
 # --- reading the game -------------------------------------------------------------
 
 
-def _read_pbs(game: Path, name: str) -> list[tuple[str, dict[str, str]]]:
-    path = game / "PBS" / name
-    if not path.is_file():
+def _read_pbs(game: Path, *names: str) -> list[tuple[str, dict[str, str]]]:
+    """Sections of the first PBS file in `names` that exists (v21 name, then v19)."""
+    path = next((game / "PBS" / n for n in names if (game / "PBS" / n).is_file()), None)
+    if path is None:
         return []
     text = path.read_bytes().decode("utf-8-sig")
     return [(header, dict(reversed(fields))) for header, fields in parse_sections(text)]
+
+
+def _v19_species(fields: dict[str, str]) -> dict[str, str]:
+    """Rename v19 species keys (Type1/Type2, HiddenAbility) to their v21 spellings."""
+    out = dict(fields)
+    types = [fields[k] for k in ("Type1", "Type2") if fields.get(k)]
+    if types and "Types" not in out:
+        out["Types"] = ",".join(dict.fromkeys(types))
+    if "HiddenAbility" in fields and "HiddenAbilities" not in out:
+        out["HiddenAbilities"] = fields["HiddenAbility"]
+    return out
+
+
+def _species_sections(game: Path) -> list[tuple[str, dict[str, str]]]:
+    """pokemon.txt keyed by internal name; v19's numeric `[N]` headers use InternalName."""
+    rows = []
+    for header, fields in _read_pbs(game, "pokemon.txt"):
+        if header.strip().isdigit():
+            rows.append((fields.get("InternalName", header).strip(), _v19_species(fields)))
+        else:
+            rows.append((header, fields))
+    return rows
+
+
+def _v19_moves(game: Path) -> list[tuple[str, dict[str, str]]]:
+    """v19 / 16.2 flat-CSV moves.txt as v21-style fields.
+
+    Columns: id, INTERNAL, name, function, power, TYPE, category, accuracy, pp, ...,
+    priority (col 11).
+    """
+    path = game / "PBS" / "moves.txt"
+    rows = []
+    for line in path.read_bytes().decode("utf-8-sig").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        c = [x.strip() for x in split_columns(line)]
+        if len(c) < 12 or not c[0].isdigit():
+            continue
+        rows.append((c[1], {"Type": c[5], "Category": c[6], "Power": c[4],
+                            "Accuracy": c[7], "TotalPP": c[8], "Priority": c[11]}))
+    return rows
 
 
 def _split(value: str | None) -> list[str]:
@@ -156,18 +199,20 @@ def _mon(key: str, fields: dict[str, str], base: Mon | None = None) -> Mon:
 
 def read_species(game: Path) -> tuple[dict[str, Mon], dict[str, Mon]]:
     """Base species by internal name, and forms by `SPECIES,n`, forms inheriting."""
-    bases = {h: _mon(h, f) for h, f in _read_pbs(game, "pokemon.txt")}
+    bases = {h: _mon(h, f) for h, f in _species_sections(game)}
     forms: dict[str, Mon] = {}
-    for header, fields in _read_pbs(game, "pokemon_forms.txt"):
+    for header, fields in _read_pbs(game, "pokemon_forms.txt", "pokemonforms.txt"):
         species = header.split(",")[0].strip()
         if species in bases:
-            forms[header.replace(" ", "")] = _mon(header.replace(" ", ""), fields, bases[species])
+            key = header.replace(" ", "")
+            forms[key] = _mon(key, _v19_species(fields), bases[species])
     return bases, forms
 
 
 def read_moves(game: Path) -> dict[str, dict[str, Any]]:
     moves = {}
-    for header, fields in _read_pbs(game, "moves.txt"):
+    sections = _read_pbs(game, "moves.txt") or _v19_moves(game)
+    for header, fields in sections:
         f = {**MOVE_DEFAULTS, **fields}
         moves[header] = {
             "type": f.get("Type", "").upper(),
