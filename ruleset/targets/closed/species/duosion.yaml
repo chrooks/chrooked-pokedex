@@ -1,0 +1,34 @@
+name: Duosion
+chrooked_id: duosion
+aka: {  }
+types: [Psychic, Poison]
+abilities:
+  primary: Magic Guard
+  secondary: Regenerator
+  hidden: Analytic
+stats: { hp: 79, atk: 57, def: 61, spa: 97, spd: 72, spe: 14 }
+learnset:
+  - { level: 1, move: Echoed Voice }
+  - { level: 1, move: Growl }
+  - { level: 5, move: Confusion }
+  - { level: 7, move: Stored Power }
+  - { level: 9, move: Smog }
+  - { level: 16, move: Acid Spray }
+  - { level: 18, move: Acid }
+  - { level: 20, move: Sludge }
+  - { level: 22, move: Toxic }
+  - { level: 24, move: Psybeam }
+  - { level: 30, move: Venoshock }
+  - { level: 32, move: Recover }
+  - { level: 34, move: Shadow Ball }
+  - { level: 36, move: Clear Smog }
+  - { level: 38, move: Psychic Noise }
+  - { level: 40, move: Extrasensory }
+  - { level: 42, move: Calm Mind }
+  - { level: 44, move: Sludge Bomb }
+  - { level: 46, move: Sludge Wave }
+  - { level: 49, move: Psyshock }
+  - { level: 58, move: Psychic }
+  - { level: 65, move: Gunk Shot }
+  - { level: 68, move: Wring Out }
+  - { level: 75, move: Future Sight }
