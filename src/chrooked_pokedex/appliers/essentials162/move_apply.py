@@ -183,7 +183,7 @@ def _create_row(
     columns = [""] * _ROW_WIDTH
     columns[0] = str(csv_io.max_index(text) + 1)
     columns[1] = internal
-    columns[2] = move.name
+    columns[2] = csv_io.quote_if_needed(move.name)
     columns[3] = _DEFAULT_FUNCCODE
     columns[9] = _DEFAULT_EFFECTCHANCE
     # Named-format files need a named default; an unresolved created move keeps this.

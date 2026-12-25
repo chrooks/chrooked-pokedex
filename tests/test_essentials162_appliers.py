@@ -296,6 +296,26 @@ def test_new_move_writes_description(tmp_path):
     assert csv_io.get_column(text, "CLODTOSS", 13) == '"Flings dirt, crude, but it works."'
 
 
+def test_new_move_quotes_a_comma_in_its_name(tmp_path):
+    """A created move named with commas (10,000,000 Volt Thunderbolt) keeps its name in
+    one quoted field. Unquoted, the commas shift every later column and the v19
+    compiler stops on the row (Solar Eclipse, 2026-12-25)."""
+    target = _target(tmp_path)
+    ruleset = _Ruleset(moves={
+        "tenmillionvoltthunderbolt": MoveDef(
+            name="10,000,000 Volt Thunderbolt", chrooked_id="tenmillionvoltthunderbolt",
+            type="Electric", category="special", power=195, accuracy=0, pp=1, priority=0,
+            aka={"essentials": "TENMILLIONVOLTTHUNDERBOLT"},
+        )
+    })
+    resmap = resolution.build_resolution_map(target, ruleset)
+    move_apply.apply_moves(target, ruleset, resmap, ApplyReport())
+
+    text, _ = pbs_io.read(target / "PBS" / "moves.txt")
+    assert csv_io.get_column(text, "TENMILLIONVOLTTHUNDERBOLT", 2) == '"10,000,000 Volt Thunderbolt"'
+    assert csv_io.get_column(text, "TENMILLIONVOLTTHUNDERBOLT", 4) == "195"
+    assert csv_io.get_column(text, "TENMILLIONVOLTTHUNDERBOLT", 5) == "ELECTRIC"
+
 def test_new_species_appends_section(tmp_path):
     target = _target(tmp_path)
     text, _ = pbs_io.read(target / "PBS" / "pokemon.txt")
@@ -723,6 +743,23 @@ def test_new_ability_aka_hint_used_as_internal(tmp_path):
 
     assert _ability_col(target, "ICESCALES", 1) == "ICESCALES"
 
+
+def test_new_ability_quotes_a_comma_in_its_name(tmp_path):
+    """A created ability's name with a comma stays in one quoted field."""
+    target = _target(tmp_path)
+    ruleset = _ability_ruleset({
+        "hither_thither": AbilityDef(
+            name="Hither, Thither",
+            chrooked_id="hither_thither",
+            description="Moves about.",
+            aka={"essentials": "HITHERTHITHER"},
+        )
+    })
+    resmap = resolution.build_resolution_map(target, ruleset)
+    ability_apply.apply_abilities(target, ruleset, resmap, ApplyReport())
+
+    assert _ability_col(target, "HITHERTHITHER", 2) == '"Hither, Thither"'
+    assert _ability_col(target, "HITHERTHITHER", 3) == '"Moves about."'
 
 # --- ac3: edit-vs-create dedupe and no-op -----------------------------------------
 

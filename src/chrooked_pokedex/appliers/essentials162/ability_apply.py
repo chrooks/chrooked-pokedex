@@ -160,7 +160,7 @@ def _create_row(
     columns = [""] * _ROW_WIDTH
     columns[_IDX_COL] = str(csv_io.max_index(text) + 1)
     columns[_INTERNAL_COL] = internal
-    columns[_NAME_COL] = ability.name
+    columns[_NAME_COL] = csv_io.quote_if_needed(ability.name)
     columns[_DESC_COL] = _quote_desc(ability.description)
 
     text = csv_io.append_row(text, csv_io.join_columns(columns))

@@ -95,12 +95,12 @@ def set_column(text: str, internal: str, index: int, value: str) -> tuple[str, b
     columns = split_columns(line)
     if not 0 <= index < len(columns):
         return text, False
-    columns[index] = _quote_if_needed(value)
+    columns[index] = quote_if_needed(value)
     new_line = join_columns(columns)
     return text[: span[0]] + new_line + text[span[1]:], True
 
 
-def _quote_if_needed(value: str) -> str:
+def quote_if_needed(value: str) -> str:
     """Wrap `value` in double quotes when it contains a comma and isn't already quoted.
 
     An already-quoted value (`"..."`) is passed through verbatim — the caller is
