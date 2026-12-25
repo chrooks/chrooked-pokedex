@@ -2498,8 +2498,12 @@ def suggest_learnset(
     cached_context = (
         "Move pool (pick ONLY from these moves):\n" + _format_move_pool(move_pool)
     )
+    # The cached prefix keeps the whole pool; the shortlists only name moves that fit.
     user_context = _build_learnset_user_context(
-        entry, abilities, move_pool, mode, instruction, direction, resolved_anchors,
+        entry, abilities,
+        learnset_skeleton.fitting_pool(entry, move_pool, abilities, direction, resolved_anchors)
+        if mode == "full" else move_pool,
+        mode, instruction, direction, resolved_anchors,
         injection.block, is_blind(lore_mode),
     )
     current_learnset = list(entry.get("learnset") or [])

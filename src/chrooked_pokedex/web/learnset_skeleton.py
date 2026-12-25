@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -38,6 +40,7 @@ _HERE = Path(__file__).resolve().parent
 _FUEL_PATH = _HERE / "ability_fuel.json"
 _BAND_PATH = _HERE / "learnset_rubric.json"
 _GRADE_PATH = _HERE / "utility_grades.json"
+_LEARNERS_PATH = _HERE / "status_learners.json"  # scripts/build_status_learners.py
 
 # The closed set of filter fields a fuel entry may use — validated by
 # validate_fuel_table so a typo'd field fails loudly, not silently matches nothing.
@@ -331,7 +334,7 @@ def _grade_table() -> dict[str, Any]:
 
 def _spread_target(row: dict[str, Any]) -> bool:
     return (row.get("target") or "") in {
-        "both", "foes_and_ally", "all_opposing", "opponents_field", "all_battlers"
+        "both", "foes_and_ally", "all_opposing", "all_battlers"
     }
 
 
@@ -360,6 +363,89 @@ def grade_utility(row: dict[str, Any], table: dict[str, Any] | None = None) -> t
         if score >= floor:
             return score, letter
     return score, t["bands"][-1][0]
+
+
+# Entry hazards must be earned: today's learnset or a request by name, nothing else.
+# They outrank every other status move on paper, so an open list seated Stealth Rock
+# on Espeon, Flareon, Glaceon, Umbreon and Gyarados (2026-12-25).
+_HAZARDS = frozenset({"stealthrock", "spikes", "toxicspikes", "stickyweb"})
+# The starting-kit filler every species may open with.
+_ANYONE_STATUS = frozenset({"leer", "growl", "tailwhip"})
+_SHARED_MIN_LEARNERS = 10  # species in status_learners.json, forms and pre-evos included
+
+
+@lru_cache(maxsize=1)
+def _status_learners() -> dict[str, frozenset[str]]:
+    raw = json.loads(_LEARNERS_PATH.read_text("utf-8"))
+    return {species: frozenset(moves.split()) for species, moves in raw.items()}
+
+
+@lru_cache(maxsize=1)
+def _shared_status() -> frozenset[str]:
+    """Status moves enough species learn that they are nobody's signature."""
+    counts = Counter(m for moves in _status_learners().values() for m in moves)
+    return frozenset(m for m, n in counts.items() if n >= _SHARED_MIN_LEARNERS)
+
+
+def _canon_status(entry: dict[str, Any]) -> frozenset[str] | None:
+    """Status moves this species learns in the official games; None when unknown.
+
+    A form the games lack reads as its closest named relative (darmanitangalarzen →
+    darmanitangalar, mismagiusaevian → mismagius), and the pre-evolution counts too.
+    """
+    table = _status_learners()
+    known: set[str] = set()
+    for cid in (entry.get("chrooked_id"), (entry.get("evolution") or {}).get("from")):
+        if not cid:
+            continue
+        key = cid if cid in table else max((k for k in table if cid.startswith(k)), key=len, default=None)
+        known |= table.get(key, frozenset())
+    return frozenset(known) or None
+
+
+def fitting_pool(
+    entry: dict[str, Any],
+    move_pool: list[dict[str, Any]],
+    all_abilities: list[dict[str, Any]],
+    direction: str | None = None,
+    anchors: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """The pool minus status moves that do not fit this species. Attacks all stay.
+
+    A status move fits when it was asked for by name (anchor or direction), is in the
+    current learnset, is learnable in the official games, shares a non-Normal type with
+    the species (common moves only: Heal Order stays with Vespiquen), is named by one of its abilities' fuel entries, or is a custom move
+    (canon says nothing about those). Hazards need one of the first two.
+    """
+    # ponytail: any mention counts, so "no Spikes" also allows Spikes; the model reads the words.
+    asked = " ".join(re.sub(r"[^a-z0-9]+", " ", " | ".join([direction or "", *(anchors or ())]).casefold()).split())
+    current = {str(r.get("move", "")).casefold() for r in entry.get("learnset") or ()}
+    types = {t.casefold() for t in entry.get("types") or () if t} - {"normal"}
+    canon = _canon_status(entry)
+    fuel = [
+        spec["filter"] for _name, spec in species_fuel(entry.get("abilities") or {}, all_abilities)
+        if {"moves", "effect_any"} & set(spec.get("filter") or ())
+    ]
+
+    def fits(row: dict[str, Any]) -> bool:
+        if (row.get("category") or "").casefold() != "status":
+            return True
+        name = str(row.get("move", "")).casefold()
+        mid = re.sub(r"[^a-z0-9]", "", name)
+        words = " ".join(re.sub(r"[^a-z0-9]+", " ", name).split())
+        not_toxic = "(?<!toxic )" if mid == "spikes" else ""
+        if name in current or re.search(rf"{not_toxic}\b{re.escape(words)}\b", asked):
+            return True
+        if mid in _HAZARDS:
+            return False
+        return (
+            canon is None or mid in canon or row.get("chrooked_id") in canon
+            or bool(row.get("custom")) or mid in _ANYONE_STATUS
+            or ((row.get("type") or "").casefold() in types and mid in _shared_status())
+            or any(_matches(row, f, None) for f in fuel)
+        )
+
+    return [row for row in move_pool if fits(row)]
 
 
 def _matches(row: dict[str, Any], filt: dict[str, Any], bias: str | None) -> bool:
@@ -555,6 +641,7 @@ def build_skeleton(
         if (k := str(r.get("move", "")).casefold()) in anchor_keys
         or (k not in banned and k not in protected)
     ]
+    move_pool = fitting_pool(entry, move_pool, all_abilities, direction, anchors)
 
     bands = _bands()
     stats = entry.get("stats") or {}
@@ -1161,10 +1248,16 @@ def format_skeleton(skeleton: dict[str, Any]) -> str:
         overflow = len(cands) - _MAX_PROMPT_CANDIDATES
         more = f" (+{overflow} more in the pool)" if overflow > 0 else ""
         if slot["role"] == "status" and len(cands) > _MAX_PROMPT_CANDIDATES:
-            shown, more = "any STATUS move from the pool", ""
+            shown, more = "any move on the STATUS MOVES THAT FIT list below", ""
         if slot["role"] == "reward":
-            shown, more = "any pool move worthy of the slot", ""
+            shown, more = "any pool attack worthy of the slot, or a status move that fits", ""
         lines.append(f"- L{slot['level']} · {slot['label']} → pick one of: {shown}{more}")
+    fitting = next((s["candidates"] for s in skeleton["slots"] if s["role"] == "status"), [])
+    if fitting:
+        lines.append(
+            "STATUS MOVES THAT FIT this species (the only status moves allowed; pick for "
+            "its role, the list is not ranked for it): " + ", ".join(sorted(fitting))
+        )
     for lean in skeleton["leans"]:
         lines.append(f"- LEAN: {lean}")
     return "\n".join(lines)

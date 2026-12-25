@@ -149,3 +149,39 @@ def test_crud_move_fields_match_the_loader() -> None:
     from chrooked_pokedex.web import crud
 
     assert set(crud._MOVE_FIELDS) == set(loader._MOVE_KEYS)
+
+
+def _fits(cid: str, direction: str | None = None, anchors: list[str] | None = None, **changes) -> set[str]:
+    from pathlib import Path
+
+    from chrooked_pokedex.model.ruleset import Ruleset
+    from chrooked_pokedex.web import dex as dexmod
+    from chrooked_pokedex.web import snapshot as snapmod
+
+    snap, rules = snapmod.load_snapshot(_SNAPSHOT), Ruleset.load(Path("ruleset"))
+    entry = {**dexmod.build_dex_entry(snap, rules, cid), **changes}
+    pool = dexmod.build_move_pool(snap, rules)
+    return {r["move"] for r in ls.fitting_pool(entry, pool, dexmod.build_abilities(snap, rules), direction, anchors)}
+
+
+def test_status_moves_must_fit_the_species() -> None:
+    espeon = _fits("espeon")
+    assert {"Confuse Ray", "Light Screen", "Wish", "Growl", "Flamethrower"} <= espeon
+    assert not {"Stealth Rock", "Spikes", "Teeter Dance", "Rock Polish"} & espeon
+    assert "Confuse Ray" not in _fits("flareon")
+    assert "Heal Order" not in _fits("kricketune"), "sharing a type does not grant a signature move"
+
+
+def test_hazards_need_todays_learnset_or_a_request_by_name() -> None:
+    stonjourner = _fits("stonjourner")
+    assert "Stealth Rock" in stonjourner and "Spikes" not in stonjourner
+    assert "Stealth Rock" not in _fits("stonjourner", learnset=[]), "canon and own type are not enough"
+    assert "Spikes" in _fits("espeon", anchors=["Spikes"])
+    named = _fits("espeon", direction="A Toxic Spikes setter.")
+    assert "Toxic Spikes" in named and "Spikes" not in named
+
+
+def test_a_form_the_games_lack_reads_as_its_relative() -> None:
+    assert "Taunt" in _fits("darmanitangalarzen")
+    assert "Teeter Dance" not in _fits("darmanitangalarzen")
+    assert "Teeter Dance" in _fits("espeon", chrooked_id="nosuchmon", evolution=None), "unknown species: no filter"
