@@ -2520,7 +2520,7 @@
       "argument": null,
       "category": "special",
       "chrooked_id": "acid",
-      "description": "Sprays a hide-melting acid. \" #if B_UPDATED_MOVE_DATA >= GEN_4 \"May lower Sp. Def.",
+      "description": "Sprays a hide-melting acid. May lower Sp. Def.",
       "effect": "hit",
       "flags": [],
       "name": "Acid",
@@ -3916,7 +3916,7 @@
       "argument": null,
       "category": "special",
       "chrooked_id": "blizzard",
-      "description": "Hits the foe with an icy \" #if B_USE_FROSTBITE == TRUE \"storm. May cause frostbite.",
+      "description": "Hits the foe with an icy storm that may freeze it.",
       "effect": "hit",
       "flags": [
         "wind"
@@ -4223,7 +4223,7 @@
       },
       "category": "special",
       "chrooked_id": "bouncybubble",
-      "description": "An attack that absorbs \" #if B_UPDATED_MOVE_DATA >= GEN_8 \"all the damage inflicted.",
+      "description": "An attack that absorbs all the damage inflicted.",
       "effect": "absorb",
       "flags": [],
       "name": "Bouncy Bubble",
@@ -4832,7 +4832,7 @@
       "pp": 20,
       "priority": 0,
       "target": "selected",
-      "type": ""
+      "type": "Fairy"
     },
     "chatter": {
       "accuracy": 100,
@@ -5662,7 +5662,7 @@
       "argument": null,
       "category": "physical",
       "chrooked_id": "crunch",
-      "description": "Crunches with sharp fangs. \" #if B_UPDATED_MOVE_DATA >= GEN_4 \"May lower Defense.",
+      "description": "Crunches with sharp fangs. May lower Defense.",
       "effect": "hit",
       "flags": [
         "contact",
@@ -5739,7 +5739,7 @@
       "pp": 10,
       "priority": 0,
       "target": "selected",
-      "type": ""
+      "type": "Ghost"
     },
     "cut": {
       "accuracy": 95,
@@ -8527,7 +8527,7 @@
       },
       "category": "special",
       "chrooked_id": "freezedry",
-      "description": "Super effective on Water- \" #if B_USE_FROSTBITE == TRUE \"types. May cause frostbite.",
+      "description": "Super effective on Water- types. May cause freezing.",
       "effect": "super_effective_on_arg",
       "flags": [],
       "name": "Freeze-Dry",
@@ -8575,7 +8575,7 @@
       "argument": null,
       "category": "special",
       "chrooked_id": "freezingglare",
-      "description": "Shoots psychic power from \" #if B_USE_FROSTBITE == TRUE \"the eyes. May frostbite.",
+      "description": "Shoots psychic power from the eyes. May freeze the foe.",
       "effect": "hit",
       "flags": [],
       "name": "Freezing Glare",
@@ -10031,7 +10031,7 @@
       "argument": null,
       "category": "status",
       "chrooked_id": "growth",
-      "description": "",
+      "description": "Forces the body to grow, raising Attack and Sp. Atk.",
       "effect": "hit",
       "flags": [],
       "name": "Growth",
@@ -11151,7 +11151,7 @@
       "argument": null,
       "category": "special",
       "chrooked_id": "icebeam",
-      "description": "Blasts the foe with an icy \" #if B_USE_FROSTBITE == TRUE \"beam. May cause frostbite.",
+      "description": "Blasts the foe with an icy beam that may freeze it.",
       "effect": "hit",
       "flags": [],
       "name": "Ice Beam",
@@ -11203,7 +11203,7 @@
       "argument": null,
       "category": "physical",
       "chrooked_id": "icefang",
-      "description": "May cause flinching or \" #if B_USE_FROSTBITE == TRUE \"leave the foe with frostbite.",
+      "description": "May cause flinching or leave the foe frozen.",
       "effect": "hit",
       "flags": [
         "contact",
@@ -11252,7 +11252,7 @@
       "argument": null,
       "category": "physical",
       "chrooked_id": "icepunch",
-      "description": "An icy punch that may \" #if B_USE_FROSTBITE == TRUE \"leave the foe with frostbite.",
+      "description": "An icy punch that may freeze the foe.",
       "effect": "hit",
       "flags": [
         "contact",
@@ -13941,7 +13941,7 @@
       "pp": 5,
       "priority": 0,
       "target": "user",
-      "type": ""
+      "type": "Fairy"
     },
     "morningsun": {
       "accuracy": 0,
@@ -15382,7 +15382,7 @@
       "argument": null,
       "category": "special",
       "chrooked_id": "powdersnow",
-      "description": "Blasts the foe with a snowy \" #if B_USE_FROSTBITE == TRUE \"gust. May cause frostbite.",
+      "description": "Blasts the foe with a snowy gust. May cause freezing.",
       "effect": "hit",
       "flags": [],
       "name": "Powder Snow",
@@ -19965,7 +19965,7 @@
       "pp": 10,
       "priority": 0,
       "target": "selected",
-      "type": ""
+      "type": "Fairy"
     },
     "sweetscent": {
       "accuracy": 100,
@@ -21389,7 +21389,7 @@
       "argument": null,
       "category": "special",
       "chrooked_id": "uproar",
-      "description": "",
+      "description": "Causes an uproar for 2 to 5 turns and prevents sleep.",
       "effect": "uproar",
       "flags": [
         "sound"
@@ -22581,7 +22581,7 @@
       "abilities": {
         "hidden": "Justified",
         "primary": "Pressure",
-        "secondary": null
+        "secondary": "Super Luck"
       },
       "chrooked_id": "absol",
       "dex": 359,
@@ -23687,8 +23687,8 @@
     },
     "alcremieberrycaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberrycaramelswirl",
@@ -23698,13 +23698,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberrylemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberrylemoncream",
@@ -23714,13 +23723,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberrymatchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberrymatchacream",
@@ -23730,13 +23748,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberrymintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberrymintcream",
@@ -23746,13 +23773,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberryrainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberryrainbowswirl",
@@ -23762,13 +23798,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberryrubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberryrubycream",
@@ -23778,13 +23823,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberryrubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberryrubyswirl",
@@ -23794,13 +23848,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberrysaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberrysaltedcream",
@@ -23810,13 +23873,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieberryvanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieberryvanillacream",
@@ -23826,13 +23898,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Berry Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieclovercaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieclovercaramelswirl",
@@ -23842,13 +23923,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiecloverlemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiecloverlemoncream",
@@ -23858,13 +23948,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieclovermatchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieclovermatchacream",
@@ -23874,13 +23973,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieclovermintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieclovermintcream",
@@ -23890,13 +23998,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiecloverrainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiecloverrainbowswirl",
@@ -23906,13 +24023,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiecloverrubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiecloverrubycream",
@@ -23922,13 +24048,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiecloverrubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiecloverrubyswirl",
@@ -23938,13 +24073,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiecloversaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiecloversaltedcream",
@@ -23954,13 +24098,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieclovervanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieclovervanillacream",
@@ -23970,13 +24123,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Clover Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowercaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowercaramelswirl",
@@ -23986,13 +24148,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowerlemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowerlemoncream",
@@ -24002,13 +24173,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowermatchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowermatchacream",
@@ -24018,13 +24198,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowermintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowermintcream",
@@ -24034,13 +24223,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowerrainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowerrainbowswirl",
@@ -24050,13 +24248,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowerrubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowerrubycream",
@@ -24066,13 +24273,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowerrubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowerrubyswirl",
@@ -24082,13 +24298,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowersaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowersaltedcream",
@@ -24098,13 +24323,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieflowervanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieflowervanillacream",
@@ -24114,13 +24348,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Flower Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremielovecaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremielovecaramelswirl",
@@ -24130,13 +24373,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremielovelemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremielovelemoncream",
@@ -24146,13 +24398,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremielovematchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremielovematchacream",
@@ -24162,13 +24423,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremielovemintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremielovemintcream",
@@ -24178,13 +24448,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieloverainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieloverainbowswirl",
@@ -24194,13 +24473,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieloverubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieloverubycream",
@@ -24210,13 +24498,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieloverubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieloverubyswirl",
@@ -24226,13 +24523,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremielovesaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremielovesaltedcream",
@@ -24242,13 +24548,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremielovevanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremielovevanillacream",
@@ -24258,13 +24573,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Love Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribboncaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribboncaramelswirl",
@@ -24274,13 +24598,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonlemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonlemoncream",
@@ -24290,13 +24623,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonmatchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonmatchacream",
@@ -24306,13 +24648,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonmintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonmintcream",
@@ -24322,13 +24673,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonrainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonrainbowswirl",
@@ -24338,13 +24698,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonrubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonrubycream",
@@ -24354,13 +24723,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonrubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonrubyswirl",
@@ -24370,13 +24748,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonsaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonsaltedcream",
@@ -24386,13 +24773,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremieribbonvanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremieribbonvanillacream",
@@ -24402,13 +24798,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Ribbon Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarcaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarcaramelswirl",
@@ -24418,13 +24823,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarlemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarlemoncream",
@@ -24434,13 +24848,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarmatchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarmatchacream",
@@ -24450,13 +24873,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarmintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarmintcream",
@@ -24466,13 +24898,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarrainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarrainbowswirl",
@@ -24482,13 +24923,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarrubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarrubycream",
@@ -24498,13 +24948,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarrubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarrubyswirl",
@@ -24514,13 +24973,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarsaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarsaltedcream",
@@ -24530,13 +24998,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestarvanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestarvanillacream",
@@ -24546,13 +25023,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Star Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberrycaramelswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberrycaramelswirl",
@@ -24571,13 +25057,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Caramel Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberrylemoncream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberrylemoncream",
@@ -24596,13 +25091,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Lemon Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberrymatchacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberrymatchacream",
@@ -24621,13 +25125,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Matcha Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberrymintcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberrymintcream",
@@ -24646,13 +25159,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Mint Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberryrainbowswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberryrainbowswirl",
@@ -24671,13 +25193,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Rainbow Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberryrubycream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberryrubycream",
@@ -24696,13 +25227,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Ruby Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberryrubyswirl": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberryrubyswirl",
@@ -24721,13 +25261,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Ruby Swirl",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberrysaltedcream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberrysaltedcream",
@@ -24746,13 +25295,22 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Salted Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alcremiestrawberryvanillacream": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Aroma Veil",
+        "primary": "Sweet Veil",
         "secondary": null
       },
       "chrooked_id": "alcremiestrawberryvanillacream",
@@ -24771,8 +25329,17 @@
       "fully_evolved": true,
       "learnset": [],
       "name": "Alcremie Strawberry Vanilla Cream",
-      "stats": {},
-      "types": []
+      "stats": {
+        "atk": 60,
+        "def": 75,
+        "hp": 65,
+        "spa": 110,
+        "spd": 121,
+        "spe": 64
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "alomomola": {
       "abilities": {
@@ -29204,7 +29771,8 @@
         "spe": 50
       },
       "types": [
-        "Water"
+        "Water",
+        "Fairy"
       ]
     },
     "azurill": {
@@ -29273,7 +29841,8 @@
         "spe": 20
       },
       "types": [
-        "Normal"
+        "Normal",
+        "Fairy"
       ]
     },
     "bagon": {
@@ -29475,7 +30044,7 @@
       "abilities": {
         "hidden": "Cursed Body",
         "primary": "Insomnia",
-        "secondary": null
+        "secondary": "Frisk"
       },
       "chrooked_id": "banette",
       "dex": 354,
@@ -29736,7 +30305,7 @@
       "abilities": {
         "hidden": "Hydration",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Anticipation"
       },
       "chrooked_id": "barboach",
       "dex": 339,
@@ -30702,7 +31271,7 @@
       "abilities": {
         "hidden": "Swift Swim",
         "primary": "Snow Cloak",
-        "secondary": null
+        "secondary": "Slush Rush"
       },
       "chrooked_id": "beartic",
       "dex": 614,
@@ -32898,7 +33467,7 @@
       "abilities": {
         "hidden": "Sand Force",
         "primary": "Sturdy",
-        "secondary": null
+        "secondary": "Weak Armor"
       },
       "chrooked_id": "boldore",
       "dex": 525,
@@ -33932,7 +34501,7 @@
       "abilities": {
         "hidden": "Technician",
         "primary": "Effect Spore",
-        "secondary": null
+        "secondary": "Poison Heal"
       },
       "chrooked_id": "breloom",
       "dex": 286,
@@ -35947,7 +36516,7 @@
       "abilities": {
         "hidden": "Anger Point",
         "primary": "Magma Armor",
-        "secondary": null
+        "secondary": "Solid Rock"
       },
       "chrooked_id": "camerupt",
       "dex": 323,
@@ -37656,7 +38225,7 @@
     },
     "chandelure": {
       "abilities": {
-        "hidden": "Shadow Tag",
+        "hidden": "Infiltrator",
         "primary": "Flash Fire",
         "secondary": "Flame Body"
       },
@@ -40373,7 +40942,7 @@
       "abilities": {
         "hidden": "Unaware",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Magic Guard"
       },
       "chrooked_id": "clefable",
       "dex": 36,
@@ -40484,13 +41053,15 @@
         "spd": 90,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Fairy"
+      ]
     },
     "clefairy": {
       "abilities": {
         "hidden": "Friend Guard",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Magic Guard"
       },
       "chrooked_id": "clefairy",
       "dex": 35,
@@ -40612,13 +41183,15 @@
         "spd": 65,
         "spe": 35
       },
-      "types": []
+      "types": [
+        "Fairy"
+      ]
     },
     "cleffa": {
       "abilities": {
         "hidden": "Friend Guard",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Magic Guard"
       },
       "chrooked_id": "cleffa",
       "dex": 173,
@@ -40679,7 +41252,9 @@
         "spd": 55,
         "spe": 15
       },
-      "types": []
+      "types": [
+        "Fairy"
+      ]
     },
     "clobbopus": {
       "abilities": {
@@ -40854,7 +41429,7 @@
       "abilities": {
         "hidden": "Overcoat",
         "primary": "Shell Armor",
-        "secondary": null
+        "secondary": "Skill Link"
       },
       "chrooked_id": "cloyster",
       "dex": 91,
@@ -42354,7 +42929,10 @@
         "spd": 50,
         "spe": 66
       },
-      "types": []
+      "types": [
+        "Grass",
+        "Fairy"
+      ]
     },
     "crabominable": {
       "abilities": {
@@ -43755,7 +44333,7 @@
       "abilities": {
         "hidden": "Rattled",
         "primary": "Snow Cloak",
-        "secondary": null
+        "secondary": "Slush Rush"
       },
       "chrooked_id": "cubchoo",
       "dex": 613,
@@ -46018,7 +46596,7 @@
       "abilities": {
         "hidden": "Wonder Skin",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Normalize"
       },
       "chrooked_id": "delcatty",
       "dex": 301,
@@ -46608,7 +47186,7 @@
       "abilities": {
         "hidden": "Ice Body",
         "primary": "Thick Fat",
-        "secondary": null
+        "secondary": "Hydration"
       },
       "chrooked_id": "dewgong",
       "dex": 87,
@@ -49949,7 +50527,7 @@
       "abilities": {
         "hidden": "Inner Focus",
         "primary": "Insomnia",
-        "secondary": null
+        "secondary": "Forewarn"
       },
       "chrooked_id": "drowzee",
       "dex": 96,
@@ -51098,7 +51676,7 @@
     },
     "dusclops": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Frisk",
         "primary": "Pressure",
         "secondary": null
       },
@@ -51230,7 +51808,7 @@
     },
     "dusknoir": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Frisk",
         "primary": "Pressure",
         "secondary": null
       },
@@ -51345,7 +51923,7 @@
     },
     "duskull": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Frisk",
         "primary": "Levitate",
         "secondary": null
       },
@@ -51823,7 +52401,7 @@
       "abilities": {
         "hidden": "Anticipation",
         "primary": "Run Away",
-        "secondary": null
+        "secondary": "Adaptability"
       },
       "chrooked_id": "eevee",
       "dex": 133,
@@ -53326,7 +53904,7 @@
     },
     "empoleon": {
       "abilities": {
-        "hidden": "Defiant",
+        "hidden": "Competitive",
         "primary": "Torrent",
         "secondary": null
       },
@@ -53616,7 +54194,7 @@
     },
     "entei": {
       "abilities": {
-        "hidden": "Flash Fire",
+        "hidden": "Inner Focus",
         "primary": "Pressure",
         "secondary": null
       },
@@ -55328,7 +55906,7 @@
       "abilities": {
         "hidden": "Adaptability",
         "primary": "Swift Swim",
-        "secondary": null
+        "secondary": "Oblivious"
       },
       "chrooked_id": "feebas",
       "dex": 349,
@@ -55669,7 +56247,7 @@
     },
     "ferrothorn": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Anticipation",
         "primary": "Iron Barbs",
         "secondary": null
       },
@@ -56221,6 +56799,188 @@
       },
       "types": [
         "Electric"
+      ]
+    },
+    "flabebeblue": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "flabebeblue",
+      "dex": 669,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Flabebe Blue",
+      "stats": {
+        "atk": 38,
+        "def": 39,
+        "hp": 44,
+        "spa": 61,
+        "spd": 79,
+        "spe": 42
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "flabebeorange": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "flabebeorange",
+      "dex": 669,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Flabebe Orange",
+      "stats": {
+        "atk": 38,
+        "def": 39,
+        "hp": 44,
+        "spa": 61,
+        "spd": 79,
+        "spe": 42
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "flabebered": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "flabebered",
+      "dex": 669,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Flabebe Red",
+      "stats": {
+        "atk": 38,
+        "def": 39,
+        "hp": 44,
+        "spa": 61,
+        "spd": 79,
+        "spe": 42
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "flabebewhite": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "flabebewhite",
+      "dex": 669,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [
+        {
+          "level": 1,
+          "move": "Vine Whip"
+        },
+        {
+          "level": 1,
+          "move": "Tackle"
+        },
+        {
+          "level": 1,
+          "move": "Fairy Wind"
+        },
+        {
+          "level": 10,
+          "move": "Safeguard"
+        },
+        {
+          "level": 15,
+          "move": "Razor Leaf"
+        },
+        {
+          "level": 20,
+          "move": "Wish"
+        },
+        {
+          "level": 25,
+          "move": "Magical Leaf"
+        },
+        {
+          "level": 27,
+          "move": "Grassy Terrain"
+        },
+        {
+          "level": 33,
+          "move": "Petal Blizzard"
+        },
+        {
+          "level": 38,
+          "move": "Synthesis"
+        },
+        {
+          "level": 43,
+          "move": "Misty Terrain"
+        },
+        {
+          "level": 46,
+          "move": "Moonblast"
+        },
+        {
+          "level": 51,
+          "move": "Petal Dance"
+        },
+        {
+          "level": 58,
+          "move": "Solar Beam"
+        }
+      ],
+      "name": "Flabebe White",
+      "stats": {
+        "atk": 38,
+        "def": 39,
+        "hp": 44,
+        "spa": 61,
+        "spd": 79,
+        "spe": 42
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "flabebeyellow": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "flabebeyellow",
+      "dex": 669,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Flabebe Yellow",
+      "stats": {
+        "atk": 38,
+        "def": 39,
+        "hp": 44,
+        "spa": 61,
+        "spd": 79,
+        "spe": 42
+      },
+      "types": [
+        "Fairy"
       ]
     },
     "flamigo": {
@@ -56906,14 +57666,39 @@
         "Water"
       ]
     },
+    "floetteblue": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "floetteblue",
+      "dex": 670,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Floette Blue",
+      "stats": {
+        "atk": 45,
+        "def": 47,
+        "hp": 54,
+        "spa": 75,
+        "spd": 98,
+        "spe": 52
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
     "floetteeternal": {
       "abilities": {
-        "hidden": null,
-        "primary": null,
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
         "secondary": null
       },
       "chrooked_id": "floetteeternal",
-      "dex": null,
+      "dex": 670,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -56988,7 +57773,109 @@
         "spd": 128,
         "spe": 92
       },
-      "types": []
+      "types": [
+        "Fairy"
+      ]
+    },
+    "floetteorange": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "floetteorange",
+      "dex": 670,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Floette Orange",
+      "stats": {
+        "atk": 45,
+        "def": 47,
+        "hp": 54,
+        "spa": 75,
+        "spd": 98,
+        "spe": 52
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "floettered": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "floettered",
+      "dex": 670,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Floette Red",
+      "stats": {
+        "atk": 45,
+        "def": 47,
+        "hp": 54,
+        "spa": 75,
+        "spd": 98,
+        "spe": 52
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "floettewhite": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "floettewhite",
+      "dex": 670,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Floette White",
+      "stats": {
+        "atk": 45,
+        "def": 47,
+        "hp": 54,
+        "spa": 75,
+        "spd": 98,
+        "spe": 52
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "floetteyellow": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "floetteyellow",
+      "dex": 670,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Floette Yellow",
+      "stats": {
+        "atk": 45,
+        "def": 47,
+        "hp": 54,
+        "spa": 75,
+        "spd": 98,
+        "spe": 52
+      },
+      "types": [
+        "Fairy"
+      ]
     },
     "floragato": {
       "abilities": {
@@ -57090,6 +57977,131 @@
       },
       "types": [
         "Grass"
+      ]
+    },
+    "florgesblue": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "florgesblue",
+      "dex": 671,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Florges Blue",
+      "stats": {
+        "atk": 65,
+        "def": 68,
+        "hp": 78,
+        "spa": 112,
+        "spd": 154,
+        "spe": 75
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "florgesorange": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "florgesorange",
+      "dex": 671,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Florges Orange",
+      "stats": {
+        "atk": 65,
+        "def": 68,
+        "hp": 78,
+        "spa": 112,
+        "spd": 154,
+        "spe": 75
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "florgesred": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "florgesred",
+      "dex": 671,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Florges Red",
+      "stats": {
+        "atk": 65,
+        "def": 68,
+        "hp": 78,
+        "spa": 112,
+        "spd": 154,
+        "spe": 75
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "florgeswhite": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "florgeswhite",
+      "dex": 671,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Florges White",
+      "stats": {
+        "atk": 65,
+        "def": 68,
+        "hp": 78,
+        "spa": 112,
+        "spd": 154,
+        "spe": 75
+      },
+      "types": [
+        "Fairy"
+      ]
+    },
+    "florgesyellow": {
+      "abilities": {
+        "hidden": "Symbiosis",
+        "primary": "Flower Veil",
+        "secondary": null
+      },
+      "chrooked_id": "florgesyellow",
+      "dex": 671,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Florges Yellow",
+      "stats": {
+        "atk": 65,
+        "def": 68,
+        "hp": 78,
+        "spa": 112,
+        "spd": 154,
+        "spe": 75
+      },
+      "types": [
+        "Fairy"
       ]
     },
     "fluttermane": {
@@ -58870,7 +59882,7 @@
       "abilities": {
         "hidden": "Justified",
         "primary": "Steadfast",
-        "secondary": null
+        "secondary": "Sharpness"
       },
       "chrooked_id": "gallade",
       "dex": 475,
@@ -59683,7 +60695,8 @@
         "spe": 80
       },
       "types": [
-        "Psychic"
+        "Psychic",
+        "Fairy"
       ]
     },
     "gardevoirmega": {
@@ -59793,7 +60806,8 @@
         "spe": 100
       },
       "types": [
-        "Psychic"
+        "Psychic",
+        "Fairy"
       ]
     },
     "garganacl": {
@@ -60294,7 +61308,7 @@
     "gengar": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Cursed Body",
         "secondary": null
       },
       "chrooked_id": "gengar",
@@ -60860,7 +61874,7 @@
       "abilities": {
         "hidden": "Sand Force",
         "primary": "Sturdy",
-        "secondary": null
+        "secondary": "Sand Stream"
       },
       "chrooked_id": "gigalith",
       "dex": 526,
@@ -61436,7 +62450,7 @@
       "abilities": {
         "hidden": "Moody",
         "primary": "Inner Focus",
-        "secondary": null
+        "secondary": "Ice Body"
       },
       "chrooked_id": "glalie",
       "dex": 362,
@@ -63721,7 +64735,7 @@
       "abilities": {
         "hidden": "Shadow Tag",
         "primary": "Frisk",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "gothita",
       "dex": 574,
@@ -63814,7 +64828,7 @@
       "abilities": {
         "hidden": "Shadow Tag",
         "primary": "Frisk",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "gothitelle",
       "dex": 576,
@@ -63905,7 +64919,7 @@
       "abilities": {
         "hidden": "Shadow Tag",
         "primary": "Frisk",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "gothorita",
       "dex": 575,
@@ -64622,7 +65636,7 @@
       "abilities": {
         "hidden": "Rattled",
         "primary": "Intimidate",
-        "secondary": null
+        "secondary": "Quick Feet"
       },
       "chrooked_id": "granbull",
       "dex": 210,
@@ -64718,7 +65732,7 @@
         "spe": 45
       },
       "types": [
-        "Normal"
+        "Fairy"
       ]
     },
     "grapploct": {
@@ -69199,7 +70213,7 @@
       "abilities": {
         "hidden": "Inner Focus",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Iron Fist"
       },
       "chrooked_id": "hitmonchan",
       "dex": 107,
@@ -69310,7 +70324,7 @@
       "abilities": {
         "hidden": "Unburden",
         "primary": "Limber",
-        "secondary": null
+        "secondary": "Reckless"
       },
       "chrooked_id": "hitmonlee",
       "dex": 106,
@@ -69417,7 +70431,7 @@
       "abilities": {
         "hidden": "Steadfast",
         "primary": "Intimidate",
-        "secondary": null
+        "secondary": "Technician"
       },
       "chrooked_id": "hitmontop",
       "dex": 237,
@@ -70073,7 +71087,7 @@
       "abilities": {
         "hidden": "Infiltrator",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Leaf Guard"
       },
       "chrooked_id": "hoppip",
       "dex": 187,
@@ -70183,7 +71197,7 @@
       "abilities": {
         "hidden": "Damp",
         "primary": "Swift Swim",
-        "secondary": null
+        "secondary": "Sniper"
       },
       "chrooked_id": "horsea",
       "dex": 116,
@@ -71007,7 +72021,7 @@
       "abilities": {
         "hidden": "Inner Focus",
         "primary": "Insomnia",
-        "secondary": null
+        "secondary": "Forewarn"
       },
       "chrooked_id": "hypno",
       "dex": 97,
@@ -71102,7 +72116,7 @@
       "abilities": {
         "hidden": "Friend Guard",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "igglybuff",
       "dex": 174,
@@ -71163,13 +72177,16 @@
         "spd": 20,
         "spe": 15
       },
-      "types": []
+      "types": [
+        "Normal",
+        "Fairy"
+      ]
     },
     "illumise": {
       "abilities": {
         "hidden": "Prankster",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Tinted Lens"
       },
       "chrooked_id": "illumise",
       "dex": 314,
@@ -73154,7 +74171,7 @@
       "abilities": {
         "hidden": "Friend Guard",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "jigglypuff",
       "dex": 39,
@@ -73272,7 +74289,10 @@
         "spd": 25,
         "spe": 20
       },
-      "types": []
+      "types": [
+        "Normal",
+        "Fairy"
+      ]
     },
     "jirachi": {
       "abilities": {
@@ -73590,7 +74610,7 @@
       "abilities": {
         "hidden": "Infiltrator",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Leaf Guard"
       },
       "chrooked_id": "jumpluff",
       "dex": 189,
@@ -73698,7 +74718,7 @@
       "abilities": {
         "hidden": "Dry Skin",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Forewarn"
       },
       "chrooked_id": "jynx",
       "dex": 124,
@@ -74521,7 +75541,7 @@
     },
     "kecleon": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Protean",
         "primary": "Color Change",
         "secondary": null
       },
@@ -74995,7 +76015,7 @@
       "abilities": {
         "hidden": "Damp",
         "primary": "Swift Swim",
-        "secondary": null
+        "secondary": "Sniper"
       },
       "chrooked_id": "kingdra",
       "dex": 230,
@@ -75303,7 +76323,8 @@
         "spe": 50
       },
       "types": [
-        "Psychic"
+        "Psychic",
+        "Fairy"
       ]
     },
     "klang": {
@@ -75867,9 +76888,9 @@
     },
     "koffing": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Stench",
         "primary": "Levitate",
-        "secondary": null
+        "secondary": "Neutralizing Gas"
       },
       "chrooked_id": "koffing",
       "dex": 109,
@@ -77474,7 +78495,7 @@
     },
     "lampent": {
       "abilities": {
-        "hidden": "Shadow Tag",
+        "hidden": "Infiltrator",
         "primary": "Flash Fire",
         "secondary": "Flame Body"
       },
@@ -79721,7 +80742,7 @@
       "abilities": {
         "hidden": "Quick Feet",
         "primary": "Pickup",
-        "secondary": null
+        "secondary": "Gluttony"
       },
       "chrooked_id": "linoone",
       "dex": 264,
@@ -80144,7 +81165,7 @@
     },
     "litwick": {
       "abilities": {
-        "hidden": "Shadow Tag",
+        "hidden": "Infiltrator",
         "primary": "Flash Fire",
         "secondary": "Flame Body"
       },
@@ -82530,7 +83551,7 @@
       "abilities": {
         "hidden": "Steadfast",
         "primary": "Guts",
-        "secondary": null
+        "secondary": "No Guard"
       },
       "chrooked_id": "machamp",
       "dex": 68,
@@ -82629,7 +83650,7 @@
       "abilities": {
         "hidden": "Steadfast",
         "primary": "Guts",
-        "secondary": null
+        "secondary": "No Guard"
       },
       "chrooked_id": "machoke",
       "dex": 67,
@@ -82745,7 +83766,7 @@
       "abilities": {
         "hidden": "Steadfast",
         "primary": "Guts",
-        "secondary": null
+        "secondary": "No Guard"
       },
       "chrooked_id": "machop",
       "dex": 66,
@@ -84488,7 +85509,7 @@
       "abilities": {
         "hidden": "Defiant",
         "primary": "Vital Spirit",
-        "secondary": null
+        "secondary": "Anger Point"
       },
       "chrooked_id": "mankey",
       "dex": 56,
@@ -85183,7 +86204,8 @@
         "spe": 40
       },
       "types": [
-        "Water"
+        "Water",
+        "Fairy"
       ]
     },
     "marowak": {
@@ -86188,7 +87210,10 @@
         "spd": 55,
         "spe": 50
       },
-      "types": []
+      "types": [
+        "Steel",
+        "Fairy"
+      ]
     },
     "mawilemega": {
       "abilities": {
@@ -86276,7 +87301,10 @@
         "spd": 95,
         "spe": 50
       },
-      "types": []
+      "types": [
+        "Steel",
+        "Fairy"
+      ]
     },
     "medicham": {
       "abilities": {
@@ -87354,7 +88382,7 @@
       "abilities": {
         "hidden": "Unnerve",
         "primary": "Pickup",
-        "secondary": null
+        "secondary": "Technician"
       },
       "chrooked_id": "meowth",
       "dex": 52,
@@ -88636,7 +89664,7 @@
       "abilities": {
         "hidden": "Moxie",
         "primary": "Intimidate",
-        "secondary": null
+        "secondary": "Quick Feet"
       },
       "chrooked_id": "mightyena",
       "dex": 262,
@@ -88916,7 +89944,7 @@
       "abilities": {
         "hidden": "Cute Charm",
         "primary": "Marvel Scale",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "milotic",
       "dex": 350,
@@ -89027,7 +90055,7 @@
       "abilities": {
         "hidden": "Sap Sipper",
         "primary": "Thick Fat",
-        "secondary": null
+        "secondary": "Scrappy"
       },
       "chrooked_id": "miltank",
       "dex": 241,
@@ -89105,7 +90133,7 @@
       "abilities": {
         "hidden": "Technician",
         "primary": "Soundproof",
-        "secondary": null
+        "secondary": "Filter"
       },
       "chrooked_id": "mimejr",
       "dex": 439,
@@ -89213,7 +90241,8 @@
         "spe": 60
       },
       "types": [
-        "Psychic"
+        "Psychic",
+        "Fairy"
       ]
     },
     "mimikyubusted": {
@@ -89660,11 +90689,11 @@
     "miniorcoreblue": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcoreblue",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89678,16 +90707,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniorcoregreen": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcoregreen",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89701,16 +90733,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniorcoreindigo": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcoreindigo",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89724,16 +90759,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniorcoreorange": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcoreorange",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89747,16 +90785,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniorcorered": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcorered",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89770,16 +90811,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniorcoreviolet": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcoreviolet",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89793,16 +90837,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniorcoreyellow": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniorcoreyellow",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89816,16 +90863,19 @@
         "spd": 60,
         "spe": 120
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteorblue": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteorblue",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89839,16 +90889,19 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteorgreen": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteorgreen",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89862,16 +90915,19 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteorindigo": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteorindigo",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89885,16 +90941,19 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteororange": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteororange",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89908,16 +90967,19 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteorred": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteorred",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89931,16 +90993,19 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteorviolet": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteorviolet",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89954,16 +91019,19 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "miniormeteoryellow": {
       "abilities": {
         "hidden": null,
-        "primary": null,
+        "primary": "Shields Down",
         "secondary": null
       },
       "chrooked_id": "miniormeteoryellow",
-      "dex": null,
+      "dex": 774,
       "evolution": null,
       "evolves_into": [],
       "fully_evolved": true,
@@ -89977,11 +91045,14 @@
         "spd": 100,
         "spe": 60
       },
-      "types": []
+      "types": [
+        "Rock",
+        "Flying"
+      ]
     },
     "minun": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Volt Absorb",
         "primary": "Minus",
         "secondary": null
       },
@@ -91189,7 +92260,8 @@
         "spe": 90
       },
       "types": [
-        "Psychic"
+        "Psychic",
+        "Fairy"
       ]
     },
     "mrmimegalar": {
@@ -92252,7 +93324,7 @@
       "abilities": {
         "hidden": "Prankster",
         "primary": "Insomnia",
-        "secondary": null
+        "secondary": "Super Luck"
       },
       "chrooked_id": "murkrow",
       "dex": 198,
@@ -93278,7 +94350,7 @@
       "abilities": {
         "hidden": "Sheer Force",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Rivalry"
       },
       "chrooked_id": "nidoking",
       "dex": 34,
@@ -93378,7 +94450,7 @@
       "abilities": {
         "hidden": "Sheer Force",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Rivalry"
       },
       "chrooked_id": "nidoqueen",
       "dex": 31,
@@ -93478,7 +94550,7 @@
       "abilities": {
         "hidden": "Hustle",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Rivalry"
       },
       "chrooked_id": "nidoranf",
       "dex": 29,
@@ -93567,7 +94639,7 @@
       "abilities": {
         "hidden": "Hustle",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Rivalry"
       },
       "chrooked_id": "nidoranm",
       "dex": 32,
@@ -93656,7 +94728,7 @@
       "abilities": {
         "hidden": "Hustle",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Rivalry"
       },
       "chrooked_id": "nidorina",
       "dex": 30,
@@ -93754,7 +94826,7 @@
       "abilities": {
         "hidden": "Hustle",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Rivalry"
       },
       "chrooked_id": "nidorino",
       "dex": 33,
@@ -94834,7 +95906,7 @@
       "abilities": {
         "hidden": "Own Tempo",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Simple"
       },
       "chrooked_id": "numel",
       "dex": 322,
@@ -95264,7 +96336,7 @@
       "abilities": {
         "hidden": "Moody",
         "primary": "Suction Cups",
-        "secondary": null
+        "secondary": "Sniper"
       },
       "chrooked_id": "octillery",
       "dex": 224,
@@ -98188,7 +99260,7 @@
       "abilities": {
         "hidden": "Damp",
         "primary": "Effect Spore",
-        "secondary": null
+        "secondary": "Dry Skin"
       },
       "chrooked_id": "paras",
       "dex": 46,
@@ -98274,7 +99346,7 @@
       "abilities": {
         "hidden": "Damp",
         "primary": "Effect Spore",
-        "secondary": null
+        "secondary": "Dry Skin"
       },
       "chrooked_id": "parasect",
       "dex": 47,
@@ -99070,7 +100142,7 @@
       "abilities": {
         "hidden": "Rain Dish",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Drizzle"
       },
       "chrooked_id": "pelipper",
       "dex": 279,
@@ -99281,7 +100353,7 @@
       "abilities": {
         "hidden": "Unnerve",
         "primary": "Limber",
-        "secondary": null
+        "secondary": "Technician"
       },
       "chrooked_id": "persian",
       "dex": 53,
@@ -100059,7 +101131,7 @@
       "abilities": {
         "hidden": "Big Pecks",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Tangled Feet"
       },
       "chrooked_id": "pidgeot",
       "dex": 18,
@@ -100266,7 +101338,7 @@
       "abilities": {
         "hidden": "Big Pecks",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Tangled Feet"
       },
       "chrooked_id": "pidgeotto",
       "dex": 17,
@@ -100377,7 +101449,7 @@
       "abilities": {
         "hidden": "Big Pecks",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Tangled Feet"
       },
       "chrooked_id": "pidgey",
       "dex": 16,
@@ -102488,7 +103560,7 @@
       "abilities": {
         "hidden": "Thick Fat",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Snow Cloak"
       },
       "chrooked_id": "piloswine",
       "dex": 221,
@@ -102770,7 +103842,7 @@
       "abilities": {
         "hidden": "Moxie",
         "primary": "Hyper Cutter",
-        "secondary": null
+        "secondary": "Mold Breaker"
       },
       "chrooked_id": "pinsir",
       "dex": 127,
@@ -102941,7 +104013,7 @@
     },
     "piplup": {
       "abilities": {
-        "hidden": "Defiant",
+        "hidden": "Competitive",
         "primary": "Torrent",
         "secondary": null
       },
@@ -103030,7 +104102,7 @@
     },
     "plusle": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Lightning Rod",
         "primary": "Plus",
         "secondary": null
       },
@@ -104153,7 +105225,7 @@
       "abilities": {
         "hidden": "Rattled",
         "primary": "Run Away",
-        "secondary": null
+        "secondary": "Quick Feet"
       },
       "chrooked_id": "poochyena",
       "dex": 261,
@@ -104343,7 +105415,7 @@
       "abilities": {
         "hidden": "Analytic",
         "primary": "Trace",
-        "secondary": null
+        "secondary": "Download"
       },
       "chrooked_id": "porygon",
       "dex": 137,
@@ -104446,7 +105518,7 @@
       "abilities": {
         "hidden": "Analytic",
         "primary": "Trace",
-        "secondary": null
+        "secondary": "Download"
       },
       "chrooked_id": "porygon2",
       "dex": 233,
@@ -104765,7 +105837,7 @@
       "abilities": {
         "hidden": "Defiant",
         "primary": "Vital Spirit",
-        "secondary": null
+        "secondary": "Anger Point"
       },
       "chrooked_id": "primeape",
       "dex": 57,
@@ -104877,7 +105949,7 @@
     },
     "prinplup": {
       "abilities": {
-        "hidden": "Defiant",
+        "hidden": "Competitive",
         "primary": "Torrent",
         "secondary": null
       },
@@ -107447,7 +108519,7 @@
     },
     "raikou": {
       "abilities": {
-        "hidden": "Volt Absorb",
+        "hidden": "Inner Focus",
         "primary": "Pressure",
         "secondary": null
       },
@@ -107637,7 +108709,8 @@
         "spe": 40
       },
       "types": [
-        "Psychic"
+        "Psychic",
+        "Fairy"
       ]
     },
     "rampardos": {
@@ -109304,7 +110377,7 @@
       "abilities": {
         "hidden": "Moody",
         "primary": "Hustle",
-        "secondary": null
+        "secondary": "Sniper"
       },
       "chrooked_id": "remoraid",
       "dex": 223,
@@ -110669,7 +111742,7 @@
       "abilities": {
         "hidden": "Sand Force",
         "primary": "Sturdy",
-        "secondary": null
+        "secondary": "Weak Armor"
       },
       "chrooked_id": "roggenrola",
       "dex": 524,
@@ -111931,7 +113004,7 @@
       "abilities": {
         "hidden": "Prankster",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Stall"
       },
       "chrooked_id": "sableye",
       "dex": 302,
@@ -114848,7 +115921,7 @@
       "abilities": {
         "hidden": "Light Metal",
         "primary": "Swarm",
-        "secondary": null
+        "secondary": "Technician"
       },
       "chrooked_id": "scizor",
       "dex": 212,
@@ -115045,7 +116118,7 @@
     },
     "scolipede": {
       "abilities": {
-        "hidden": "Quick Feet",
+        "hidden": "Speed Boost",
         "primary": "Poison Point",
         "secondary": "Swarm"
       },
@@ -115621,7 +116694,7 @@
       "abilities": {
         "hidden": "Steadfast",
         "primary": "Swarm",
-        "secondary": null
+        "secondary": "Technician"
       },
       "chrooked_id": "scyther",
       "dex": 123,
@@ -115731,7 +116804,7 @@
       "abilities": {
         "hidden": "Damp",
         "primary": "Poison Point",
-        "secondary": null
+        "secondary": "Sniper"
       },
       "chrooked_id": "seadra",
       "dex": 117,
@@ -115922,7 +116995,7 @@
       "abilities": {
         "hidden": "Oblivious",
         "primary": "Thick Fat",
-        "secondary": null
+        "secondary": "Ice Body"
       },
       "chrooked_id": "sealeo",
       "dex": 364,
@@ -116126,7 +117199,7 @@
       "abilities": {
         "hidden": "Ice Body",
         "primary": "Thick Fat",
-        "secondary": null
+        "secondary": "Hydration"
       },
       "chrooked_id": "seel",
       "dex": 86,
@@ -117331,7 +118404,7 @@
       "abilities": {
         "hidden": "Overcoat",
         "primary": "Shell Armor",
-        "secondary": null
+        "secondary": "Skill Link"
       },
       "chrooked_id": "shellder",
       "dex": 90,
@@ -117765,7 +118838,7 @@
       "abilities": {
         "hidden": "Pickpocket",
         "primary": "Chlorophyll",
-        "secondary": "Early Bird"
+        "secondary": "Wind Rider"
       },
       "chrooked_id": "shiftry",
       "dex": 275,
@@ -118168,7 +119241,7 @@
       "abilities": {
         "hidden": "Quick Feet",
         "primary": "Effect Spore",
-        "secondary": null
+        "secondary": "Poison Heal"
       },
       "chrooked_id": "shroomish",
       "dex": 285,
@@ -118253,7 +119326,7 @@
       "abilities": {
         "hidden": "Contrary",
         "primary": "Sturdy",
-        "secondary": null
+        "secondary": "Gluttony"
       },
       "chrooked_id": "shuckle",
       "dex": 213,
@@ -118344,7 +119417,7 @@
       "abilities": {
         "hidden": "Cursed Body",
         "primary": "Insomnia",
-        "secondary": null
+        "secondary": "Frisk"
       },
       "chrooked_id": "shuppet",
       "dex": 353,
@@ -120179,7 +121252,7 @@
       "abilities": {
         "hidden": "Infiltrator",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Leaf Guard"
       },
       "chrooked_id": "skiploom",
       "dex": 188,
@@ -120298,7 +121371,7 @@
       "abilities": {
         "hidden": "Wonder Skin",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Normalize"
       },
       "chrooked_id": "skitty",
       "dex": 300,
@@ -122304,7 +123377,7 @@
       "abilities": {
         "hidden": "Moody",
         "primary": "Own Tempo",
-        "secondary": null
+        "secondary": "Technician"
       },
       "chrooked_id": "smeargle",
       "dex": 235,
@@ -122460,7 +123533,7 @@
       "abilities": {
         "hidden": "Hydration",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Forewarn"
       },
       "chrooked_id": "smoochum",
       "dex": 238,
@@ -123128,7 +124201,7 @@
       "abilities": {
         "hidden": "Moody",
         "primary": "Inner Focus",
-        "secondary": null
+        "secondary": "Ice Body"
       },
       "chrooked_id": "snorunt",
       "dex": 361,
@@ -123415,7 +124488,7 @@
         "spe": 30
       },
       "types": [
-        "Normal"
+        "Fairy"
       ]
     },
     "sobble": {
@@ -124516,7 +125589,7 @@
       "abilities": {
         "hidden": "Oblivious",
         "primary": "Thick Fat",
-        "secondary": null
+        "secondary": "Ice Body"
       },
       "chrooked_id": "spheal",
       "dex": 363,
@@ -124811,7 +125884,7 @@
       "abilities": {
         "hidden": "Contrary",
         "primary": "Own Tempo",
-        "secondary": null
+        "secondary": "Tangled Feet"
       },
       "chrooked_id": "spinda",
       "dex": 327,
@@ -125797,7 +126870,7 @@
       "abilities": {
         "hidden": "Sap Sipper",
         "primary": "Intimidate",
-        "secondary": null
+        "secondary": "Frisk"
       },
       "chrooked_id": "stantler",
       "dex": 234,
@@ -126067,7 +127140,7 @@
     },
     "starly": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Reckless",
         "primary": "Keen Eye",
         "secondary": null
       },
@@ -127357,7 +128430,7 @@
     },
     "suicune": {
       "abilities": {
-        "hidden": "Water Absorb",
+        "hidden": "Inner Focus",
         "primary": "Pressure",
         "secondary": null
       },
@@ -127461,7 +128534,7 @@
       "abilities": {
         "hidden": "Early Bird",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Solar Power"
       },
       "chrooked_id": "sunflora",
       "dex": 192,
@@ -127564,7 +128637,7 @@
       "abilities": {
         "hidden": "Early Bird",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Solar Power"
       },
       "chrooked_id": "sunkern",
       "dex": 191,
@@ -128422,7 +129495,7 @@
       "abilities": {
         "hidden": "Thick Fat",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Snow Cloak"
       },
       "chrooked_id": "swinub",
       "dex": 220,
@@ -129212,7 +130285,7 @@
       "abilities": {
         "hidden": "Regenerator",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Leaf Guard"
       },
       "chrooked_id": "tangela",
       "dex": 114,
@@ -130118,7 +131191,7 @@
       "abilities": {
         "hidden": "Sheer Force",
         "primary": "Intimidate",
-        "secondary": null
+        "secondary": "Anger Point"
       },
       "chrooked_id": "tauros",
       "dex": 128,
@@ -130448,7 +131521,7 @@
       "abilities": {
         "hidden": "Honey Gather",
         "primary": "Pickup",
-        "secondary": null
+        "secondary": "Quick Feet"
       },
       "chrooked_id": "teddiursa",
       "dex": 216,
@@ -132701,6 +133774,7 @@
         "spe": 80
       },
       "types": [
+        "Fairy",
         "Flying"
       ]
     },
@@ -132797,7 +133871,9 @@
         "spd": 65,
         "spe": 20
       },
-      "types": []
+      "types": [
+        "Fairy"
+      ]
     },
     "togetic": {
       "abilities": {
@@ -132910,6 +133986,7 @@
         "spe": 40
       },
       "types": [
+        "Fairy",
         "Flying"
       ]
     },
@@ -133014,7 +134091,7 @@
       "abilities": {
         "hidden": "Shell Armor",
         "primary": "White Smoke",
-        "secondary": null
+        "secondary": "Drought"
       },
       "chrooked_id": "torkoal",
       "dex": 324,
@@ -134580,7 +135657,7 @@
       "abilities": {
         "hidden": "Harvest",
         "primary": "Chlorophyll",
-        "secondary": null
+        "secondary": "Solar Power"
       },
       "chrooked_id": "tropius",
       "dex": 357,
@@ -135927,7 +137004,7 @@
       "abilities": {
         "hidden": "Vital Spirit",
         "primary": "Guts",
-        "secondary": null
+        "secondary": "Steadfast"
       },
       "chrooked_id": "tyrogue",
       "dex": 236,
@@ -137225,7 +138302,7 @@
       "abilities": {
         "hidden": "Unnerve",
         "primary": "Guts",
-        "secondary": null
+        "secondary": "Quick Feet"
       },
       "chrooked_id": "ursaring",
       "dex": 217,
@@ -137679,7 +138756,7 @@
       "abilities": {
         "hidden": "Weak Armor",
         "primary": "Ice Body",
-        "secondary": null
+        "secondary": "Snow Cloak"
       },
       "chrooked_id": "vanillish",
       "dex": 583,
@@ -137781,7 +138858,7 @@
       "abilities": {
         "hidden": "Weak Armor",
         "primary": "Ice Body",
-        "secondary": null
+        "secondary": "Snow Cloak"
       },
       "chrooked_id": "vanillite",
       "dex": 582,
@@ -137874,7 +138951,7 @@
       "abilities": {
         "hidden": "Weak Armor",
         "primary": "Ice Body",
-        "secondary": null
+        "secondary": "Snow Warning"
       },
       "chrooked_id": "vanilluxe",
       "dex": 584,
@@ -138283,7 +139360,7 @@
     },
     "venipede": {
       "abilities": {
-        "hidden": "Quick Feet",
+        "hidden": "Speed Boost",
         "primary": "Poison Point",
         "secondary": "Swarm"
       },
@@ -138375,7 +139452,7 @@
       "abilities": {
         "hidden": "Wonder Skin",
         "primary": "Shield Dust",
-        "secondary": null
+        "secondary": "Tinted Lens"
       },
       "chrooked_id": "venomoth",
       "dex": 49,
@@ -138471,7 +139548,7 @@
       "abilities": {
         "hidden": "Run Away",
         "primary": "Compound Eyes",
-        "secondary": null
+        "secondary": "Tinted Lens"
       },
       "chrooked_id": "venonat",
       "dex": 48,
@@ -139675,6 +140752,526 @@
         "Fighting"
       ]
     },
+    "vivillonarchipelago": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonarchipelago",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Archipelago",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivilloncontinental": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivilloncontinental",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Continental",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonelegant": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonelegant",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Elegant",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonfancy": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonfancy",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Fancy",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillongarden": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillongarden",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Garden",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonhighplains": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonhighplains",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon High Plains",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonicysnow": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonicysnow",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Icy Snow",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonjungle": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonjungle",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Jungle",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonmarine": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonmarine",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Marine",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonmeadow": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonmeadow",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Meadow",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonmodern": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonmodern",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Modern",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonmonsoon": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonmonsoon",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Monsoon",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonocean": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonocean",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Ocean",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonpokeball": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonpokeball",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Pokeball",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonpolar": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonpolar",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Polar",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonriver": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonriver",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon River",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonsandstorm": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonsandstorm",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Sandstorm",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonsavanna": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonsavanna",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Savanna",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillonsun": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillonsun",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Sun",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
+    "vivillontundra": {
+      "abilities": {
+        "hidden": "Friend Guard",
+        "primary": "Shield Dust",
+        "secondary": "Compound Eyes"
+      },
+      "chrooked_id": "vivillontundra",
+      "dex": 666,
+      "evolution": null,
+      "evolves_into": [],
+      "fully_evolved": true,
+      "learnset": [],
+      "name": "Vivillon Tundra",
+      "stats": {
+        "atk": 52,
+        "def": 50,
+        "hp": 80,
+        "spa": 90,
+        "spd": 50,
+        "spe": 89
+      },
+      "types": [
+        "Bug",
+        "Flying"
+      ]
+    },
     "volbeat": {
       "abilities": {
         "hidden": "Prankster",
@@ -140786,7 +142383,7 @@
       "abilities": {
         "hidden": "Oblivious",
         "primary": "Thick Fat",
-        "secondary": null
+        "secondary": "Ice Body"
       },
       "chrooked_id": "walrein",
       "dex": 365,
@@ -141468,9 +143065,9 @@
     },
     "weezing": {
       "abilities": {
-        "hidden": null,
+        "hidden": "Stench",
         "primary": "Levitate",
-        "secondary": null
+        "secondary": "Neutralizing Gas"
       },
       "chrooked_id": "weezing",
       "dex": 110,
@@ -141812,11 +143409,14 @@
         "spd": 75,
         "spe": 116
       },
-      "types": []
+      "types": [
+        "Grass",
+        "Fairy"
+      ]
     },
     "whirlipede": {
       "abilities": {
-        "hidden": "Quick Feet",
+        "hidden": "Speed Boost",
         "primary": "Poison Point",
         "secondary": "Swarm"
       },
@@ -141925,7 +143525,7 @@
       "abilities": {
         "hidden": "Hydration",
         "primary": "Oblivious",
-        "secondary": null
+        "secondary": "Anticipation"
       },
       "chrooked_id": "whiscash",
       "dex": 340,
@@ -142106,7 +143706,7 @@
       "abilities": {
         "hidden": "Frisk",
         "primary": "Cute Charm",
-        "secondary": null
+        "secondary": "Competitive"
       },
       "chrooked_id": "wigglytuff",
       "dex": 40,
@@ -142217,7 +143817,10 @@
         "spd": 50,
         "spe": 45
       },
-      "types": []
+      "types": [
+        "Normal",
+        "Fairy"
+      ]
     },
     "wiglett": {
       "abilities": {
@@ -142358,7 +143961,7 @@
       "abilities": {
         "hidden": "Rain Dish",
         "primary": "Keen Eye",
-        "secondary": null
+        "secondary": "Hydration"
       },
       "chrooked_id": "wingull",
       "dex": 278,
@@ -145322,7 +146925,7 @@
     },
     "zapdos": {
       "abilities": {
-        "hidden": "Lightning Rod",
+        "hidden": "Static",
         "primary": "Pressure",
         "secondary": null
       },
@@ -145964,7 +147567,7 @@
       "abilities": {
         "hidden": "Quick Feet",
         "primary": "Pickup",
-        "secondary": null
+        "secondary": "Gluttony"
       },
       "chrooked_id": "zigzagoon",
       "dex": 263,
