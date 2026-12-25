@@ -4,6 +4,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .preprocessor import load_config_defines, resolve_conditionals, resolve_ternary
+
 
 SPECIES_PROFILE_FIELDS: tuple[str, ...] = (
     "baseHP",
@@ -82,11 +84,15 @@ def get_species_profile_value(profile: SpeciesProfile, field: str) -> str | None
 
 def parse_species_profiles(repo_path: Path) -> dict[str, SpeciesProfile]:
     profiles: dict[str, SpeciesProfile] = {}
+    defines = load_config_defines(repo_path)
     for header_path in _species_info_headers(repo_path):
-        text = _strip_c_comments(header_path.read_text(encoding="utf-8"))
+        text = resolve_conditionals(
+            _strip_c_comments(header_path.read_text(encoding="utf-8")), defines
+        )
         macros = _parse_function_macros(text)
+        value_macros = _parse_value_macros(text, defines)
         for species, body in _iter_species_entry_bodies(text, macros):
-            fields = _parse_fields(body)
+            fields = _expand_value_macros(_parse_fields(body), value_macros)
             if fields:
                 profiles[species] = SpeciesProfile(species=species, fields=fields)
     return profiles
@@ -127,7 +133,8 @@ def _iter_species_entry_bodies(
                 search_pos = match.end()
                 continue
 
-            entries.append((species, text[opening_brace + 1 : closing_brace]))
+            body = _expand_inline_macro_calls(text[opening_brace + 1 : closing_brace], macros)
+            entries.append((species, body))
             search_pos = closing_brace + 1
             continue
 
@@ -139,7 +146,8 @@ def _iter_species_entry_bodies(
             bare = _BARE_MACRO_REF_PATTERN.match(text, value_start)
             bare_macro = macros.get(bare.group(1)) if bare else None
             if bare_macro is not None and not bare_macro.parameters:
-                entries.append((species, _expand_function_macro(bare_macro, [])))
+                expansion = _expand_function_macro(bare_macro, [])
+                entries.append((species, _expand_inline_macro_calls(expansion, macros)))
                 search_pos = bare.end()
                 continue
             search_pos = match.end()
@@ -154,10 +162,44 @@ def _iter_species_entry_bodies(
             continue
 
         arguments = _split_arguments(text[opening_paren + 1 : closing_paren])
-        entries.append((species, _expand_function_macro(macro, arguments)))
+        expansion = _expand_function_macro(macro, arguments)
+        entries.append((species, _expand_inline_macro_calls(expansion, macros)))
         search_pos = closing_paren + 1
 
     return entries
+
+
+# A field-spreading macro call that opens a braced body or follows a comma:
+# `{ FLABEBE_MISC_INFO(Red, RED, 1), .description = ... }`. A call after `=`
+# (`.types = MON_TYPES(...)`) is a field value and is never matched here.
+_INLINE_MACRO_CALL = re.compile(r"(?:\A|,)\s*([A-Z][A-Z0-9_]*)\s*\(")
+
+
+def _expand_inline_macro_calls(
+    body: str, macros: dict[str, _FunctionMacro], depth: int = 0
+) -> str:
+    """Splice known function-macro calls inside a braced species body.
+
+    Flabébé, Floette, Florges and Vivillon spread their shared fields this way;
+    left unexpanded, every colour form parsed to no fields and was dropped.
+    Inline fields after the call still win, as designated initializers do in C.
+    """
+    search_pos = 0
+    while match := _INLINE_MACRO_CALL.search(body, search_pos):
+        macro = macros.get(match.group(1))
+        opening_paren = match.end() - 1
+        closing_paren = _find_matching_paren(body, opening_paren)
+        if macro is None or not macro.parameters or closing_paren is None:
+            search_pos = match.end()
+            continue
+        arguments = _split_arguments(body[opening_paren + 1 : closing_paren])
+        expansion = _expand_function_macro(macro, arguments)
+        if depth < _MAX_VALUE_MACRO_DEPTH:
+            expansion = _expand_inline_macro_calls(expansion, macros, depth + 1)
+        start = match.start(1)
+        body = body[:start] + expansion + body[closing_paren + 1 :]
+        search_pos = start + len(expansion)
+    return body
 
 
 def _parse_function_macros(text: str) -> dict[str, _FunctionMacro]:
@@ -185,6 +227,53 @@ def _parse_function_macros(text: str) -> dict[str, _FunctionMacro]:
         if body.startswith("{"):
             macros[match.group(1)] = _FunctionMacro(parameters=(), body=body)
     return macros
+
+
+_IDENTIFIER_TOKEN = re.compile(r"\b[A-Z][A-Z0-9_]*\b")
+_MAX_VALUE_MACRO_DEPTH = 4
+# `#define NAME body` where the body may open with `(`; a function-like macro
+# has no whitespace before its parameter list, so `NAME(` never matches.
+_VALUE_MACRO_PATTERN = re.compile(r"^\s*#define\s+([A-Z][A-Z0-9_]*)\s+(.*?)\s*$")
+
+
+def _parse_value_macros(text: str, defines: dict[str, int]) -> dict[str, str]:
+    """Object-like `#define NAME body` macros a field value can name.
+
+    Families share a value this way (`.types = CLEFAIRY_FAMILY_TYPES`), often
+    defined once per generation; the caller resolves `#if` first so only the
+    configured definition survives.
+    """
+    macros: dict[str, str] = {}
+    for line in _logical_preprocessor_lines(text):
+        match = _VALUE_MACRO_PATTERN.match(line)
+        if match is not None and match.group(2).strip():
+            body = _normalize_expression(match.group(2))
+            # `TOGEPI_FAMILY_TYPE (P_UPDATED_TYPES >= GEN_6 ? TYPE_FAIRY : TYPE_NORMAL)`
+            macros[match.group(1)] = resolve_ternary(body, defines) or body
+    return macros
+
+
+def _expand_value_macros(fields: dict[str, str], macros: dict[str, str]) -> dict[str, str]:
+    """Replace known object-like macro names in field values, whole or nested.
+
+    `.types = CLEFAIRY_FAMILY_TYPES` and `MON_TYPES(TYPE_PSYCHIC, RALTS_FAMILY_TYPE2)`
+    both resolve; a chain of aliases expands up to `_MAX_VALUE_MACRO_DEPTH` deep.
+    """
+    if not macros:
+        return fields
+
+    def substitute(match: re.Match[str]) -> str:
+        return macros.get(match.group(0), match.group(0))
+
+    expanded: dict[str, str] = {}
+    for name, value in fields.items():
+        for _ in range(_MAX_VALUE_MACRO_DEPTH):
+            replaced = _IDENTIFIER_TOKEN.sub(substitute, value)
+            if replaced == value:
+                break
+            value = replaced
+        expanded[name] = value
+    return expanded
 
 
 def _logical_preprocessor_lines(text: str) -> list[str]:
