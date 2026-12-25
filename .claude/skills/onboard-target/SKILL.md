@@ -51,24 +51,24 @@ Follow runbook 29 Leg 0. Record:
   in Nova, no loader is needed.
 - Is `PBS/` present? Are display names translated? (Resolve by internal name, per `resolution.py`.)
 - The save path on each OS: in the game folder on Kirin; `%APPDATA%\<Game.ini Title>` on Windows.
-- **Collision analysis: what the game changed that the Ruleset would touch.** Compare the game's
-  `PBS/` against canon, which is the committed snapshot `ruleset/.base/1.11.2.json` (abilities,
-  moves, species, type chart). Then check each difference against what the Ruleset changes
-  (`ruleset/species`, `moves`, `abilities`, `type-chart`, `status`, `behaviors`). Match by
-  internal name, because display names may be translated. Sort what you find into four buckets:
-  1. **Clash:** the game and the Ruleset both change the same field. Applying overwrites the
-     game's version. *Example:* a species whose typing both changed.
-  2. **Game-only change on a Ruleset entry:** the game changed a field the Ruleset leaves alone,
-     so it survives the apply. Say so: the result is neither canon nor the Ruleset.
-  3. **New in the game, absent from canon:** new species, moves, abilities, statuses or mechanics.
-     The Ruleset can't reach them. They may overlap a Ruleset mechanic (Revival's built-in
-     frostbite, next to the Ruleset's frostbite).
-  4. **Data the game left out:** canon data missing from the game that Ruleset entries depend on.
-     *Example:* Revival lacked the Wind and Slicing move flags, which
-     `scripts/essentials21_canon_flags.py` restores.
+- **Canon diff: what the game changed from canon.** For an Essentials 21 game, run
+  `.venv/bin/python scripts/essentials_collisions.py "<game folder>"` (read-only; `--limit 0` lists
+  every row). It compares the game's `PBS/` to canon, the committed snapshot
+  `ruleset/.base/1.11.2.json`, by internal name, and prints a markdown report: per species and
+  form, changed typing, base stats, abilities and level-up learnset; per move, changed type,
+  category, power, accuracy, PP and priority; plus species and moves new in the game and forms it
+  could not match. A ⚠ marks a field the Ruleset also sets, where apply overwrites the game's
+  version. Read its caveats before you trust a row: the snapshot takes the older branch of the
+  base's generation switches (Azumarill's Fairy typing shows up as a game edit), and it lacks
+  many canon secondary abilities (reported apart). Two things the script does not cover, so
+  check them by hand:
+  - **New mechanics:** statuses and code live in `Data/Scripts.rxdata`, not `PBS/` (Revival's
+    built-in frostbite, next to the Ruleset's frostbite).
+  - **Data the game left out:** canon data Ruleset entries depend on. *Example:* Revival lacked
+    the Wind and Slicing move flags, which `scripts/essentials21_canon_flags.py` restores.
 
-  Give counts per bucket, with the top items of each. Write the report into the game's runbook
-  under Leg 0. **Stop and ask Chris** about every clash and every overlapping mechanic: keep the
+  Paste the report into the game's runbook under Leg 0. **Stop and ask Chris** about every ⚠ row
+  and every overlapping mechanic: keep the
   game's version, take the Ruleset's, or mix them (Revival's frostbite: keep the game's status and
   adopt its cure rule). These are his design calls. The answers become Target Overrides in
   `ruleset/targets/<game>/` or Ruleset edits.
