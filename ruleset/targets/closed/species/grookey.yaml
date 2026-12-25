@@ -1,0 +1,32 @@
+name: Grookey
+chrooked_id: grookey
+aka: {  }
+types: [Grass]
+abilities:
+  primary: Overgrow
+  secondary: Gorilla Tactics
+  hidden: Grassy Surge
+stats: { hp: 57, atk: 72, def: 52, spa: 34, spd: 43, spe: 52 }
+learnset:
+  - { level: 1, move: Confuse Ray }
+  - { level: 1, move: Leer }
+  - { level: 1, move: Scratch }
+  - { level: 5, move: Branch Poke }
+  - { level: 9, move: Echoed Voice }
+  - { level: 11, move: Leech Seed }
+  - { level: 16, move: Trailblaze }
+  - { level: 19, move: Grassy Terrain }
+  - { level: 21, move: Bulk Up }
+  - { level: 28, move: Grassy Glide }
+  - { level: 30, move: Body Slam }
+  - { level: 32, move: Brick Break }
+  - { level: 34, move: Drum Beating }
+  - { level: 39, move: Seed Bomb }
+  - { level: 44, move: Play Rough }
+  - { level: 48, move: Synthesis }
+  - { level: 50, move: Knock Off }
+  - { level: 54, move: Swords Dance }
+  - { level: 56, move: Earthquake }
+  - { level: 58, move: Boomburst }
+  - { level: 61, move: Wood Hammer }
+  - { level: 73, move: Close Combat }

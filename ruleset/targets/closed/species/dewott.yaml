@@ -1,0 +1,32 @@
+name: Dewott
+chrooked_id: dewott
+aka: {  }
+types: [Water]
+abilities:
+  primary: Torrent
+  secondary: Sharpness
+  hidden: Shell Armor
+stats: { hp: 72, atk: 76, def: 65, spa: 96, spd: 54, spe: 50 }
+learnset:
+  - { level: 1, move: Echoed Voice }
+  - { level: 1, move: Leer }
+  - { level: 5, move: Bubble }
+  - { level: 12, move: Water Gun }
+  - { level: 16, move: Vacuum Wave }
+  - { level: 18, move: Chilling Water }
+  - { level: 20, move: Nasty Plot }
+  - { level: 23, move: Water Pulse }
+  - { level: 27, move: Force Palm }
+  - { level: 29, move: Detect }
+  - { level: 31, move: Ceaseless Edge }
+  - { level: 33, move: Bubble Beam }
+  - { level: 35, move: Aura Sphere }
+  - { level: 41, move: Surf }
+  - { level: 43, move: Aqua Cutter }
+  - { level: 45, move: Night Slash }
+  - { level: 48, move: Psyblade }
+  - { level: 50, move: Kowtow Cleave }
+  - { level: 54, move: Sacred Sword }
+  - { level: 56, move: Cross Chop }
+  - { level: 65, move: Focus Blast }
+  - { level: 72, move: Hydro Pump }

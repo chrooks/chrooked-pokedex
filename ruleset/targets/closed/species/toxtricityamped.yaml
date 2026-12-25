@@ -1,0 +1,34 @@
+name: Toxtricity Amped
+chrooked_id: toxtricityamped
+aka: {  }
+types: [Electric, Poison]
+abilities:
+  primary: Punk Rock
+  secondary: Minus
+  hidden: Soundproof
+stats: { hp: 75, atk: 98, def: 70, spa: 114, spd: 70, spe: 75 }
+learnset:
+  - { level: 1, move: Echoed Voice }
+  - { level: 1, move: Leer }
+  - { level: 1, move: Noble Roar }
+  - { level: 1, move: Growl }
+  - { level: 1, move: Thunder Shock }
+  - { level: 1, move: Smog }
+  - { level: 7, move: Acid }
+  - { level: 8, move: Thunder Wave }
+  - { level: 15, move: Round }
+  - { level: 16, move: Acid Spray }
+  - { level: 19, move: Shock Wave }
+  - { level: 23, move: Screech }
+  - { level: 34, move: Snarl }
+  - { level: 35, move: Toxic }
+  - { level: 36, move: Sludge }
+  - { level: 38, move: Volt Switch }
+  - { level: 40, move: Discharge }
+  - { level: 43, move: Hyper Voice }
+  - { level: 43, move: Overdrive }
+  - { level: 46, move: Sludge }
+  - { level: 51, move: Shift Gear }
+  - { level: 55, move: Boomburst }
+  - { level: 59, move: Plasma Fists }
+  - { level: 63, move: Thunder }

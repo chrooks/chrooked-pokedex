@@ -1,0 +1,32 @@
+name: Toedscruel
+chrooked_id: toedscruel
+aka: {  }
+types: [Grass, Ground]
+abilities:
+  primary: Mycelium Might
+  secondary: Regenerator
+  hidden: Effect Spore
+stats: { hp: 80, atk: 55, def: 80, spa: 80, spd: 120, spe: 100 }
+learnset:
+  - { level: 1, move: Confuse Ray }
+  - { level: 1, move: Echoed Voice }
+  - { level: 1, move: Sweet Scent }
+  - { level: 5, move: Absorb }
+  - { level: 13, move: Mud-Slap }
+  - { level: 15, move: Mega Drain }
+  - { level: 19, move: Leech Seed }
+  - { level: 23, move: Giga Drain }
+  - { level: 27, move: Mud Bomb }
+  - { level: 30, move: Toxic }
+  - { level: 33, move: Toxic Spikes }
+  - { level: 37, move: Recover }
+  - { level: 40, move: Gastro Acid }
+  - { level: 44, move: Energy Ball }
+  - { level: 48, move: Earth Power }
+  - { level: 51, move: Sludge Wave }
+  - { level: 58, move: Earthquake }
+  - { level: 60, move: Strength Sap }
+  - { level: 62, move: Acid Armor }
+  - { level: 65, move: Ingrain }
+  - { level: 68, move: Spore }
+  - { level: 74, move: Leaf Storm }
