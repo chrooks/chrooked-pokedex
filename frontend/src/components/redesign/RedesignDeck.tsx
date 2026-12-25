@@ -8,13 +8,14 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { STAT_LABEL, STAT_ORDER } from "../../lib/format";
 import {
   GROUPS, SLOTS, UNDO_MS, groupOf, kitProblem, nextIn, redesignApi, rosterMap, sendBuild, toDraft, toKit, whatBroke,
-  type Draft, type GroupKey, type Redesign, type Roster, type Send, type Today,
+  type Draft, type MoveFacts, type GroupKey, type Redesign, type Roster, type Send, type Today,
 } from "../../lib/redesign";
 import type { DexEntry } from "../../types";
 import { DexSprite } from "../DexSprite";
 import { PokeballSpinner } from "../PokeballSpinner";
 import { TypeChip } from "../TypeChip";
 import { KitView, StatBar } from "./KitView";
+import { MoveMeta, typeTint } from "./MoveLine";
 import "../editors/editors.css";
 import "./redesign.css";
 
@@ -74,9 +75,10 @@ export function RedesignDeck({ entries, onExit }: Props) {
     });
     return () => controller.abort();
   }, []);
-  const moves = useMemo(() => rosterMap(roster?.moves ?? []), [roster]);
+  const moves = useMemo(() => rosterMap(roster?.moves.map((move) => move.name) ?? []), [roster]);
   const abilities = useMemo(() => rosterMap(roster?.abilities.map((ability) => ability.name) ?? []), [roster]);
 
+  const facts = useMemo(() => new Map(roster?.moves.map((move) => [move.name, move])), [roster]);
   const about = useMemo(() => new Map(roster?.abilities.map((a) => [a.name, a.description])), [roster]);
 
   // --- open and move on ---------------------------------------------------- //
@@ -304,7 +306,7 @@ export function RedesignDeck({ entries, onExit }: Props) {
             ) : (
               <Work
                 item={current} group={groupOf(current, waiting)} entries={entries} isWide={isWide}
-                isWorking={isWorking} draft={draftOf(current)} moves={moves} abilities={abilities} about={about}
+                isWorking={isWorking} draft={draftOf(current)} moves={moves} abilities={abilities} facts={facts} about={about}
                 isFetchingOptions={fetchingFor !== null} onMoreOptions={() => void moreAbilities(current)}
                 onPick={(direction) => hold(current, "/pick", { direction })}
                 onWords={(words) => {
@@ -339,7 +341,11 @@ export function RedesignDeck({ entries, onExit }: Props) {
           </div>
         )}
       </div>
-      <datalist id="rd-moves">{roster?.moves.map((name) => <option key={name} value={name} />)}</datalist>
+      <datalist id="rd-moves">
+        {roster?.moves.map(({ name, type, category, power }) => (
+          <option key={name} value={name}>{`${name}: ${type} ${category}${power !== null && power > 1 ? ` ${power}` : ""}`}</option>
+        ))}
+      </datalist>
       {/* Safari lists an option's text and hides its value, so the text must carry the name. */}
       <datalist id="rd-abilities">
         {roster?.abilities.map(({ name, description }) => (
@@ -381,6 +387,7 @@ interface WorkProps {
   onSkip: () => void;
   onLeave: () => void;
   onReopen: () => void;
+  facts: ReadonlyMap<string, MoveFacts>;
   about: ReadonlyMap<string, string>;
   isFetchingOptions: boolean;
   onMoreOptions: () => void;
@@ -391,7 +398,7 @@ interface WorkProps {
 
 function Work({
   item, group, entries, isWide, isWorking, draft, moves, abilities,
-  about, isFetchingOptions, onMoreOptions,
+  facts, about, isFetchingOptions, onMoreOptions,
   onPick, onWords, onDraft, onSkip, onLeave, onReopen, onEdit, onReset, onConfirm,
 }: WorkProps) {
   const [words, setWords] = useState("");
@@ -479,7 +486,7 @@ function Work({
           <div className="rd-table" data-kit="true">
             <KitView
               title={item.choice?.headline ?? "Finished kit"} draft={draft} built={item.built} hand={item.hand}
-              today={item.today} about={about} options={item.ability_options} isWide={isWide}
+              today={item.today} facts={facts} about={about} options={item.ability_options} isWide={isWide}
               isFetchingOptions={isFetchingOptions} onMoreOptions={isReady && isRosterReady ? onMoreOptions : undefined}
               moves={isRosterReady ? moves : rosterMap(draft.learnset.map((r) => r.move))}
               abilities={isRosterReady ? abilities : rosterMap(SLOTS.flatMap((slot) => draft.abilities[slot] ?? []))}
@@ -576,8 +583,8 @@ function TodayColumn({ today, hasMoves = false }: { today: Today; hasMoves?: boo
           {today.learnset.map((row) => (
             <li key={`${row.level}-${row.move}`}>
               <span className="mono rd-moves__level">{row.level}</span>
-              <span className="rd-moves__name">{row.move}</span>
-              <span className="rd-note">{row.custom ? "custom, lost" : row.broken ? "weaker" : ""}</span>
+              <span className="rd-moves__name" {...typeTint(row)}>{row.move}</span>
+              <MoveMeta facts={row} note={row.custom ? "custom, lost" : row.broken ? "weaker" : ""} />
             </li>
           ))}
         </ol>

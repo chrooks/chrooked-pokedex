@@ -436,6 +436,29 @@
   grid-template-columns: 60px minmax(0, 1fr) auto 36px;
   padding-block: 3px;
 }
+/* Fixed columns, so type, category and power each scan straight down. */
+.rd-meta {
+  display: grid;
+  grid-template-columns: 44px 18px 3ch 88px;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rd-meta > :not(.rd-note) {
+  display: flex;
+  align-items: center;
+}
+.rd-meta .rd-meta__power {
+  justify-content: flex-end;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rd-meta .rd-note {
+  text-align: right;
+}
+.rd-moves [data-typed] {
+  color: color-mix(in oklch, var(--type) 62%, var(--text));
+}
 .rd-moves__level {
   color: var(--text-dim);
   text-align: right;
@@ -493,6 +516,7 @@
   border-color: var(--edited);
 }
 [data-mine="true"] > .rd-note,
+[data-mine="true"] > .rd-meta > .rd-note,
 .rd-total [data-mine="true"] {
   color: var(--edited);
 }
@@ -500,7 +524,8 @@
   border-color: var(--chrome);
   outline: 1px solid var(--chrome);
 }
-[data-bad="true"] > .rd-note {
+[data-bad="true"] > .rd-note,
+[data-bad="true"] > .rd-meta > .rd-note {
   color: color-mix(in oklch, var(--chrome) 60%, var(--text));
 }
 
@@ -601,6 +626,24 @@
   border-top-color: var(--chrome);
 }
 
+/* No room for one line: type, category, power and note drop under the name. */
+@media (max-width: 1239px), (pointer: coarse) {
+  .rd-meta {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-2);
+    padding-bottom: 2px;
+  }
+  .rd-moves[data-editing="true"] .rd-move:not(.rd-was) {
+    grid-template-columns: 60px minmax(0, 1fr) 36px;
+  }
+  .rd-move {
+    align-content: start;
+  }
+}
+
 /* Fingers: every target at least 44px, and 16px text so iOS does not zoom a field. */
 @media (max-width: 899px), (pointer: coarse) {
   .rd-field {
@@ -612,13 +655,6 @@
   }
   .rd-moves[data-editing="true"] .rd-move:not(.rd-was) {
     grid-template-columns: 60px minmax(0, 1fr) 44px;
-  }
-  .rd-moves[data-editing="true"] .rd-move:not(.rd-was) .rd-note {
-    grid-column: 2 / -1;
-    grid-row: 2;
-  }
-  .rd-moves[data-editing="true"] .rd-move:not(.rd-was) .rd-note:empty {
-    display: none;
   }
   .rd-ability {
     grid-template-columns: 76px minmax(0, 1fr);
@@ -673,9 +709,6 @@
     align-content: start;
     row-gap: 0;
     padding-block: var(--space-1);
-  }
-  .rd-kit:not([data-editing="true"]) .rd-move .rd-note {
-    grid-column: 2;
   }
   .rd-kit:not([data-editing="true"]) .rd-note:empty {
     display: none;

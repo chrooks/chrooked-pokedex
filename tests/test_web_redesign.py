@@ -178,6 +178,12 @@ def test_a_mega_keeps_its_canon_ability_and_loses_only_the_custom_one(env):  # M
     assert (mega.primary, mega.secondary, mega.hidden) == ("Damp",) * 3
 
 
+def test_the_roster_says_what_each_move_is(env):
+    moves = {m["name"]: m for m in env[0].get("/api/redesign/roster").json()["moves"]}
+    assert moves["Dragon Claw"] == {"name": "Dragon Claw", "type": "Dragon", "category": "physical", "power": 80}
+    assert "Mudfall" not in moves
+
+
 def test_an_empty_slot_is_saved_as_the_primary(env):
     client, llm, folder = env
     kit = {**_ready(client, llm)["kit"], "abilities": {"primary": "Sap Sipper", "secondary": None, "hidden": None}}

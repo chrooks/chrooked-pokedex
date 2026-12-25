@@ -13,7 +13,7 @@ const direction = (headline: string) => ({ headline, abilities, stats, keeps: "H
 const mon = (id: string, name: string, state: string) => ({
   id, name, state, lost: ["Medium"], broken_moves: ["Lick"], attack_count: 22, error: null, left_as_is: false,
   today: { types: ["Ghost", "Poison"], stats, abilities: [{ slot: "primary", name: "Medium", description: "Contact moves use Sp. Atk.", custom: true }],
-    learnset: [{ level: 1, move: "Hypnosis", custom: false, broken: false }, { level: 16, move: "Lick", custom: false, broken: true }] },
+    learnset: [{ level: 1, move: "Hypnosis", type: "Psychic", category: "status", power: 0, custom: false, broken: false }, { level: 16, move: "Lick", type: "Ghost", category: "physical", power: 30, custom: false, broken: true }] },
   directions: [direction("Special ghost"), direction("Physical brawler")],
   ability_options: [{ name: "Infiltrator", slot: "hidden", why: "Slips through walls.", but: "No power." }],
   choice: state === "ready" ? direction("Special ghost") : null,
@@ -30,7 +30,8 @@ async function openDeck(page: Page) {
     if (!path.startsWith("/api/redesign")) return route.fulfill({ json: [] });
     if (path === "/api/redesign") return route.fulfill({ json: items });
     if (path.endsWith("/roster"))
-      return route.fulfill({ json: { moves: ["Shadow Ball", "Hypnosis", "Hex", "Dark Pulse"], abilities: ["Cursed Body", "Levitate", "Infiltrator"].map((name) => ({ name, description: `${name} text` })) } });
+      return route.fulfill({ json: { moves: [["Shadow Ball", "Ghost", 80], ["Hypnosis", "Psychic", 0], ["Hex", "Ghost", 65], ["Dark Pulse", "Dark", 80]].map(
+        ([name, type, power]) => ({ name, type, power, category: power === 0 ? "status" : "special" })), abilities: ["Cursed Body", "Levitate", "Infiltrator"].map((name) => ({ name, description: `${name} text` })) } });
     sent.push({ url: path, body: request.postDataJSON() });
     const item = items.find((i) => path.includes(i.id))!;
     if (path.endsWith("/pick") || path.endsWith("/change")) item.state = "building";
@@ -99,6 +100,9 @@ test("desk: the same move shares a line, and an option drops into a slot", async
   await expect(page.locator("#rd-abilities option").first()).toHaveText("Cursed Body: Cursed Body text");
   const line = page.locator(".rd-moves li", { has: page.locator('input[value="Hypnosis"]') });
   await expect(line.locator(".rd-was")).toContainText("Hypnosis");
+  const hex = page.locator(".rd-moves li", { has: page.locator('input[value="Hex"]') }).locator(".rd-meta").first();
+  await expect(hex).toHaveText("GHO65new");
+  await expect(hex.getByTitle("Special")).toBeVisible();
   await page.getByRole("group", { name: "Use Infiltrator as" }).getByRole("button", { name: "Primary" }).click();
   await expect(page.getByLabel("Primary ability")).toHaveValue("Infiltrator");
   await expect(page.getByRole("group", { name: "Use Cursed Body as" })).toBeVisible(); // swapped out, still on offer

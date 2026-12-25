@@ -682,7 +682,9 @@ def build_router(ctx: Any) -> APIRouter:
     @router.get("/roster")
     def roster() -> dict[str, list[Any]]:
         work = _load(ctx)
-        return {"moves": [m["move"] for m in work.moves], "abilities": [{"name": a["name"], "description": a.get("description") or ""} for a in work.abilities]}
+        return {"moves": [{"name": m["move"], "type": m.get("type"), "power": m.get("power"),
+                           "category": str(m.get("category") or "").casefold()} for m in work.moves],
+                "abilities": [{"name": a["name"], "description": a.get("description") or ""} for a in work.abilities]}
 
     @router.post("/{species_id}")
     def add(species_id: str, background: BackgroundTasks) -> dict[str, Any]:

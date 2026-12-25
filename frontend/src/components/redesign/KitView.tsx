@@ -6,9 +6,10 @@ import { useEffect, useRef } from "react";
 import { STAT_LABEL, STAT_ORDER, type StatKey } from "../../lib/format";
 import {
   SLOTS, addRow, alignMoves, editCount, editRow, inRoster, putAbility, removeRow, slotProblem,
-  type AbilityOption, type Draft, type DraftRow, type Hand, type Kit, type Slot, type Today,
+  type AbilityOption, type Draft, type DraftRow, type Hand, type Kit, type MoveFacts, type Slot, type Today,
 } from "../../lib/redesign";
 import { IconClose } from "../icons";
+import { MoveMeta, typeTint } from "./MoveLine";
 
 const STAT_BAR_MAX = 160;
 const SLOT_LABEL: Record<Slot, string> = { primary: "Primary", secondary: "Secondary", hidden: "Hidden" };
@@ -57,6 +58,8 @@ interface Props {
   today: Today | null;
   moves: ReadonlyMap<string, string>;
   abilities: ReadonlyMap<string, string>;
+  /** Move name to its type, category and power in closed games. */
+  facts: ReadonlyMap<string, MoveFacts>;
   /** Ability name to what it does. */
   about: ReadonlyMap<string, string>;
   options: AbilityOption[];
@@ -73,7 +76,7 @@ interface Props {
 }
 
 export function KitView({
-  title, draft, built, hand, today, moves, abilities, about, options, isWide, isFetchingOptions, onMoreOptions, isEditing, onEdit, onDone, onChange, onReset,
+  title, draft, built, hand, today, moves, abilities, facts, about, options, isWide, isFetchingOptions, onMoreOptions, isEditing, onEdit, onDone, onChange, onReset,
 }: Props) {
   const focusRow = useRef<number | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -241,8 +244,8 @@ export function KitView({
               {was !== null && (
                 <>
                   <span className="mono rd-moves__level">{was.level}</span>
-                  <span className="rd-moves__name">{was.move}</span>
-                  <span className="rd-note">{was.custom ? "custom, lost" : was.broken ? "weaker" : ""}</span>
+                  <span className="rd-moves__name" {...typeTint(was)}>{was.move}</span>
+                  <MoveMeta facts={was} note={was.custom ? "custom, lost" : was.broken ? "weaker" : ""} />
                 </>
               )}
             </div>
@@ -261,7 +264,7 @@ export function KitView({
                       onCommit={(value) => onChange(editRow(draft, row.key, { level: Number(value) }))}
                     />
                     <Field
-                      className="rd-field" list="rd-moves" aria-label="Move" data-row={row.key} value={row.move}
+                      className="rd-field" {...typeTint(facts.get(row.move))} list="rd-moves" aria-label="Move" data-row={row.key} value={row.move}
                       aria-invalid={!isKnown}
                       onCommit={(value) => onChange(editRow(draft, row.key, { move: inRoster(value, moves) ?? value }))}
                     />
@@ -269,10 +272,10 @@ export function KitView({
                 ) : (
                   <>
                     <span className="mono rd-moves__level">{row.level}</span>
-                    <span className="rd-moves__name">{row.move}</span>
+                    <span className="rd-moves__name" {...typeTint(facts.get(row.move))}>{row.move}</span>
                   </>
                 )}
-                <span className="rd-note">{noteFor(row)}</span>
+                <MoveMeta facts={facts.get(row.move)} note={noteFor(row)} />
                 {isEditing && (
                   <button
                     type="button" className="rd-remove" aria-label={`Remove ${row.move || "new move"}`}

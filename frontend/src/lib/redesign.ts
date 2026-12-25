@@ -40,11 +40,17 @@ export interface AbilityOption {
   why: string;
   but: string;
 }
+/** What a move is in one game. `today` rows carry the main design's numbers, the roster closed games'. */
+export interface MoveFacts {
+  type: string | null;
+  category: string;
+  power: number | null;
+}
 export interface Today {
   types: string[];
   stats: Record<StatKey, number>;
   abilities: { slot: Slot; name: string; description: string; custom: boolean }[];
-  learnset: (KitRow & { custom: boolean; broken: boolean })[];
+  learnset: (KitRow & MoveFacts & { custom: boolean; broken: boolean })[];
 }
 export interface Redesign {
   id: string;
@@ -64,7 +70,7 @@ export interface Redesign {
   error: string | null;
 }
 export interface Roster {
-  moves: string[];
+  moves: ({ name: string } & MoveFacts)[];
   abilities: { name: string; description: string }[];
 }
 
