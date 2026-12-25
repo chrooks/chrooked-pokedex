@@ -51,8 +51,27 @@ Follow runbook 29 Leg 0. Record:
   in Nova, no loader is needed.
 - Is `PBS/` present? Are display names translated? (Resolve by internal name, per `resolution.py`.)
 - The save path on each OS: in the game folder on Kirin; `%APPDATA%\<Game.ini Title>` on Windows.
-- Built-in mechanics that overlap the Ruleset (Revival had its own frostbite).
-  **Stop and ask Chris** keep or replace for each one. It is his design call.
+- **Collision analysis: what the game changed that the Ruleset would touch.** Compare the game's
+  `PBS/` against canon, which is the committed snapshot `ruleset/.base/1.11.2.json` (abilities,
+  moves, species, type chart). Then check each difference against what the Ruleset changes
+  (`ruleset/species`, `moves`, `abilities`, `type-chart`, `status`, `behaviors`). Match by
+  internal name, because display names may be translated. Sort what you find into four buckets:
+  1. **Clash:** the game and the Ruleset both change the same field. Applying overwrites the
+     game's version. *Example:* a species whose typing both changed.
+  2. **Game-only change on a Ruleset entry:** the game changed a field the Ruleset leaves alone,
+     so it survives the apply. Say so: the result is neither canon nor the Ruleset.
+  3. **New in the game, absent from canon:** new species, moves, abilities, statuses or mechanics.
+     The Ruleset can't reach them. They may overlap a Ruleset mechanic (Revival's built-in
+     frostbite, next to the Ruleset's frostbite).
+  4. **Data the game left out:** canon data missing from the game that Ruleset entries depend on.
+     *Example:* Revival lacked the Wind and Slicing move flags, which
+     `scripts/essentials21_canon_flags.py` restores.
+
+  Give counts per bucket, with the top items of each. Write the report into the game's runbook
+  under Leg 0. **Stop and ask Chris** about every clash and every overlapping mechanic: keep the
+  game's version, take the Ruleset's, or mix them (Revival's frostbite: keep the game's status and
+  adopt its cure rule). These are his design calls. The answers become Target Overrides in
+  `ruleset/targets/<game>/` or Ruleset edits.
 
 Start `mjolnir/docs/runbooks/NN-run-<game>-on-kirin.md`, modelled on 38, and the game's section in
 `mjolnir/TODO.md`.
