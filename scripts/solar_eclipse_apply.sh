@@ -2,10 +2,8 @@
 # solar_eclipse_apply.sh — project the Ruleset into Pokémon Solar Eclipse's LAB copy on the Mac.
 #
 # Solar Eclipse is Essentials v19.1 with the old flat-CSV PBS, so the data goes through
-# the essentials16 (16.2) Applier, as for Infinite Fusion 2. Data only: the 16.2
-# behaviors tier is skipped, because its ports are 16.2 code the v19 battle engine
-# cannot run, and installing them would report a mechanic as working when it is not
-# (mjolnir runbook 40: code-backed abilities ship DATA ONLY until a v19 port, SE-6).
+# the essentials16 (16.2) Applier, as for Infinite Fusion 2. The 16.2 behaviors tier is
+# skipped, because its ports are 16.2 code the v19 battle engine cannot run.
 #
 # The lab's PBS/ is reset from the download first, so every run applies to vanilla text
 # (a re-apply onto already-applied text edits rows instead of creating them).
@@ -80,6 +78,33 @@ mkdir -p "${LAB}/Data/Scripts/998_ChrookedDexLab"
 cp "${HARNESS}"/lab/*.rb "${LAB}/Data/Scripts/998_ChrookedDexLab/"
 ruby scripts/essentials21_packed_loader.rb "${LAB}"
 
+echo "== behaviors (v21 ports through the v19 shim, SE-6)"
+# The shim folder is dex-owned: mirror it, so a removed compat file leaves the lab too.
+rsync -a --delete "${HARNESS}/compat/" "${LAB}/Data/Scripts/998_ChrookedCompat/"
+uv run python scripts/essentials19_behaviors.py "${LAB}" --as solar-eclipse \
+  --report "${reports}/behaviors.json"
+python3 - "${reports}" "${TIERS[@]}" <<'PY'
+import json, sys
+from pathlib import Path
+
+# The honest count: a DATA ONLY ability is code-backed here only when its port (or its
+# composition) installed. Whether it WORKS is the self-test's call
+# (scripts/solar_eclipse_selftest.sh); a port whose load logs ERROR fails the compile step.
+folder, tiers = Path(sys.argv[1]), sys.argv[2:]
+installed = set(json.loads((folder / "behaviors.json").read_text(encoding="utf-8"))["installed"])
+data_only = set()
+for tier in tiers:
+    entries = json.loads((folder / f"{tier}.json").read_text(encoding="utf-8"))
+    entries = entries.get("entries", entries) if isinstance(entries, dict) else entries
+    for e in entries:
+        reason = e.get("reason") or ""
+        if e["category"] == "ability" and ("DATA ONLY" in reason or "mechanic installed" in reason):
+            data_only.add(e["chrooked_id"])
+left = sorted(data_only - installed)
+print(f"  code-backed abilities: {len(data_only & installed)} with a port installed, "
+      f"{len(left)} still DATA ONLY: " + ", ".join(left))
+PY
+
 echo "== compile"
 cd "${LAB}"
 rm -f errorlog.txt chrooked_load.log "${ERRORLOG}"
@@ -96,6 +121,10 @@ while [ $(( $(date +%s) - started )) -lt "${COMPILE_LIMIT_SECONDS}" ]; do
     settled=yes; break
   fi
 done
+if grep -q "\] ERROR" chrooked_load.log; then
+  echo "a port failed part-way through its install (it may have left a wrapper behind):" >&2
+  grep "\] ERROR" chrooked_load.log >&2; exit 1
+fi
 for log in errorlog.txt "${ERRORLOG}"; do
   [ ! -f "${log}" ] || { echo "COMPILE ERROR (${log}):" >&2; sed -n 4,14p "${log}" >&2; exit 1; }
 done
