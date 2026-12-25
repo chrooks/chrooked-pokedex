@@ -474,10 +474,6 @@ def render(report: Report, limit: int = DEFAULT_LIMIT) -> str:
         (f"Compared {report.species_compared} species and forms, {report.moves_compared} moves, "
          "against canon (base snapshot 1.11.2), by internal name."),
         "",
-        ("Caveat: the snapshot takes the older branch of the base's generation switches "
-         "(`P_UPDATED_TYPES`, `P_UPDATED_ABILITIES`, …), so a row where the game matches "
-         "modern canon (Azumarill Water/Fairy) is a snapshot artifact, not a game edit."),
-        "",
         "| Change | Count |",
         "|---|---|",
         f"| Typing | {len(typing)} |",

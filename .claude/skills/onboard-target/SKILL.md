@@ -58,10 +58,7 @@ Follow runbook 29 Leg 0. Record:
   form, changed typing, base stats, abilities and level-up learnset; per move, changed type,
   category, power, accuracy, PP and priority; plus species and moves new in the game and forms it
   could not match. A ⚠ marks a field the Ruleset also sets, where apply overwrites the game's
-  version. Read its caveats before you trust a row: the snapshot takes the older branch of the
-  base's generation switches (Azumarill's Fairy typing shows up as a game edit), and it lacks
-  many canon secondary abilities (reported apart). Two things the script does not cover, so
-  check them by hand:
+  version. Two things the script does not cover, so check them by hand:
   - **New mechanics:** statuses and code live in `Data/Scripts.rxdata`, not `PBS/` (Revival's
     built-in frostbite, next to the Ruleset's frostbite).
   - **Data the game left out:** canon data Ruleset entries depend on. *Example:* Revival lacked
