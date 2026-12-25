@@ -563,30 +563,48 @@ def run_change(ctx: Any, store: RedesignStore, record_id: str, words: str) -> No
 # Save
 # --------------------------------------------------------------------------- #
 
+def follows_final(work: _Work, stage: str, final: str) -> bool:
+    """Does the main design give this pre-evo the final's kit? Only then may a redesign write it.
+
+    Eevee and Magikarp have their own kits, so they keep the closed game's version. When two
+    finals share one kit with the pre-evo (both Toxtricity forms), the first one owns it.
+    """
+    def kit(cid: str) -> dict[str, Any]:
+        return {k: v for k, v in dexmod.build_dex_entry(work.snapshot, work.ruleset, cid)["abilities"].items() if v}
+
+    under = design_queue._walk_to_final(work.snapshot, stage)
+    finals = [under] if isinstance(under, str) else under
+    return next((f for f in finals if kit(f) == kit(stage)), None) == final
+
+
 def family_payloads(record: RedesignRecord, kit: dict[str, Any], work: _Work) -> dict[str, dict[str, Any]]:
     """Every stage's whole closed-game entry (CLAUDE.md evolution-line rules).
 
     The final and its Megas keep the L0 row, pre-evos drop it, and only stats scale.
     Every slot is written: the overlay merges slot by slot, so one left out would let the
     main design's custom ability back in. An empty slot repeats the primary. A Mega keeps its own
-    ability unless that is custom too.
+    canon ability; it takes the kit's only when it has none.
     """
     stats = design_realize.stats_for_line(
         _as_design(record, kit["abilities"], kit["stats"]), work.snapshot, work.ruleset)
     canon = {a["name"] for a in work.abilities}
     slots = {s: name or kit["abilities"]["primary"] for s, name in kit["abilities"].items()}
     out: dict[str, dict[str, Any]] = {}
-    for cid in [*record.line, *record.forms]:
+    stages = [cid for cid in record.line if cid == record.id or follows_final(work, cid, record.id)]
+    for cid in [*stages, *record.forms]:
         entry = dexmod.build_dex_entry(work.snapshot, work.ruleset, cid)
         keeps_l0 = cid == record.id or cid in record.forms
-        own = {n for n in entry["abilities"].values() if n}
+        own = [n for n in entry["abilities"].values() if n]
+        kept = [n for n in own if n in canon]
         payload = {
             "name": entry["name"], "chrooked_id": cid, "types": list(entry["types"]),
             "stats": stats[cid],
             "learnset": [r for r in kit["learnset"] if keeps_l0 or r["level"] != 0],
         }
-        if cid not in record.forms or not own or own - canon:
+        if cid not in record.forms or not kept:
             payload["abilities"] = slots
+        elif len(kept) < len(own):
+            payload["abilities"] = {s: n if (n := entry["abilities"].get(s)) in canon else kept[0] for s in SLOTS}
         out[cid] = payload
     return out
 

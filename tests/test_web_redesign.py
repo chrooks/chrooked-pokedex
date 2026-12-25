@@ -72,6 +72,10 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[TestClient, _L
         "name": "Goodra", "chrooked_id": "goodra", "stats": STATS,
         "abilities": {"primary": "Mud Form", "secondary": "Gooey", "hidden": "Mud Form"},
         "learnset": [{"level": 1, "move": "Tackle"}, {"level": 30, "move": "Mudfall"}]}))
+    for cid in ("goomy", "sliggoo"):  # the main design copies the final's kit down the line
+        (folder / "species" / f"{cid}.yaml").write_text(yaml.safe_dump({
+            "name": cid.title(), "chrooked_id": cid,
+            "abilities": {"primary": "Mud Form", "secondary": "Gooey", "hidden": "Mud Form"}}))
     snap = tmp_path / "snap.json"
     snap.write_text(json.dumps(_snapshot()), encoding="utf-8")
     # The kit builder has its own tests; here it returns the anchors as a ladder.
@@ -153,6 +157,25 @@ def test_ability_options_skip_what_is_used_and_leave_the_kit_alone(env):
     rec = client.post("/api/redesign/goodra/abilities").json()
     assert rec["ability_options"] == [{"name": first, **option}]
     assert rec["kit"]["abilities"]["primary"] == "Gooey" and rec["hand"]["abilities"]
+
+
+def test_a_pre_evo_with_its_own_kit_is_left_alone(env):  # Eevee, Magikarp
+    client, llm, folder = env
+    (folder / "species" / "goomy.yaml").unlink()
+    kit = _ready(client, llm)["kit"]
+    assert client.post("/api/redesign/goodra/confirm", json={"kit": kit}).status_code == 200
+    assert set(Ruleset.load_namespace(folder, "closed").species) == {"sliggoo", "goodra", "goodramega"}
+
+
+def test_a_mega_keeps_its_canon_ability_and_loses_only_the_custom_one(env):  # Mega Absol
+    client, llm, folder = env
+    (folder / "species" / "goodramega.yaml").write_text(yaml.safe_dump({
+        "name": "Mega Goodra", "chrooked_id": "goodramega",
+        "abilities": {"primary": "Mud Form", "secondary": "Damp", "hidden": "Damp"}}))
+    kit = _ready(client, llm)["kit"]
+    assert client.post("/api/redesign/goodra/confirm", json={"kit": kit}).status_code == 200
+    mega = Ruleset.load_namespace(folder, "closed").species["goodramega"].abilities
+    assert (mega.primary, mega.secondary, mega.hidden) == ("Damp",) * 3
 
 
 def test_an_empty_slot_is_saved_as_the_primary(env):
