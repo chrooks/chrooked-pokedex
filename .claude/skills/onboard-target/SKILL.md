@@ -74,7 +74,7 @@ Runbook 30 and runbook 38 Leg 4.
 2. Add `ruleset/targets/<game>/meta.yaml` and an apply script modelled on `scripts/revival_apply.sh`.
 3. Apply and compile. Read the applied / partial / blocked counts. Blocked megas and regional forms
    are expected.
-4. Run the ability self-test (helpers: `.tasks/revival-target/`). Sort each failure as a
+4. Run the ability self-test (helpers: `.tasks/revival-target/`, gitignored, so this Mac only). Sort each failure as a
    **test-only gap** or a **real gap**, then fix the real ones in compat or the port. Target: all pass.
    - Engine bugs in the game itself get fixed in `998_ChrookedCompat` (Revival's `pbHasStatus?`).
      Say that the fix changes vanilla behavior too.
