@@ -18,7 +18,7 @@ v19 with no second copy.
 | (generated) `002_move_flags.rb` | each Ruleset move's flags its `moves.txt` row lacks; one with a v19 letter (Pulse, Slicing, Wind, ...) also gets the letter, the rest (Kicking, Bone, ...) only the v21 name | `Data/Scripts/998_ChrookedCompat/` |
 | `compat/003_essentials19_split_steps.rb` | the small methods 21.99 split out, which v19 runs inline: `pbEntryHazards`, `pbEORStatusProblemDamage`, `pbEOREffectDamage` (restated at load from the game's own `Scripts.rxdata` text), `pbCalcDamageMultipliersStatusConditions`, the airborne Ground check; inert v21 AI methods | `Data/Scripts/998_ChrookedCompat/` |
 | `excluded.txt` | mechanics whose v21 port cannot run on v19; they ship DATA ONLY or keep the game's own version (now: frostbite) | — |
-| `chrooked_<id>.rb` (now: quickfeet) | a v19 port of its own, which wins over the v21 one | `Data/Scripts/998_ChrookedMods/` |
+| `chrooked_<id>.rb` (now: chloroplast, quickfeet) | a v19 port of its own, which wins over the v21 one | `Data/Scripts/998_ChrookedMods/` |
 | `lab/` | lab-only: the `$DEBUG` compile switch and the boot probe | `998_ChrookedDexLab/` |
 | `selftest/011_selftest_v19.rb` | lab-only: what the v21 self-test needs on v19 (`$Trainer`, `GameStats`, scene and item stubs; FIGHT skipped) and the measures v19 answers another way (Solar Beam's single turn) | `998_ChrookedDexLab/`, by the self-test only |
 

@@ -97,8 +97,9 @@ end if !defined?(Battle::ItemEffects)
 #     engine reads (PokeBattle_TwoTurnMove#pbDamagingMove?, pbInitialEffect). So
 #     "charges" is v19's own: no damage this turn.
 #   - razoredge / serratedjaw: the spec's Sharpness example, Air Slash, is not a slicing
-#     move in Solar Eclipse's own data (flags "be"); a Slash calc (flags "abefhp") is
-#     logged beside it as V19NOTE, for the report, not scored.
+#     move in Solar Eclipse's own data (flags "be"); the Ruleset's Solar Eclipse layer
+#     makes it one (ruleset/targets/solar-eclipse/moves/airslash.yaml). A Slash calc
+#     (flags "abefhp", the game's own) is logged beside it as V19NOTE, not scored.
 module ChrookedSelfTest
   V19_SLICING_PROBE = %w[razoredge serratedjaw].freeze
   # Moves whose success check runs the methods v21 gave a show_message argument
