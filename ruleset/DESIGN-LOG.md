@@ -1530,3 +1530,7 @@ Gets Roost, Tailwind, U-Turn, Hurricane at end of learnset
 
 - **Direction:** adopt Pokémon Revival's built-in cure rule. Only a move that thaws its user (Flame Wheel, Scald, Steam Eruption...) cures frostbite; a plain Fire move (Ember, Flamethrower) no longer does. Reverses the 2026-10-22 widening. Applies to every Target.
 - **Revival:** keeps its own `:FROSTBITE` status; the port adds only the Guts and Quick Feet exemption from the special-damage halving, which the game lacks.
+
+## 2026-12-25 — Solar Eclipse: Chloroplast heals 2/3, Air Slash slices
+
+- **Direction:** Chris, on the Solar Eclipse port (mjolnir SE-6). Chloroplast's Synthesis, Morning Sun and Moonlight heal 2/3, as the Ruleset says, although Solar Eclipse's own sun heals 1/2 (v19 override `references/essentials19-harness/chrooked_chloroplast.rb`; Day Lily through it). Air Slash is a slicing move there too (`targets/solar-eclipse/moves/airslash.yaml`, the game's own numbers and text plus `slicing`), so Sharpness and its kin boost it. Truant after a recharge keeps the game's own rhythm (no preference).
