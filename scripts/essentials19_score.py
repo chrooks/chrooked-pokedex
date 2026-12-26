@@ -8,6 +8,14 @@ harness's lookups are v21-specific and are pointed at v19 here: the dialect test
 flat-CSV PBS reads as 16.2) and the Resolution map (built from that CSV,
 scripts/essentials19_behaviors.py).
 
+One measurement reads differently on v19: three hand ports (Corrosion, Gastric Snare,
+Soul-Sight) log a type effectiveness `factor` as pbCalcTypeMod over
+Effectiveness::NORMAL_EFFECTIVE_MULTIPLIER. v19's pbCalcTypeMod is a product on a scale
+where neutral is 8 (Effectiveness::NORMAL_EFFECTIVE), and its per-type constant (what
+the shim's NORMAL_EFFECTIVE_MULTIPLIER is, for the ports' per-type tests) is 2, so the
+logged factor is 4 times the multiplier. Those lines are put back on v21's scale before
+scoring; nothing else in the log is touched.
+
 Usage: python scripts/essentials19_score.py GAME_DIR MECHANIC...
 Exit status: 0 when every mechanic passes.
 """
@@ -16,6 +24,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +34,24 @@ import essentials19_behaviors  # noqa: E402
 from chrooked_pokedex.behavior import harness  # noqa: E402
 
 
+# Mechanics whose ports log a type-effectiveness factor (see the module docstring).
+TYPE_MOD_FACTOR = frozenset({"corrosion", "gastricsnare", "soulsight"})
+# v19's product scale over its per-type constant: NORMAL_EFFECTIVE (8) / NORMAL_EFFECTIVE_ONE (2).
+V19_FACTOR_SCALE = 4
+
+
+def v21_scale(text: str, mechanic: str) -> str:
+    """The log with `factor=` on a type-mod mechanic's check lines on v21's scale."""
+    if mechanic not in TYPE_MOD_FACTOR:
+        return text
+
+    def line(m: re.Match) -> str:
+        return re.sub(r"factor=(\d+(?:\.\d+)?)",
+                      lambda f: f"factor={float(f.group(1)) / V19_FACTOR_SCALE:.2f}", m.group(0))
+
+    return re.sub(rf"^\[chrooked:{mechanic}\] OBS case=check .*$", line, text, flags=re.M)
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print(__doc__, file=sys.stderr)
@@ -32,6 +59,8 @@ def main(argv: list[str]) -> int:
     game, mechanics = argv[0], argv[1:]
     harness._is_v21 = lambda _target: True
     harness.build_resolution_map = essentials19_behaviors.resolution_map
+    parse = harness.parse_observations
+    harness.parse_observations = lambda text, mechanic, *a, **k: parse(v21_scale(text, mechanic), mechanic, *a, **k)
     failed = 0
     for mechanic in mechanics:
         out = io.StringIO()

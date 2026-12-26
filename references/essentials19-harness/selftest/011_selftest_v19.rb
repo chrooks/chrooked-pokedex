@@ -49,7 +49,14 @@ end
 
 # Elite Battle DX's pbDisplay draws through scene methods (briefmessage, ...) that the
 # picture-less scene never had. They only draw, so any one it lacks does nothing here.
+# Its pbSuccessCheckAgainstTarget wrapper re-shows the user's sprite after a miss, so
+# the scene has sprites: one stand-in for every key, never hidden.
 class PokeBattle_DebugSceneNoLogging
+  CHROOKED_SPRITE = Struct.new(:hidden, :visible).new(false, true)
+
+  def sprites
+    @chrooked_sprites ||= Hash.new(CHROOKED_SPRITE)
+  end
   def method_missing(_name, *_args)
     nil
   end
@@ -69,6 +76,77 @@ module ChrookedSelfTest
     def guard(name, &block)
       return log("FIGHT skipped on v19 (whole battles are proven on a device)") if name == "fight"
       chrooked_v19_guard(name, &block)
+    end
+  end
+end
+
+# v19 has no Battle::ItemEffects registry; the self-test's end-of-round phase asks it
+# for the holder's item healing (Leftovers), which v19 keeps in BattleHandlers.
+module Battle::ItemEffects
+  def self.triggerEndOfRoundHealing(item, battler, battle)
+    BattleHandlers.triggerEORHealingItem(item, battler, battle)
+  end
+end if !defined?(Battle::ItemEffects)
+
+# Measures that read a v21 answer v19 gives another way. Each swaps one probe of a
+# port's case for the same question asked the v19 way; the port itself is unchanged.
+#
+#   - solar_beam (Chloroplast, and Day Lily through it): v21's Solar Beam answers
+#     pbIsChargingTurn? false when it fires at once. v19's answers with the value from
+#     before its sun test and marks the single turn in @damagingTurn, which is what its
+#     engine reads (PokeBattle_TwoTurnMove#pbDamagingMove?, pbInitialEffect). So
+#     "charges" is v19's own: no damage this turn.
+#   - razoredge / serratedjaw: the spec's Sharpness example, Air Slash, is not a slicing
+#     move in Solar Eclipse's own data (flags "be"); a Slash calc (flags "abefhp") is
+#     logged beside it as V19NOTE, for the report, not scored.
+module ChrookedSelfTest
+  V19_SLICING_PROBE = %w[razoredge serratedjaw].freeze
+  # Moves whose success check runs the methods v21 gave a show_message argument
+  # (pbFailsAgainstTarget?, pbImmunityByAbility) and the airborne Ground step.
+  V19_ENGINE_MOVES = %i[TACKLE DREAMEATER EARTHQUAKE NIGHTMARE BONERUSH].freeze
+
+  # v19's own engine call, not the probes' v21 one: the success check of a move used by
+  # the holder into the foe and by the foe into the holder, with every port loaded.
+  # A port wrapper that cannot take the engine's arguments raises here (logged ERROR).
+  def self.v19_engine_path(mechanic, spec)
+    guard("v19 engine path") do
+      results = V19_ENGINE_MOVES.flat_map do |move_id|
+        next [] if !GameData::Move.exists?(move_id)
+        [true, false].map do |holder_moves|
+          b, a, c = pair(spec, move_id)
+          a.ability = spec[:ability]
+          user, target = holder_moves ? [a, c] : [c, a]
+          target.pbSleep if move_id == :DREAMEATER || move_id == :NIGHTMARE
+          move = PokeBattle_Move.from_pokemon_move(b, Pokemon::Move.new(move_id))
+          move.calcType = move.pbCalcType(user)
+          "#{move_id}#{holder_moves ? '>' : '<'}#{user.pbSuccessCheckAgainstTarget(move, user, target) ? 'hit' : 'no'}"
+        end
+      end
+      log("V19ENGINE #{mechanic} #{results.join(' ')}")
+    end
+  end
+
+  class << self
+    alias chrooked_v19_run_phases run_phases
+    def run_phases(mechanic, spec)
+      checks = (spec[:checks] || []).map do |label, probe|
+        next [label, probe] if label != "solar_beam"
+        [label, lambda do |t, s|
+          _b, holder, _foe = t.pair(s, :SOLARBEAM)
+          holder.ability = s[:ability]
+          move = holder.moves[0]
+          move.pbIsChargingTurn?(holder)
+          "charges=#{!move.instance_variable_get(:@damagingTurn)}"
+        end]
+      end
+      chrooked_v19_run_phases(mechanic, spec.merge(checks: checks))
+      v19_engine_path(mechanic, spec)
+      return if !V19_SLICING_PROBE.include?(mechanic)
+      guard("v19 slicing note") do
+        (with, _t, _e), (none, _, _) = damage(spec[:user], [spec[:ability], nil], spec[:foe], :SLASH,
+                                             hp_fraction: 1.0, neutral: !!spec[:neutral], setup: {})
+        log("V19NOTE #{mechanic} move=SLASH with=#{with} none=#{none} ratio=#{format('%.3f', with.to_f / none)}")
+      end
     end
   end
 end
