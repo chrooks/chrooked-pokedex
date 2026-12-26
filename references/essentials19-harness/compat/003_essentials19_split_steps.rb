@@ -19,7 +19,13 @@
 #
 # A name that already exists is left alone, so this file is inert on a game that has it.
 
-require "zlib" if !defined?(Zlib)
+# Every Essentials runtime has Zlib (it reads Scripts.rxdata with it); if one did not,
+# the splits below log ERROR instead of this line stopping the file.
+begin
+  require "zlib" if !defined?(Zlib)
+rescue LoadError
+  nil
+end
 
 module ChrookedV19
   module Restate
