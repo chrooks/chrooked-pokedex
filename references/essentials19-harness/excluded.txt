@@ -1,21 +1,9 @@
 # Mechanics left out on Essentials v19 (Solar Eclipse, SE-6): their v21 port cannot run
-# there, so they ship DATA ONLY rather than half-installed. A port that fails part-way
-# through its install can leave a wrapper that breaks the engine for every move (Bone
-# Breaker's pbImmunityByAbility did), so a port that logs ERROR at load is listed here
-# until it has a v19 port (references/essentials19-harness/chrooked_<id>.rb) or the
+# there, so they ship DATA ONLY (or keep the game's own version) rather than
+# half-installed. A port that fails part-way through its install can leave a wrapper
+# that breaks the engine for every move (Bone Breaker's pbImmunityByAbility did, before
+# compat/003 split the airborne check out), so a port that logs ERROR at load is listed
+# here until it has a v19 port (references/essentials19-harness/chrooked_<id>.rb) or the
 # shim covers the name it needs.
 # <id>  <reason>
-bioturbation  wraps Battle#pbEntryHazards (21.99 split; v19 runs hazards inline in pbOnActiveOne)
-impenetrable  wraps Battle#pbEntryHazards (21.99 split; v19 runs hazards inline in pbOnActiveOne)
-mountaineer   wraps Battle#pbEntryHazards (21.99 split; v19 runs hazards inline in pbOnActiveOne)
-bonebreaker   wraps Battler#pbSuccessCheckAgainstTarget_TargetImmunityByBeingAirborne? (21.99 split) and pbImmunityByAbility with the v21 arguments
-daydreamer    wraps Battle#pbEOREffectDamage (21.99 split of the end-of-round phase)
-flareboost    wraps Battle#pbEORStatusProblemDamage (21.99 split of the end-of-round phase)
-toxicboost    wraps Battle#pbEORStatusProblemDamage (21.99 split of the end-of-round phase)
-frostbite     wraps Battler#pbUseMove_StopPerformingHits? (21.99 split) and the v21 AI
-medium        wraps Move#pbCalcDamageMultipliersStatusConditions (21.99 split; v19 applies burn inline)
-percussion    wraps Move#pbCalcDamageMultipliersStatusConditions (21.99 split; v19 applies burn inline)
-quickfeet     wraps Move#pbCalcDamageMultipliersStatusConditions (21.99 split; v19 applies burn inline)
-ordertaker    wraps the v21 AI (Battle::AI#rate_replacement_pokemon), which v19's AI does not have
-phantom       wraps the v21 AI (Battle::AI#rate_replacement_pokemon), which v19's AI does not have
-truant        wraps the v21 AI (Battle::AI#pbPredictMoveFailure), which v19's AI does not have
+frostbite     rewrites freeze into the v21 frostbite status (pbUseMove_StopPerformingHits?, the v21 AI); Solar Eclipse's own freeze already chips HP and halves Sp. Atk, so the game's version stays

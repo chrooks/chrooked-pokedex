@@ -15,8 +15,11 @@
 #     arguments changed; [] returns any handler (the game's own too) with v21
 #     arguments, so a port that wraps a game handler or a composition still works;
 #   - move flags: @flags becomes a list of v21 names (Contact, Punching, Slicing, ...)
-#     that still answers v19's @flags[/a/] letter tests, plus the Ruleset's flags v19
-#     has no letter for (Kicking, Bone, ...), from 002_move_flags.rb.
+#     that still answers v19's @flags[/a/] letter tests, plus each Ruleset move's flags
+#     its moves.txt row lacks, from 002_move_flags.rb (with their letters, where v19
+#     has one); v19's flag tests answer true or false.
+#
+# The small methods 21.99 split out of bigger ones are in 003_essentials19_split_steps.rb.
 #
 # A v21 table v19 never consults (OnTargetedForHit, CopyStatChanges, OnWeatherChange)
 # still takes .add, but nothing calls it; each add logs UNWIRED so a port that needs one
@@ -388,8 +391,11 @@ module ChrookedV19
     "l" => "Powder", "m" => "Pulse", "n" => "Bomb", "o" => "Dance", "p" => "Slicing",
     "q" => "Wind",
   }
-  # Flags v19 has no letter for, by move: filled by 002_move_flags.rb, which loads
-  # after this file; a move's flags are built when its battle object is.
+  # The Ruleset's flags a move's own row lacks, by move (v21 names): filled by
+  # 002_move_flags.rb, which loads after this file; a move's flags are built when its
+  # battle object is. One with a v19 letter (Air Slash's Slicing) also gets the letter,
+  # so the game's own letter tests (slicingMove?) see it; the rest (Kicking, Bone, ...)
+  # have no letter and only the ports read them.
   EXTRA_FLAGS = {} if !const_defined?(:EXTRA_FLAGS)
 
   # A move's flags as v21 names, which still answers v19's own letter tests
@@ -398,9 +404,11 @@ module ChrookedV19
     attr_reader :letters
 
     def initialize(letters, move_id)
-      @letters = letters.to_s
+      extra = EXTRA_FLAGS.fetch(move_id, [])
+      @letters = letters.to_s + extra.map { |name| FLAG_LETTERS.key(name) }.compact.join
+      @letters = @letters.chars.uniq.join
       names = @letters.chars.map { |c| FLAG_LETTERS[c] }.compact
-      names |= EXTRA_FLAGS.fetch(move_id, [])
+      names |= extra
       super(names)
     end
 
@@ -424,6 +432,19 @@ class PokeBattle_Move
 
   attr_reader :flags if !method_defined?(:flags)
 end
+
+# v19's flag tests answer with the matched letter ("k") or nil; v21's answer true or
+# false, and the ports log and compare them as such. Same truth either way.
+module ChrookedV19
+  module BooleanFlagTests
+    %i[contactMove? canProtectAgainst? canMagicCoat? canSnatch? canMirrorMove? canKingsRock?
+       thawsUser? highCriticalRate? bitingMove? punchingMove? soundMove? powderMove? pulseMove?
+       bombMove? danceMove? slicingMove? windMove?].each do |name|
+      define_method(name) { |*args| !!super(*args) }
+    end
+  end
+end
+PokeBattle_Move.prepend(ChrookedV19::BooleanFlagTests)
 
 #===============================================================================
 # Small helpers v21 (and the 21.99 line the ports target) added. Bodies follow the
@@ -569,15 +590,49 @@ class PokeBattle_Battle
   end if !method_defined?(:pbEOREndWeather)
 end
 
-class PokeBattle_Move
-  # v21 adds show_message (the AI asks without messages); v19 has (user, target).
-  if instance_method(:pbImmunityByAbility).arity == 2
-    alias chrooked_v19_pbImmunityByAbility pbImmunityByAbility
-    def pbImmunityByAbility(user, target, _show_message = true)
-      chrooked_v19_pbImmunityByAbility(user, target)
+# v21 added a trailing show_message to two move methods (the AI asks them without
+# messages); v19 has (user, target) and its engine calls them with two arguments. A
+# port's wrapper takes three and calls the method under it with three. So every
+# definition of these, the game's own (in any move class) and each later wrapper, is
+# made to take either: v19's engine passes two, a port passes three, and a v19 body
+# gets its two. Without this a port's wrapper raises ArgumentError on the engine's
+# call: Bone Breaker's on every move used, Daydreamer's on every Dream Eater.
+module ChrookedV19
+  SHOW_MESSAGE_ADDED = %i[pbFailsAgainstTarget? pbImmunityByAbility].freeze
+
+  def self.bridge_show_message(klass, name)
+    return if !SHOW_MESSAGE_ADDED.include?(name) || Thread.current[:chrooked_v19_bridging]
+    orig = klass.instance_method(name)
+    return if orig.owner != klass
+    kinds = orig.parameters.map(&:first)
+    return if kinds.include?(:rest)
+    takes = kinds.count { |k| k == :req || k == :opt }
+    needs = kinds.count { |k| k == :req }
+    return if needs <= 2 && takes >= 3   # already takes either
+    Thread.current[:chrooked_v19_bridging] = true
+    begin
+      klass.send(:define_method, name) do |user, target, show_message = true|
+        takes >= 3 ? orig.bind(self).call(user, target, show_message) : orig.bind(self).call(user, target)
+      end
+    ensure
+      Thread.current[:chrooked_v19_bridging] = false
     end
   end
+end
 
+class PokeBattle_Move
+  def self.method_added(name)
+    super
+    ChrookedV19.bridge_show_message(self, name)
+  end
+end
+ObjectSpace.each_object(Class).select { |c| c <= PokeBattle_Move }.each do |klass|
+  ChrookedV19::SHOW_MESSAGE_ADDED.each do |name|
+    ChrookedV19.bridge_show_message(klass, name) if klass.instance_methods(false).include?(name)
+  end
+end
+
+class PokeBattle_Move
   # v21 calls a move's base power `power`; v19 calls it baseDamage.
   def power
     @baseDamage
