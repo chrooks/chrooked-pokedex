@@ -63,9 +63,13 @@ def install_behaviors(
     resmap: ResolutionMap | None = None,
     source_dir: Path | None = None,
     mods_off: frozenset[str] = frozenset(),
+    static_version: str = "essentials21",
 ) -> set[Path]:
     """Install every mechanic that has a valid port and every static mod the
     Target leaves on (`mods_off` names the ones it turns off); remove stale ones.
+
+    `static_version` picks the static mods' catalog (`static_mods.BY_VERSION`): an
+    Essentials v19 game gets v19's Redux Mode instead of v21's static mods.
 
     `resmap` resolves a template's names against this target; the apply passes the
     one it already built (holding the abilities it just created). Without it, one
@@ -134,8 +138,9 @@ def install_behaviors(
                 reason=f"composition not generated: {exc}",
             ))
 
-    for mod in static_mods.select(static_mods.essentials21_catalog(), target, MODS_DIR, report, mods_off):
-        install(Path(mod.file).stem.removeprefix("chrooked_"), static_mods.essentials21_text(mod))
+    static_catalog, static_text = static_mods.BY_VERSION[static_version]
+    for mod in static_mods.select(static_catalog(), target, MODS_DIR, report, mods_off):
+        install(Path(mod.file).stem.removeprefix("chrooked_"), static_text(mod))
 
     changed |= _remove_stale(mods_dir, wanted, report)
     return changed

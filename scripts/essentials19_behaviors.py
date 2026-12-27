@@ -23,8 +23,11 @@ only the ports read them. Additive only, as the 16.2 move applier's merge is: a 
 the row has is never removed. The 16.2 applier writes only the letters a 16.2 game has
 (a, i, j, k, n), so on v19 this table carries the rest.
 
-Static mods (PC Level All, the companion, ability resync) are v21 UI code and are not
-installed on v19.
+Static mods: Redux Mode (#138) installs, rendered for v19 (`behavior.redux.
+render_essentials19`: the Options row through PokemonOption_Scene#pbAddOnOptions, the
+handler patches on both the shim's bridged tables and v19's own), unless the Target's
+mods.yaml turns it off. The other v21 static mods (PC Level All, the companion,
+ability resync) are v21 UI code and have no v19 version, so they are not installed.
 
 Usage: python scripts/essentials19_behaviors.py GAME_DIR [--as SLUG] [--report PATH]
 Prints one line per installed / blocked / excluded mechanic and writes the report JSON.
@@ -41,12 +44,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-from chrooked_pokedex.appliers import static_mods
 from chrooked_pokedex.appliers.essentials import behavior_install
 from chrooked_pokedex.appliers.essentials.resolution import ResolutionMap
 from chrooked_pokedex.appliers.essentials import vocab
 from chrooked_pokedex.model import Ruleset
 from chrooked_pokedex.model.compose import compose_ruleset
+from chrooked_pokedex.model.mods import load_mods_off
 from chrooked_pokedex.report import ApplyReport, ReportEntry
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -207,12 +210,13 @@ def main(argv: list[str] | None = None) -> int:
     names = resolution_map(args.game, ruleset)
     flags = move_flag_table(args.game, ruleset, names)
     write_flag_table(args.game, flags)
-    mods_off = frozenset(mod.id for mod in static_mods.essentials21_catalog())
+    mods_off = load_mods_off(ruleset_dir, args.slug)
     report = ApplyReport()
     source = port_source(skip)
     try:
         behavior_install.install_behaviors(
-            args.game, ruleset, report, resmap=names, source_dir=source, mods_off=mods_off)
+            args.game, ruleset, report, resmap=names, source_dir=source, mods_off=mods_off,
+            static_version="essentials19")
     finally:
         shutil.rmtree(source, ignore_errors=True)
     for chrooked_id, reason in sorted(skip.items()):

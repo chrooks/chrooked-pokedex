@@ -3,7 +3,8 @@
 Static mods are self-contained Ruby that is not a Ruleset behavior. On Rejuv they
 are ``references/rejuv-harness/chrooked_zz_<id>.rb`` (QoL hotkeys, form
 switchers, Kirin shims). On Essentials 21 (Nova) the one static mod is generated,
-Redux Mode (``behavior/redux.py``), and the behavior installer writes it.
+Redux Mode (``behavior/redux.py``), and the behavior installer writes it; on
+Essentials v19 (Solar Eclipse) Redux Mode, rendered for v19, is the only one.
 Each file describes itself in structured header lines right under its
 ``# chrooked:`` tag — the file is the one home for its own metadata:
 
@@ -93,6 +94,27 @@ def essentials21_catalog() -> list[StaticMod]:
 
 def essentials21_text(mod: StaticMod) -> str:
     return _essentials21_sources()[mod.file]()
+
+
+# Essentials v19's static mods (Solar Eclipse, #138): Redux Mode alone, rendered for
+# v19. The hand-written Essentials 21 ones are v21 UI code and have no v19 version.
+_ESSENTIALS19_GENERATED = {redux.FILE: redux.render_essentials19}
+
+
+def essentials19_catalog() -> list[StaticMod]:
+    """Every Essentials v19 static mod, sorted by file name (= load order)."""
+    return [_parse(name, render()) for name, render in sorted(_ESSENTIALS19_GENERATED.items())]
+
+
+def essentials19_text(mod: StaticMod) -> str:
+    return _ESSENTIALS19_GENERATED[mod.file]()
+
+
+# The behavior installer's static mods by Essentials version: (catalog, text).
+BY_VERSION = {
+    "essentials21": (essentials21_catalog, essentials21_text),
+    "essentials19": (essentials19_catalog, essentials19_text),
+}
 
 
 def catalog_for(engine: str, source_dir: Path) -> list[StaticMod] | None:
