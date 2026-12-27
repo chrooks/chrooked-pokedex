@@ -18,10 +18,12 @@ v19 with no second copy.
 | (generated) `002_move_flags.rb` | each Ruleset move's flags its `moves.txt` row lacks; one with a v19 letter (Pulse, Slicing, Wind, ...) also gets the letter, the rest (Kicking, Bone, ...) only the v21 name | `Data/Scripts/998_ChrookedCompat/` |
 | `compat/003_essentials19_split_steps.rb` | the small methods 21.99 split out, which v19 runs inline: `pbEntryHazards`, `pbEORStatusProblemDamage`, `pbEOREffectDamage` (restated at load from the game's own `Scripts.rxdata` text), `pbCalcDamageMultipliersStatusConditions`, the airborne Ground check; inert v21 AI methods | `Data/Scripts/998_ChrookedCompat/` |
 | (generated) `chrooked_zz_redux.rb` | Redux Mode, a static mod (#138): `behavior/redux.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
+| (generated) `chrooked_zz_type_lure.rb` | Type Lure, a static mod (#141): `behavior/type_lure.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
 | `chrooked_zz_run.rb` | B-to-Run, a hand-written static mod (#139) | `Data/Scripts/998_ChrookedMods/` |
 | `excluded.txt` | mechanics whose v21 port cannot run on v19; they ship DATA ONLY or keep the game's own version (now: frostbite) | — |
 | `chrooked_<id>.rb` (now: chloroplast, quickfeet) | a v19 port of its own, which wins over the v21 one | `Data/Scripts/998_ChrookedMods/` |
 | `lab/` | lab-only: the `$DEBUG` compile switch and the boot probe | `998_ChrookedDexLab/` |
+| `selftest/013_selftest_type_lure.rb` | lab-only: the `type_lure` probe (Type Lure, #141) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/012_selftest_run.rb` | lab-only: the `run` probe (B-to-Run, #139) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/011_selftest_v19.rb` | lab-only: what the v21 self-test needs on v19 (`$Trainer`, `GameStats`, scene and item stubs; FIGHT skipped) and the measures v19 answers another way (Solar Beam's single turn) | `998_ChrookedDexLab/`, by the self-test only |
 
@@ -100,6 +102,34 @@ escapes through the game's `pbRun`; the scene draws nothing, so the look and sou
 proven only on a device:
 
     [chrooked:selftest] RUN wild=3 se=true flag=true cleared=true trainer=0 second=-1 partner_switched=0 pbRun=1 escape_message=closes_itself next_message=waits method=chrooked_zz_run.rb result=PASS
+
+## Type Lure (static mod, #141)
+
+An Options row, **Off by default**: pick one of the 18 types and wild Pokémon are only
+that type, where the area has any. `scripts/essentials19_behaviors.py` installs it as
+`chrooked_zz_type_lure.rb` unless `ruleset/targets/solar-eclipse/mods.yaml` turns off
+`type_lure`. v19 only.
+
+- **The seam** is `PokemonEncounters#choose_wild_pokemon`, behind grass, cave, surf, rods,
+  Honey, Rock Smash and Headbutt. The live method is the v19.1 Hotfixes plugin's
+  redefinition; the loader runs after plugins, so the alias wraps that one.
+- **The filter** is always on while a type is chosen (not Static's 50%). A filtered copy
+  of the area's table stands in for the one call and the stored table is put back.
+  Static and Magnet Pull still roll, inside the lured list.
+- **No match:** an area with none of the type keeps its normal encounters, silently.
+- **Not filtered:** the DexNav (PokéSearch) builds its own battles.
+- **The Options row** is an `EnumOption2`, which draws only the chosen value (19 values do
+  not fit in one row). It follows Redux Mode's row. The value is the type's 1-based place
+  in the A-Z list on `$PokemonSystem`; a save from before the mod reads as Off.
+
+`scripts/solar_eclipse_selftest.sh type_lure` picks from hand-made tables and opens the
+Options scene (`selftest-logs/chrooked-type-lure-options.png`):
+
+    [chrooked:selftest] TYPE_LURE ac1 unset=true mode=0 picks=300 species=PIDGEY/RATTATA/SPIRITOMB/POOCHYENA non_dark=208 table_kept=true result=PASS
+    [chrooked:selftest] TYPE_LURE ac2 mode=2 picks=300 species=SPIRITOMB/POOCHYENA all_dark=true static_lead_all_dark=true table_kept=true result=PASS
+    [chrooked:selftest] TYPE_LURE ac3 mode=2 picks=300 species=PIDGEY/RATTATA/CATERPIE table_kept=true result=PASS
+    [chrooked:selftest] TYPE_LURE ac4 modes_kept=19/19 result=PASS
+    [chrooked:selftest] TYPE_LURE ac5 rows=33 row=32 values=19:Off/Bug/Dark/.../Water sorted=true shown=0 unset=true desc="Wild Pokémon are only the chosen type, where this area has any. Off by default." shot=true result=PASS
 
 ## Rules
 
