@@ -643,3 +643,79 @@ export interface ModCatalog {
   mods: StaticMod[];
   target: ModTarget | null;
 }
+
+/* ---- Progression maps (#144) — mirrors chrooked_pokedex.progression.contract ---- */
+
+/** One entry of GET /api/progression: a namespace that carries a map. */
+export interface ProgressionMapSummary {
+  slug: string;
+  label: string;
+  engine: string | null;
+  /** First registered Target bound to this namespace, or null (hestia). */
+  target_id: string | null;
+}
+
+export interface ProgressionWild {
+  sp: string;
+  method: string;
+  min: number;
+  max: number;
+  weight: number;
+  area: string;
+}
+
+export interface ProgressionTrainer {
+  cls: string;
+  name: string;
+  levels: number[];
+  party: string[];
+}
+
+export interface ProgressionBoss extends ProgressionTrainer {
+  kind: string;
+  where: string;
+  postgame: boolean;
+  late: boolean;
+}
+
+export interface ProgressionGift {
+  sp: string;
+  kind: "gift" | "trade" | "static";
+  level: number | null;
+  area: string;
+}
+
+export interface ProgressionLocation {
+  n: number;
+  name: string;
+  pts: [number, number][];
+  lvl: number | null;
+  postgame: boolean;
+  wild: ProgressionWild[];
+  trainers: ProgressionTrainer[];
+  bosses: ProgressionBoss[];
+  gifts: ProgressionGift[];
+}
+
+/** [target species key, method, param] */
+export type ProgressionEvo = [string, string, string];
+
+export interface ProgressionSpecies {
+  name: string;
+  /** Canon dex key, or null when the game species has no Canon match. */
+  chrooked_id: string | null;
+  evos: ProgressionEvo[];
+  /** Upper-case, as the game file has them — fallback only. */
+  game_types: string[];
+}
+
+export interface ProgressionMap {
+  version: number;
+  game: string;
+  source: string;
+  map: { w: number; h: number; tile: number };
+  locations: ProgressionLocation[];
+  species: Record<string, ProgressionSpecies>;
+  names: Record<string, string>;
+  has_docs_order: boolean;
+}

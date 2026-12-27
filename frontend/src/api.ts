@@ -29,6 +29,8 @@ import type {
   LoreMode,
   ModCatalog,
   ModTarget,
+  ProgressionMap,
+  ProgressionMapSummary,
   Move,
   MoveWrite,
   SaveStatus,
@@ -307,6 +309,14 @@ export const api = {
       "DELETE",
       `/api/behaviors/${encodeURIComponent(id)}`,
     ),
+
+  // Progression maps (#144) — committed per-namespace route data, read-only
+  progressionMaps: (signal?: AbortSignal) =>
+    getJson<ProgressionMapSummary[]>("/api/progression", signal),
+  progression: (slug: string, signal?: AbortSignal) =>
+    getJson<ProgressionMap>(`/api/progression/${encodeURIComponent(slug)}`, signal),
+  progressionRegionUrl: (slug: string) =>
+    `/api/progression/${encodeURIComponent(slug)}/region.png`,
 
   // Targets (M3 — register a fork, preview/apply the Ruleset, read its backdrop)
   targets: (signal?: AbortSignal) => getJson<Target[]>("/api/targets", signal),
