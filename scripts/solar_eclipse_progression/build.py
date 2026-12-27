@@ -8,7 +8,10 @@ Joins three sources into one data blob:
     extract_events.rb into a JSON file.
 
 Usage (run.sh wraps this):
-  uv run --with openpyxl python build.py GAME_DIR DOCS_XLSX EVENTS_JSON OUT_HTML
+  uv run --with openpyxl python build.py GAME_DIR DOCS_XLSX EVENTS_JSON OUT_HTML CANON_JSON
+
+Types come from the Canon dex (canon_types.py), not the game's PBS; a species
+with no Canon dex match keeps its game types and is flagged on the page.
 """
 
 from __future__ import annotations
@@ -331,6 +334,56 @@ def display_names(pbs: Path, species: dict) -> dict[str, str]:
     return names
 
 
+FORM_SUFFIX = {"Alolan": "alola", "Galarian": "galar", "Hisuian": "hisui", "Paldean": "paldea"}
+
+
+def chrooked_id(key: str, sp: dict) -> list[str]:
+    """Candidate Canon dex ids for a game species key, best first."""
+    base = re.sub(r"[^a-z0-9]", "", sp.get("base", key).lower())
+    if "base" not in sp:
+        return [base]
+    form = re.search(r"\((.+)\)$", sp["name"])
+    word = form.group(1).split()[0] if form else ""
+    cands = [base + FORM_SUFFIX[word]] if word in FORM_SUFFIX else []
+    if form:
+        cands.append(base + re.sub(r"[^a-z0-9]", "", form.group(1).lower()))
+    return cands + [base]
+
+
+# The Canon dex splits some species into named forms only; these are the form a
+# game's base entry (form 0) means when the forms differ in type.
+DEFAULT_FORM = {"cherrim": "cherrimovercast", "meloetta": "meloettaaria", "oricorio": "oricoriobaile"}
+
+
+def form_variant(key: str, sp: dict, canon: dict[str, list[str]]) -> str | None:
+    """Fall back to a Canon dex form entry when the species has no plain id."""
+    base = chrooked_id(key, sp)[-1]
+    if base in DEFAULT_FORM:
+        return DEFAULT_FORM[base]
+    variants = sorted(c for c in canon if c.startswith(base) and canon[c])
+    if variants and all(canon[v] == canon[variants[0]] for v in variants):
+        return variants[0]
+    return None
+
+
+def apply_canon_types(species: dict, canon: dict[str, list[str]]) -> list[str]:
+    """Swap game types for Canon dex types in place of a copy; return unmatched keys."""
+    unmatched = []
+    for key, sp in species.items():
+        hit = next((c for c in chrooked_id(key, sp) if canon.get(c)), None) or form_variant(key, sp, canon)
+        game = [t.capitalize() for t in sp["types"]]
+        if hit is None:
+            unmatched.append(key)
+            sp["src"] = "game"
+            continue
+        canon_types = [t.upper() for t in canon[hit]]
+        if canon_types != sp["types"]:
+            sp["game_types"] = sp["types"]
+        sp["types"] = canon_types
+        sp["src"] = "canon"
+    return unmatched
+
+
 def referenced_species(locations: list[dict], species: dict) -> dict:
     keep: set[str] = set()
     stack = []
@@ -345,18 +398,27 @@ def referenced_species(locations: list[dict], species: dict) -> dict:
             continue
         keep.add(k)
         stack.extend(t for t, _, _ in species[k]["evos"])
-    return {k: {"name": species[k]["name"], "types": species[k]["types"],
-                "evos": [e for e in species[k]["evos"] if e[0] in species]}
-            for k in sorted(keep)}
+    out = {}
+    for k in sorted(keep):
+        sp = species[k]
+        row = {"name": sp["name"], "types": sp["types"],
+               "evos": [e for e in sp["evos"] if e[0] in species]}
+        if sp.get("src") == "game":
+            row["game_only"] = True
+        if sp.get("game_types"):
+            row["game_types"] = sp["game_types"]
+        out[k] = row
+    return out
 
 
-def main(game_dir: str, docs: str, events_json: str, out_html: str) -> None:
+def main(game_dir: str, docs: str, events_json: str, out_html: str, canon_json: str) -> None:
     game = Path(game_dir)
     pbs = game / "PBS"
     wb = openpyxl.load_workbook(docs, read_only=True, data_only=True)
     events = json.loads(Path(events_json).read_text())
     maps = load_maps(events)
     species = load_species(pbs)
+    unmatched = apply_canon_types(species, json.loads(Path(canon_json).read_text()))
     order = progression_order(wb, maps)
     loc_names = set(order)
     pts = town_points(pbs)
@@ -396,7 +458,9 @@ def main(game_dir: str, docs: str, events_json: str, out_html: str) -> None:
     unplaced = [l["name"] for l in locations if not l["pts"]]
     print(f"{len(locations)} locations, {len(data['species'])} species -> {out_html}")
     print("off the town map:", ", ".join(unplaced))
+    shown = [k for k in unmatched if k in data["species"]]
+    print(f"game types kept (no Canon dex match): {len(shown)}", ", ".join(shown))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])

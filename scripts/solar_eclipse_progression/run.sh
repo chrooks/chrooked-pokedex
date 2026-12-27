@@ -10,4 +10,5 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 ruby "$HERE/extract_events.rb" "$GAME/Data" "$WORK/events.json" >/dev/null
 cp "$DOCS" "$WORK/docs.xlsx"
-uv run --quiet --with openpyxl python -I "$HERE/build.py" "$GAME" "$WORK/docs.xlsx" "$WORK/events.json" "$OUT"
+(cd "$HERE/../.." && uv run --quiet python scripts/solar_eclipse_progression/canon_types.py "$WORK/canon.json" >/dev/null)
+uv run --quiet --with openpyxl python -I "$HERE/build.py" "$GAME" "$WORK/docs.xlsx" "$WORK/events.json" "$OUT" "$WORK/canon.json"

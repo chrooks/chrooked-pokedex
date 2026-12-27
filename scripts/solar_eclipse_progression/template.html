@@ -142,7 +142,13 @@ const N = D.names;
 const disp = k => N[k] || pretty(k);
 const name = k => (S[k] ? S[k].name : disp(k));
 const tbadge = t => `<span class="tb" style="background:${TYPES[t]||"#888"}">${cap(t)}</span>`;
-const types = k => (S[k] ? S[k].types.map(tbadge).join("") : "");
+const types = k => {
+  const sp = S[k]; if (!sp) return "";
+  let note = "";
+  if (sp.game_only) note = `<span class="note" title="No Canon dex match; showing the game's own types"> (game types)</span>`;
+  else if (sp.game_types) note = `<span class="note" title="The unmodded game file says ${sp.game_types.map(cap).join("/")}"> · game: ${sp.game_types.map(cap).join("/")}</span>`;
+  return sp.types.map(tbadge).join("") + note;
+};
 const maxLv = b => Math.max(...b.levels);
 
 function evoText([, m, p]) {
@@ -400,7 +406,7 @@ function renderSide() {
   document.getElementById("pooltab").textContent = state.type ? `${cap(state.type)} pool` : "Type pool";
   const panel = document.getElementById("panel");
   panel.innerHTML = (state.tab === "pool" && state.type ? renderPool() : renderLoc()) +
-    `<div class="caveat">Approximate. Order by level sorts story places by the median wild and trainer level, then post-game places (those the docs list after Sol Tower) the same way, so optional areas and revisits land where their levels fit. Gifts and statics come from the game's map events; their unlock conditions are not modelled. Bosses marked "later/rematch" sit far above the area's level. Megas are left out of type matching.</div>`;
+    `<div class="caveat">Approximate. Order by level sorts story places by the median wild and trainer level, then post-game places (those the docs list after Sol Tower) the same way, so optional areas and revisits land where their levels fit. Gifts and statics come from the game's map events; their unlock conditions are not modelled. Bosses marked "later/rematch" sit far above the area's level. Types are the Canon dex (base snapshot + Ruleset Overrides); "game:" shows where the unmodded game file differs. Evolutions stay as the game has them. Megas are left out of type matching.</div>`;
   panel.querySelectorAll(".pool-row").forEach(r => r.onclick = () => { state.tab = "loc"; select(r.dataset.loc); });
 }
 
