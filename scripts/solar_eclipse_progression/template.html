@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar Eclipse — Progression Map</title>
+<style>
+:root {
+  --bg: #f6f4ef; --panel: #fffdf8; --ink: #22201c; --muted: #6d675d; --line: #e2ddd2;
+  --accent: #b4501e; --dim: .22;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+header { padding: 16px 24px 10px; border-bottom: 1px solid var(--line); background: var(--panel);
+  position: sticky; top: 0; z-index: 5; }
+h1 { font-size: 18px; margin: 0 0 2px; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 10px; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; background: transparent; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
+.seg button.on { background: var(--ink); color: #fff; }
+.types { display: flex; flex-wrap: wrap; gap: 4px; }
+.tchip { border: 0; border-radius: 5px; padding: 3px 8px; font: 600 11.5px/1.4 inherit; color: #fff; cursor: pointer;
+  opacity: .55; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.tchip:hover { opacity: .85; }
+.tchip.on { opacity: 1; outline: 2px solid var(--ink); outline-offset: 1px; }
+main { display: grid; grid-template-columns: minmax(520px, 1.25fr) minmax(380px, 1fr); gap: 18px; padding: 18px 24px 40px; }
+@media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+.mapwrap { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #cfe3ee; }
+.mapwrap img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.mapwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.marker { cursor: pointer; }
+.marker circle.dot { stroke: #fff; stroke-width: 1.4; }
+.marker text { font: 700 7.5px/1 var(--mono); fill: #fff; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+.marker.sel circle.dot { stroke: var(--ink); stroke-width: 2.2; }
+.marker.dim { opacity: var(--dim); }
+.ring { fill: none; stroke-width: 2.4; pointer-events: none; }
+.ring.evo { stroke-dasharray: 3 2.2; }
+.path { fill: none; stroke: rgba(34,32,28,.55); stroke-width: 1.1; stroke-dasharray: 2 2; }
+.offmap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.offmap button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 999px;
+  padding: 3px 10px 3px 4px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.offmap button.dim { opacity: var(--dim); }
+.offmap button.sel { border-color: var(--ink); }
+.num { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 999px; color: #fff; font: 700 10.5px var(--mono); padding: 0 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; align-items: center; }
+.ramp { width: 140px; height: 8px; border-radius: 4px; display: inline-block; vertical-align: middle; }
+#chart { width: 100%; height: auto; display: block; }
+.chart .ax { stroke: var(--line); }
+.chart text { font: 10px var(--mono); fill: var(--muted); }
+.chart .col { cursor: pointer; }
+.chart .col:hover rect.hit { fill: rgba(0,0,0,.04); }
+.chart .col.sel rect.hit { fill: rgba(180,80,30,.10); }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+.tabs button { border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
+.tabs button.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.tabs button:disabled { opacity: .4; cursor: default; }
+.loc-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+.loc-head h3 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.facts { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+section.block { margin-top: 14px; }
+section.block h4 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+td, th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-weight: 600; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+td.r, th.r { text-align: right; font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+tr.hit-direct td { background: rgba(180,80,30,.09); }
+tr.hit-evo td { background: rgba(180,80,30,.04); }
+tr.miss td { opacity: .45; }
+.tb { display: inline-block; border-radius: 4px; padding: 0 5px; font: 600 10px/16px inherit; color: #fff; margin-right: 2px; }
+.note { font-size: 11.5px; color: var(--muted); }
+.warn { color: #a4321b; font-size: 11.5px; }
+.evo { font-size: 11.5px; color: var(--accent); }
+.boss { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.boss .who { font-weight: 600; }
+.boss .party { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.pill { font-size: 10.5px; border-radius: 999px; padding: 0 7px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; font-weight: 500; }
+.pill.gym { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pill.late { border-style: dashed; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.empty { color: var(--muted); font-style: italic; font-size: 13px; }
+.pool-row { cursor: pointer; }
+.pool-row:hover td { background: rgba(0,0,0,.03); }
+.caveat { font-size: 11.5px; color: var(--muted); margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Solar Eclipse — progression map</h1>
+  <div class="sub" id="sub"></div>
+  <div class="controls">
+    <div><span class="label">Order</span><span class="seg" id="order">
+      <button data-v="level" class="on" title="Sort locations by the typical level you meet there">By level</button>
+      <button data-v="docs" title="The order the community docs list locations">Docs order</button></span></div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap"><span class="label">Monotype</span><div class="types" id="types"></div></div>
+  </div>
+</header>
+<main>
+  <div>
+    <div class="card">
+      <h2>Where — region map, numbered in progression order</h2>
+      <div class="mapwrap"><img alt="Solaria region map" src="data:image/png;base64,__REGION_PNG__"><svg id="map" viewBox="0 0 480 320"></svg></div>
+      <div class="offmap" id="offmap"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card chart" style="margin-top:18px">
+      <h2>How — level curve</h2>
+      <svg id="chart"></svg>
+      <div class="legend">
+        <span><svg width="14" height="10"><rect x="3" y="0" width="8" height="10" fill="#9bb7c9" rx="2"/></svg> wild level range</span>
+        <span><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="#22201c"/></svg> trainer aces (middle half)</span>
+        <span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="#b4501e"/></svg> gym leader</span>
+        <span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="none" stroke="#b4501e" stroke-width="1.5"/></svg> other boss</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="side">
+    <div class="tabs"><button data-t="loc" class="on">Location</button><button data-t="pool" id="pooltab" disabled>Type pool</button></div>
+    <div id="panel"></div>
+  </div>
+</main>
+<script>
+const D = /*__DATA__*/null;
+const TYPES = {NORMAL:"#9a9a7a",FIRE:"#e2702f",WATER:"#4f86d9",ELECTRIC:"#d9a90f",GRASS:"#5ea53c",ICE:"#5fb9bb",
+  FIGHTING:"#b23a2e",POISON:"#94449a",GROUND:"#c9a24f",FLYING:"#8f86d9",PSYCHIC:"#e55a85",BUG:"#93a320",
+  ROCK:"#a8902f",GHOST:"#6a5596",DRAGON:"#6a43e0",DARK:"#6a5749",STEEL:"#9a9ab8",FAIRY:"#d97fa8"};
+const METHOD = {Land:"Grass",LandDay:"Grass (day)",LandNight:"Grass (night)",LandMorning:"Grass (morning)",
+  Cave:"Cave",Water:"Surfing",OldRod:"Old Rod",GoodRod:"Good Rod",SuperRod:"Super Rod",RockSmash:"Rock Smash",
+  HeadbuttLow:"Headbutt",HeadbuttHigh:"Headbutt",BugContest:"Bug Contest"};
+const KIND = {gift:"Gift",trade:"In-game trade",static:"Static encounter"};
+const S = D.species;
+const state = { order: "level", type: null, sel: null, tab: "loc" };
+
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const pretty = sym => String(sym).replace(/_\d+$/, "").split(/(?=[A-Z][a-z])|_/).map(cap).join(" ").replace(/\b(\w)(\w*)/g,(m,a,b)=>a.toUpperCase()+b.toLowerCase());
+const N = D.names;
+const disp = k => N[k] || pretty(k);
+const name = k => (S[k] ? S[k].name : disp(k));
+const tbadge = t => `<span class="tb" style="background:${TYPES[t]||"#888"}">${cap(t)}</span>`;
+const types = k => (S[k] ? S[k].types.map(tbadge).join("") : "");
+const maxLv = b => Math.max(...b.levels);
+
+function evoText([, m, p]) {
+  if (m === "Level") return `Lv. ${p}`;
+  if (m === "Item") return `use ${disp(p)}`;
+  if (m === "Happiness") return "friendship";
+  if (m === "HappinessDay") return "friendship (day)";
+  if (m === "HappinessNight") return "friendship (night)";
+  if (m === "HasMove") return `knowing ${disp(p)}`;
+  if (m === "Trade") return "trade";
+  if (m === "TradeItem") return `trade holding ${disp(p)}`;
+  if (m === "None" || !m) return "special";
+  return `${m.replace(/([a-z])([A-Z])/g, "$1 $2")}${p ? " " + disp(p) : ""}`;
+}
+
+// How a species relates to a type: direct, via evolution (with path), or none.
+const matchCache = new Map();
+function match(k, t) {
+  const ck = k + "|" + t;
+  if (matchCache.has(ck)) return matchCache.get(ck);
+  let res = { kind: null };
+  const sp = S[k];
+  if (sp) {
+    if (sp.types.includes(t)) {
+      const kids = sp.evos.map(e => e[0]).filter(c => S[c]);
+      const leaves = kids.length && kids.every(c => !S[c].types.includes(t) && !reaches(c, t));
+      res = { kind: "direct", loses: !!leaves };
+    } else {
+      const path = findPath(k, t, []);
+      if (path) res = { kind: "evo", path };
+    }
+  }
+  matchCache.set(ck, res);
+  return res;
+}
+function reaches(k, t) { return !!findPath(k, t, []); }
+function findPath(k, t, seen) {
+  if (seen.includes(k) || !S[k]) return null;
+  for (const e of S[k].evos) {
+    if (!S[e[0]]) continue;
+    if (S[e[0]].types.includes(t)) return [e];
+    const rest = findPath(e[0], t, [...seen, k]);
+    if (rest) return [e, ...rest];
+  }
+  return null;
+}
+const pathText = path => path.map(e => `→ ${name(e[0])} (${evoText(e)})`).join(" ");
+
+function locMatch(loc, t) {
+  let best = null;
+  for (const x of [...loc.wild, ...loc.gifts]) {
+    const m = match(x.sp, t).kind;
+    if (m === "direct") return "direct";
+    if (m === "evo") best = "evo";
+  }
+  return best;
+}
+
+function ordered() {
+  const L = [...D.locations];
+  if (state.order === "level") {
+    // Post-game places stay after the story; each group sorts by level.
+    L.sort((a, b) => a.postgame - b.postgame || (a.lvl ?? 999) - (b.lvl ?? 999) || a.n - b.n);
+  }
+  return L;
+}
+
+// Sequential level ramp: teal (early) → amber → red (late).
+const RAMP = [[0,"#2c8c8a"],[0.35,"#7aa83a"],[0.6,"#d9a20f"],[0.8,"#d9622b"],[1,"#9c2531"]];
+const maxLevel = Math.max(...D.locations.map(l => l.lvl || 0));
+function lvColor(lv) {
+  if (lv == null) return "#8a847a";
+  const x = Math.min(1, lv / maxLevel);
+  for (let i = 1; i < RAMP.length; i++) if (x <= RAMP[i][0]) {
+    const [x0, c0] = RAMP[i-1], [x1, c1] = RAMP[i], f = (x - x0) / (x1 - x0);
+    const h = c => [1,3,5].map(j => parseInt(c.slice(j, j+2), 16));
+    const a = h(c0), b = h(c1);
+    return "rgb(" + a.map((v, j) => Math.round(v + (b[j]-v) * f)).join(",") + ")";
+  }
+  return RAMP.at(-1)[1];
+}
+
+function center(loc) {
+  const T = D.map.tile, p = loc.pts;
+  const xs = p.map(q => q[0]).sort((a, b) => a - b), ys = p.map(q => q[1]).sort((a, b) => a - b);
+  const mid = arr => arr[Math.floor(arr.length / 2)];
+  // Use the median point so long routes pin to their middle.
+  const best = p.reduce((acc, q) => {
+    const d = Math.abs(q[0] - mid(xs)) + Math.abs(q[1] - mid(ys));
+    return d < acc.d ? { q, d } : acc;
+  }, { q: p[0], d: 1e9 }).q;
+  return [best[0] * T + T / 2, best[1] * T + T / 2];
+}
+
+function renderMap() {
+  const L = ordered(), svg = document.getElementById("map");
+  const placed = L.filter(l => l.pts.length);
+  const step = new Map(L.map((l, i) => [l.name, i + 1]));
+  // Nudge markers that share a tile so both stay clickable.
+  const used = new Map();
+  const pos = new Map(placed.map(l => {
+    let [x, y] = center(l); const key = x + "," + y; const n = used.get(key) || 0; used.set(key, n + 1);
+    return [l.name, [x + n * 9, y - n * 9]];
+  }));
+  let out = `<polyline class="path" points="${placed.map(l => pos.get(l.name).join(",")).join(" ")}"/>`;
+  for (const l of placed.slice().reverse()) {
+    const [x, y] = pos.get(l.name), m = state.type ? locMatch(l, state.type) : null;
+    const dim = state.type && !m ? " dim" : "", sel = state.sel === l.name ? " sel" : "";
+    out += `<g class="marker${dim}${sel}" data-loc="${l.name}"><title>${step.get(l.name)}. ${l.name}${l.lvl ? " — ~Lv. " + l.lvl : ""}</title>`;
+    if (m) out += `<circle class="ring ${m === "evo" ? "evo" : ""}" cx="${x}" cy="${y}" r="10.5" stroke="${TYPES[state.type]}"/>`;
+    out += `<circle class="dot" cx="${x}" cy="${y}" r="7" fill="${lvColor(l.lvl)}"/><text x="${x}" y="${y + .3}">${step.get(l.name)}</text></g>`;
+  }
+  svg.innerHTML = out;
+  svg.querySelectorAll(".marker").forEach(g => g.onclick = () => select(g.dataset.loc));
+
+  const off = L.filter(l => !l.pts.length);
+  document.getElementById("offmap").innerHTML = `<span class="label">Off the town map</span>` + off.map(l => {
+    const m = state.type ? locMatch(l, state.type) : null;
+    return `<button class="${state.type && !m ? "dim" : ""} ${state.sel === l.name ? "sel" : ""}" data-loc="${l.name}">
+      <span class="num" style="background:${lvColor(l.lvl)}">${step.get(l.name)}</span>${l.name}</button>`;
+  }).join("");
+  document.querySelectorAll("#offmap button").forEach(b => b.onclick = () => select(b.dataset.loc));
+
+  const grad = RAMP.map(([x, c]) => `${c} ${x * 100}%`).join(",");
+  document.getElementById("legend").innerHTML =
+    `<span>Lv. 1 <span class="ramp" style="background:linear-gradient(90deg,${grad})"></span> Lv. ${maxLevel}</span>` +
+    `<span>Dot colour = typical level met there</span>` +
+    (state.type ? `<span><svg width="22" height="14"><circle cx="11" cy="7" r="5.5" fill="none" stroke="${TYPES[state.type]}" stroke-width="2"/></svg> has ${cap(state.type)} now</span>
+      <span><svg width="22" height="14"><circle cx="11" cy="7" r="5.5" fill="none" stroke="${TYPES[state.type]}" stroke-width="2" stroke-dasharray="3 2"/></svg> evolves into ${cap(state.type)}</span>` : "");
+}
+
+function renderChart() {
+  const L = ordered(), W = 760, H = 230, P = { l: 30, r: 8, t: 10, b: 22 };
+  const top = Math.ceil((maxLevel + 10) / 10) * 10;
+  const cw = (W - P.l - P.r) / L.length;
+  const y = v => P.t + (H - P.t - P.b) * (1 - v / top);
+  let out = "";
+  for (let v = 0; v <= top; v += 10) out += `<line class="ax" x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${P.l - 4}" y="${y(v) + 3}" text-anchor="end">${v}</text>`;
+  L.forEach((l, i) => {
+    const x = P.l + i * cw, cx = x + cw / 2;
+    let g = `<g class="col ${state.sel === l.name ? "sel" : ""}" data-loc="${l.name}"><title>${i + 1}. ${l.name}</title><rect class="hit" x="${x}" y="${P.t}" width="${cw}" height="${H - P.t - P.b}" fill="transparent"/>`;
+    if (l.wild.length) {
+      const lo = Math.min(...l.wild.map(w => w.min)), hi = Math.max(...l.wild.map(w => w.max));
+      g += `<rect x="${cx - cw * .3}" y="${y(hi) - 1}" width="${cw * .6}" height="${Math.max(2, y(lo) - y(hi) + 2)}" rx="2" fill="#9bb7c9"/>`;
+    }
+    const aces = l.trainers.map(t => Math.max(...t.levels)).filter(v => v >= 3).sort((a, b) => a - b);
+    if (aces.length) {
+      const q1 = aces[Math.floor(aces.length * .25)], q3 = aces[Math.floor(aces.length * .75)];
+      g += `<line x1="${cx}" x2="${cx}" y1="${y(q3)}" y2="${y(q1)}" stroke="#22201c" stroke-width="1.5"/><circle cx="${cx}" cy="${y(aces[Math.floor(aces.length / 2)])}" r="2.6" fill="#22201c"/>`;
+    }
+    for (const b of l.bosses.filter(b => !b.late)) {
+      const v = maxLv(b), gym = b.kind === "Gym";
+      g += `<rect x="${cx - 3.5}" y="${y(v) - 3.5}" width="7" height="7" transform="rotate(45 ${cx} ${y(v)})" fill="${gym ? "#b4501e" : "#fffdf8"}" stroke="#b4501e" stroke-width="1.4"/>`;
+    }
+    if (L.length < 70 && (i + 1) % 5 === 0) g += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${i + 1}</text>`;
+    out += g + "</g>";
+  });
+  const firstPost = L.findIndex(l => l.postgame);
+  if (state.order === "level" && firstPost > 0) {
+    const x = P.l + firstPost * cw;
+    out += `<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H - P.b}" stroke="#6d675d" stroke-dasharray="3 3"/><text x="${x + 4}" y="${P.t + 10}">post-game →</text>`;
+  }
+  const svg = document.getElementById("chart");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+  svg.querySelectorAll(".col").forEach(g => g.onclick = () => select(g.dataset.loc));
+}
+
+function rowClass(k) {
+  if (!state.type) return "";
+  const m = match(k, state.type).kind;
+  return m === "direct" ? "hit-direct" : m === "evo" ? "hit-evo" : "miss";
+}
+function typeNote(k) {
+  if (!state.type) return "";
+  const m = match(k, state.type);
+  if (m.kind === "evo") return `<div class="evo">${pathText(m.path)}</div>`;
+  if (m.kind === "direct" && m.loses) return `<div class="warn">evolves out of ${cap(state.type)}</div>`;
+  return "";
+}
+
+function renderLoc() {
+  const L = ordered(), i = L.findIndex(l => l.name === state.sel), l = L[i];
+  if (!l) return `<p class="empty">Pick a numbered dot on the map or a column in the level curve.</p>`;
+  const story = l.bosses.filter(b => !b.late), late = l.bosses.filter(b => b.late);
+  const wildLo = l.wild.length ? Math.min(...l.wild.map(w => w.min)) : null, wildHi = l.wild.length ? Math.max(...l.wild.map(w => w.max)) : null;
+  let h = `<div class="loc-head"><span class="num" style="background:${lvColor(l.lvl)}">${i + 1}</span><h3>${l.name}</h3>${l.postgame ? `<span class="pill late">post-game</span>` : ""}</div>
+    <div class="facts">${l.lvl ? `Typical level ~${l.lvl}` : "No wild or trainer levels"}${wildLo != null ? ` · wild Lv. ${wildLo}–${wildHi}` : ""}${l.trainers.length ? ` · ${l.trainers.length} trainers` : ""}${story.length ? ` · next cap Lv. ${Math.max(...story.map(maxLv))}` : ""}</div>`;
+  const bossHtml = b => `<div class="boss"><div><span class="who">${b.name}</span> <span class="note">${b.cls}</span>
+      <span class="pill ${b.kind === "Gym" ? "gym" : ""} ${b.late ? "late" : ""}">${b.kind}${b.late ? " · later/rematch" : ""}</span></div>
+      <div class="r" style="font-family:var(--mono);font-size:12px">ace Lv. ${maxLv(b)}</div>
+      <div class="party">${b.party.map((p, j) => `${p} ${b.levels[j]}`).join(" · ")}</div></div>`;
+  if (story.length) h += `<section class="block"><h4>Bosses</h4>${story.map(bossHtml).join("")}</section>`;
+  if (l.gifts.length) {
+    h += `<section class="block"><h4>Gifts, trades, static encounters</h4><table><tr><th>Pokémon</th><th>How</th><th class="r">Lv.</th></tr>` +
+      l.gifts.map(g => `<tr class="${rowClass(g.sp)}"><td>${name(g.sp)} ${types(g.sp)}${typeNote(g.sp)}</td><td>${KIND[g.kind]}<div class="note">${g.area}</div></td>
+        <td class="r">${g.level ?? (g.kind === "trade" ? "yours" : "?")}</td></tr>`).join("") + `</table></section>`;
+  }
+  if (l.wild.length) {
+    const byMethod = {};
+    for (const w of l.wild) (byMethod[(METHOD[w.method] || w.method) + (w.area !== l.name ? ` — ${w.area}` : "")] ||= []).push(w);
+    h += `<section class="block"><h4>Wild Pokémon</h4>`;
+    for (const [m, ws] of Object.entries(byMethod)) {
+      const total = ws.reduce((a, w) => a + w.weight, 0);
+      const merged = {};
+      for (const w of ws) { const e = merged[w.sp] ||= { ...w, weight: 0 }; e.weight += w.weight; e.min = Math.min(e.min, w.min); e.max = Math.max(e.max, w.max); }
+      h += `<table style="margin-bottom:8px"><tr><th>${m}</th><th class="r">Lv.</th><th class="r">Rate</th></tr>` +
+        Object.values(merged).sort((a, b) => b.weight - a.weight).map(w => `<tr class="${rowClass(w.sp)}"><td>${name(w.sp)} ${types(w.sp)}${typeNote(w.sp)}</td>
+          <td class="r">${w.min === w.max ? w.min : w.min + "–" + w.max}</td><td class="r">${Math.round(100 * w.weight / total)}%</td></tr>`).join("") + `</table>`;
+    }
+    h += `</section>`;
+  }
+  if (l.trainers.length) {
+    h += `<section class="block"><details><summary>Trainers (${l.trainers.length})</summary><table><tr><th>Trainer</th><th>Team</th><th class="r">Ace</th></tr>` +
+      l.trainers.map(t => `<tr><td>${disp(t.cls)} ${t.name}</td><td class="note">${t.party.map(disp).join(", ")}</td><td class="r">${t.levels.length ? Math.max(...t.levels) : "-"}</td></tr>`).join("") +
+      `</table></details></section>`;
+  }
+  if (late.length) h += `<section class="block"><details><summary>Later visits and rematches (${late.length})</summary>${late.map(bossHtml).join("")}</details></section>`;
+  if (!story.length && !l.gifts.length && !l.wild.length && !l.trainers.length) h += `<p class="empty">No Pokémon or battles recorded here.</p>`;
+  return h;
+}
+
+function renderPool() {
+  const t = state.type, L = ordered(), seen = new Map();
+  L.forEach((l, i) => {
+    const add = (k, how, lv) => {
+      const m = match(k, t); if (!m.kind) return;
+      const e = seen.get(k);
+      if (e) { e.more.push(l.name); return; }
+      seen.set(k, { k, m, step: i + 1, loc: l, how, lv, more: [] });
+    };
+    for (const g of l.gifts) add(g.sp, KIND[g.kind], g.level ?? (g.kind === "trade" ? "yours" : "?"));
+    const byS = {};
+    for (const w of l.wild) { const e = byS[w.sp] ||= { min: w.min, max: w.max, how: new Set() }; e.min = Math.min(e.min, w.min); e.max = Math.max(e.max, w.max); e.how.add(METHOD[w.method] || w.method); }
+    for (const [k, e] of Object.entries(byS)) add(k, [...e.how].join(", "), e.min === e.max ? e.min : `${e.min}–${e.max}`);
+  });
+  const rows = [...seen.values()];
+  const direct = rows.filter(r => r.m.kind === "direct").length;
+  let h = `<div class="loc-head"><h3>${cap(t)} pool</h3></div>
+    <div class="facts">${rows.length} species obtainable as or into ${cap(t)} · ${direct} already ${cap(t)} on capture. Listed at their first place in the current order.</div>
+    <table><tr><th class="r">#</th><th>Pokémon</th><th>Where / how</th><th class="r">Lv.</th></tr>`;
+  for (const r of rows) {
+    h += `<tr class="pool-row ${r.m.kind === "direct" ? "hit-direct" : "hit-evo"}" data-loc="${r.loc.name}"><td class="r">${r.step}</td>
+      <td>${name(r.k)} ${types(r.k)}${typeNote(r.k)}</td>
+      <td>${r.loc.name}<div class="note">${r.how}${r.more.length ? ` · also ${r.more.length} more place${r.more.length > 1 ? "s" : ""}` : ""}</div></td><td class="r">${r.lv}</td></tr>`;
+  }
+  h += `</table>`;
+  if (!rows.length) h = `<p class="empty">No ${cap(t)} Pokémon found in wild, gift, trade, or static data.</p>`;
+  return h;
+}
+
+function renderSide() {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === state.tab));
+  document.getElementById("pooltab").disabled = !state.type;
+  document.getElementById("pooltab").textContent = state.type ? `${cap(state.type)} pool` : "Type pool";
+  const panel = document.getElementById("panel");
+  panel.innerHTML = (state.tab === "pool" && state.type ? renderPool() : renderLoc()) +
+    `<div class="caveat">Approximate. Order by level sorts story places by the median wild and trainer level, then post-game places (those the docs list after Sol Tower) the same way, so optional areas and revisits land where their levels fit. Gifts and statics come from the game's map events; their unlock conditions are not modelled. Bosses marked "later/rematch" sit far above the area's level. Megas are left out of type matching.</div>`;
+  panel.querySelectorAll(".pool-row").forEach(r => r.onclick = () => { state.tab = "loc"; select(r.dataset.loc); });
+}
+
+function select(n) { state.sel = n; render(); }
+function render() { renderMap(); renderChart(); renderSide(); }
+
+document.getElementById("sub").textContent = `${D.game} · ${D.locations.length} places · data from the game files and the community docs (v1.12.0)`;
+document.getElementById("types").innerHTML = Object.keys(TYPES).map(t => `<button class="tchip" data-t="${t}" style="background:${TYPES[t]}">${cap(t)}</button>`).join("");
+document.querySelectorAll(".tchip").forEach(b => b.onclick = () => {
+  state.type = state.type === b.dataset.t ? null : b.dataset.t;
+  state.tab = state.type ? "pool" : "loc";
+  document.querySelectorAll(".tchip").forEach(c => c.classList.toggle("on", c.dataset.t === state.type));
+  render();
+});
+document.querySelectorAll("#order button").forEach(b => b.onclick = () => {
+  state.order = b.dataset.v;
+  document.querySelectorAll("#order button").forEach(c => c.classList.toggle("on", c === b));
+  render();
+});
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (!b.disabled) { state.tab = b.dataset.t; renderSide(); } });
+state.sel = ordered()[0].name;
+render();
+</script>
+</body>
+</html>
