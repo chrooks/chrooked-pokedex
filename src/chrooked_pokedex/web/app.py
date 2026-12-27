@@ -44,6 +44,7 @@ from . import live as livemod
 from . import llm as llmmod
 from . import lore as loremod
 from . import readback as readbackmod
+from . import progression as progressionmod
 from . import snapshot as snapmod
 from . import suggest as suggestmod
 from . import rejuv_save, save_sync
@@ -1394,6 +1395,31 @@ def create_app(
         except targetsmod.TargetError as error:
             raise _target_error(error) from error
         return {"deleted": target_id}
+
+    # --- Progression maps (#144): committed per-namespace route data -------- #
+
+    def _progression_error(error: progressionmod.ProgressionError) -> HTTPException:
+        return HTTPException(status_code=error.status, detail=error.message)
+
+    @app.get("/api/progression")
+    def list_progression_maps() -> list[dict[str, Any]]:
+        return progressionmod.list_maps(ruleset_dir, app.state.targets_registry.list())
+
+    @app.get("/api/progression/{slug}")
+    def get_progression_map(slug: str) -> dict[str, Any]:
+        try:
+            return progressionmod.load_map(ruleset_dir, slug)
+        except progressionmod.ProgressionError as error:
+            raise _progression_error(error) from error
+
+    @app.get("/api/progression/{slug}/region.png")
+    def get_progression_region(slug: str) -> FileResponse:
+        try:
+            return FileResponse(
+                progressionmod.region_path(ruleset_dir, slug), media_type="image/png"
+            )
+        except progressionmod.ProgressionError as error:
+            raise _progression_error(error) from error
 
     @app.post("/api/pick-directory")
     def pick_directory() -> dict[str, str | None]:
