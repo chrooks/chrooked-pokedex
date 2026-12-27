@@ -4,7 +4,8 @@ Static mods are self-contained Ruby that is not a Ruleset behavior. On Rejuv the
 are ``references/rejuv-harness/chrooked_zz_<id>.rb`` (QoL hotkeys, form
 switchers, Kirin shims). On Essentials 21 (Nova) the one static mod is generated,
 Redux Mode (``behavior/redux.py``), and the behavior installer writes it; on
-Essentials v19 (Solar Eclipse) Redux Mode, rendered for v19, is the only one.
+Essentials v19 (Solar Eclipse) they are Redux Mode, rendered for v19, and the
+hand-written ``references/essentials19-harness/chrooked_zz_<id>.rb``.
 Each file describes itself in structured header lines right under its
 ``# chrooked:`` tag — the file is the one home for its own metadata:
 
@@ -76,38 +77,40 @@ def catalog(source_dir: Path) -> list[StaticMod]:
             for p in sorted(Path(source_dir).glob(f"{PREFIX}*.rb"))]
 
 
-# Essentials 21's static mods: generated Redux Mode plus every hand-written
-# ``chrooked_zz_*.rb`` in the Essentials 21 harness (same shape as Rejuv's).
-ESSENTIALS21_DIR = Path(__file__).resolve().parents[3] / "references" / "essentials21-harness"
+# Essentials static mods: generated Redux Mode plus every hand-written
+# ``chrooked_zz_*.rb`` in that version's harness (same shape as Rejuv's).
+_REFERENCES = Path(__file__).resolve().parents[3] / "references"
+ESSENTIALS21_DIR = _REFERENCES / "essentials21-harness"
 _ESSENTIALS21_GENERATED = {redux.FILE: redux.render_essentials21}
+# v19 (Solar Eclipse): Redux Mode rendered for v19 (#138) and B-to-Run (#139). The
+# Essentials 21 hand-written ones are v21 UI code and are not installed there.
+ESSENTIALS19_DIR = _REFERENCES / "essentials19-harness"
+_ESSENTIALS19_GENERATED = {redux.FILE: redux.render_essentials19}
 
 
-def _essentials21_sources() -> dict[str, "callable"]:
-    files = {p.name: p.read_text for p in sorted(ESSENTIALS21_DIR.glob(f"{PREFIX}*.rb"))}
-    return {**files, **_ESSENTIALS21_GENERATED}
+def _sources(harness: Path, generated: dict) -> dict[str, "callable"]:
+    files = {p.name: p.read_text for p in sorted(harness.glob(f"{PREFIX}*.rb"))}
+    return {**files, **generated}
 
 
 def essentials21_catalog() -> list[StaticMod]:
     """Every Essentials 21 static mod, sorted by file name (= load order)."""
-    return [_parse(name, render()) for name, render in sorted(_essentials21_sources().items())]
+    sources = _sources(ESSENTIALS21_DIR, _ESSENTIALS21_GENERATED)
+    return [_parse(name, render()) for name, render in sorted(sources.items())]
 
 
 def essentials21_text(mod: StaticMod) -> str:
-    return _essentials21_sources()[mod.file]()
-
-
-# Essentials v19's static mods (Solar Eclipse, #138): Redux Mode alone, rendered for
-# v19. The hand-written Essentials 21 ones are v21 UI code and have no v19 version.
-_ESSENTIALS19_GENERATED = {redux.FILE: redux.render_essentials19}
+    return _sources(ESSENTIALS21_DIR, _ESSENTIALS21_GENERATED)[mod.file]()
 
 
 def essentials19_catalog() -> list[StaticMod]:
     """Every Essentials v19 static mod, sorted by file name (= load order)."""
-    return [_parse(name, render()) for name, render in sorted(_ESSENTIALS19_GENERATED.items())]
+    sources = _sources(ESSENTIALS19_DIR, _ESSENTIALS19_GENERATED)
+    return [_parse(name, render()) for name, render in sorted(sources.items())]
 
 
 def essentials19_text(mod: StaticMod) -> str:
-    return _ESSENTIALS19_GENERATED[mod.file]()
+    return _sources(ESSENTIALS19_DIR, _ESSENTIALS19_GENERATED)[mod.file]()
 
 
 # The behavior installer's static mods by Essentials version: (catalog, text).
