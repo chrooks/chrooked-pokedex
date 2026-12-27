@@ -13,7 +13,7 @@
 #
 # Usage: scripts/solar_eclipse_selftest.sh <mechanic>... | --all
 #   --all tests every installed port, in batches of BATCH (default 12) per boot.
-#   A static mod (chrooked_zz_<id>.rb, Redux Mode) is named by its id ("redux"); it has
+#   A static mod (chrooked_zz_<id>.rb, e.g. Redux Mode) is named by its id ("redux", "type_lure"); it has
 #   no spec, so its probe's own result=PASS/FAIL lines are its score.
 # Config: SOLAR_ECLIPSE_LAB (default ~/Games/Pokemon Fan Games/Solar Eclipse-dexlab).
 set -uo pipefail
@@ -74,8 +74,10 @@ for ((i = 0; i < ${#MECHS[@]}; i += BATCH)); do
     [ ! -f "${ERRORLOG}" ] || { echo "  errorlog:"; sed -n 1,8p "${ERRORLOG}"; }
   )
   cp "${LAB}/chrooked_load.log" "${logs}/batch-$((i / BATCH)).log"
-  # The redux probe's screenshot of the Options scene (011_selftest_v19.rb).
-  [ ! -f "${LAB}/chrooked-redux-options.png" ] || mv "${LAB}/chrooked-redux-options.png" "${logs}/"
+  # The redux and type_lure probes' screenshots of the Options scene.
+  for shot in chrooked-redux-options.png chrooked-type-lure-options.png; do
+    [ ! -f "${LAB}/${shot}" ] || mv "${LAB}/${shot}" "${logs}/"
+  done
   # A static mod (Redux Mode) has no spec: its lab probe scored itself beside the measurement.
   specs=()
   for mech in "${batch[@]}"; do
