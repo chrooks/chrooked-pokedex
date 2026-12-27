@@ -17,10 +17,12 @@ v19 with no second copy.
 | `compat/001_essentials19_v21_names.rb` | the shim: class names, the `Battle::AbilityEffects` tables bridged onto `BattleHandlers` (with argument adapters where v21 changed them), move flags as v21 names, the small 21.99 helpers | `Data/Scripts/998_ChrookedCompat/` |
 | (generated) `002_move_flags.rb` | each Ruleset move's flags its `moves.txt` row lacks; one with a v19 letter (Pulse, Slicing, Wind, ...) also gets the letter, the rest (Kicking, Bone, ...) only the v21 name | `Data/Scripts/998_ChrookedCompat/` |
 | `compat/003_essentials19_split_steps.rb` | the small methods 21.99 split out, which v19 runs inline: `pbEntryHazards`, `pbEORStatusProblemDamage`, `pbEOREffectDamage` (restated at load from the game's own `Scripts.rxdata` text), `pbCalcDamageMultipliersStatusConditions`, the airborne Ground check; inert v21 AI methods | `Data/Scripts/998_ChrookedCompat/` |
-| (generated) `chrooked_zz_redux.rb` | Redux Mode, the one static mod on v19 (#138): `behavior/redux.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
+| (generated) `chrooked_zz_redux.rb` | Redux Mode, a static mod (#138): `behavior/redux.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
+| `chrooked_zz_run.rb` | B-to-Run, a hand-written static mod (#139) | `Data/Scripts/998_ChrookedMods/` |
 | `excluded.txt` | mechanics whose v21 port cannot run on v19; they ship DATA ONLY or keep the game's own version (now: frostbite) | — |
 | `chrooked_<id>.rb` (now: chloroplast, quickfeet) | a v19 port of its own, which wins over the v21 one | `Data/Scripts/998_ChrookedMods/` |
 | `lab/` | lab-only: the `$DEBUG` compile switch and the boot probe | `998_ChrookedDexLab/` |
+| `selftest/012_selftest_run.rb` | lab-only: the `run` probe (B-to-Run, #139) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/011_selftest_v19.rb` | lab-only: what the v21 self-test needs on v19 (`$Trainer`, `GameStats`, scene and item stubs; FIGHT skipped) and the measures v19 answers another way (Solar Beam's single turn) | `998_ChrookedDexLab/`, by the self-test only |
 
 ## Commands
@@ -75,6 +77,29 @@ are its score:
 
 Redux wraps every ability table's `trigger` whether it is On or not, so `--all` is its
 regression proof.
+
+## B-to-Run (static mod, #139)
+
+Rejuvenation's B-to-Run (`../rejuv-harness/chrooked_zz_run.rb`) on Solar Eclipse, always
+on (no Options row), unless `ruleset/targets/solar-eclipse/mods.yaml` turns off `run`.
+B on the first battler in a wild battle returns Run (command id 3, also the Safari
+Zone's Run). A trainer battle's B does nothing and the second battler's B cancels, as
+before. The "got away" message closes by itself.
+
+- **The seam** is Elite Battle DX's `PokeBattle_Scene#pbCommandMenuEx` (`Battle UI/UI
+  Command.rb`), overridden whole because its loop reads B inline. Re-sync it if EBDX
+  changes that method.
+- **The message:** v19's `pbRun` shows it through the scene's `pbDisplayPausedMessage`,
+  which the mod wraps. The flag is used up by the first paused message, so the next
+  battle's intro, shown before any command menu opens, still waits.
+- **Why hand-written:** nothing in it comes from the Ruleset, so it is a harness file
+  like Nova's `chrooked_zz_*.rb`, not a generator.
+
+`scripts/solar_eclipse_selftest.sh run` drives the loaded method with scripted keys and
+escapes through the game's `pbRun`; the scene draws nothing, so the look and sound are
+proven only on a device:
+
+    [chrooked:selftest] RUN wild=3 se=true flag=true cleared=true trainer=0 second=-1 partner_switched=0 pbRun=1 escape_message=closes_itself next_message=waits method=chrooked_zz_run.rb result=PASS
 
 ## Rules
 
