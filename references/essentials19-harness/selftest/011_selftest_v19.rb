@@ -11,7 +11,9 @@
 #     every counter with 0 stands in. v19's pbStartBattle counts battles in
 #     $PokemonGlobal, which a boot that has loaded no save lacks;
 #   - v19's picture-less battle scene lacks the ability splash methods (the game's own
-#     scene has them), so they do nothing here, as the v21 lab's 005 stubs do.
+#     scene has them), so they do nothing here, as the v21 lab's 005 stubs do;
+#   - Redux Mode's Options row (#138) has no v21 probe: the `redux` mechanic also opens
+#     the game's own Options scene and logs that row (see redux_options_probe below).
 class GameStats
   def method_missing(_name, *_args)
     0
@@ -148,6 +150,61 @@ module ChrookedSelfTest
                                              hp_fraction: 1.0, neutral: !!spec[:neutral], setup: {})
         log("V19NOTE #{mechanic} move=SLASH with=#{with} none=#{none} ratio=#{format('%.3f', with.to_f / none)}")
       end
+    end
+  end
+end
+
+# Redux Mode's Options row (#138). v19 has no MenuHandlers, so the row comes from
+# PokemonOption_Scene#pbAddOnOptions, the scene Solar Eclipse's pause menu and load
+# screen open. After the v21 `redux` probe, this opens that scene with a PokemonSystem
+# that never set the option (as a save from before the mod), logs the row, the value
+# the scene shows for it and its help text, and saves a screenshot of the scene with
+# the row selected (chrooked-redux-options.png in the game folder). It scores itself.
+module ChrookedSelfTest
+  REDUX_SHOT = File.expand_path("chrooked-redux-options.png")
+  REDUX_FRAMES = 20
+
+  def self.redux_options_probe
+    guard("redux options") do
+      old = $PokemonSystem
+      $PokemonSystem = PokemonSystem.new
+      scene = PokemonOption_Scene.new
+      started = false
+      begin
+        scene.pbStartScene
+        started = true
+        options = scene.instance_variable_get(:@PokemonOptions)
+        sprites = scene.instance_variable_get(:@sprites)
+        row = options.index { |o| o.name == "Redux Mode" }
+        values = row ? options[row].values.join("/") : "-"
+        shown = row ? sprites["option"][row] : nil
+        desc = ""
+        if row
+          sprites["option"].index = row
+          scene.instance_variable_set(:@optionIndex, row)
+          desc = scene.send(:getDescription).to_s
+          sprites["textbox"].text = desc
+          REDUX_FRAMES.times { Graphics.update; scene.pbUpdate }
+          shot = Graphics.snap_to_bitmap
+          shot.to_file(REDUX_SHOT) if shot.respond_to?(:to_file)
+          shot.dispose
+        end
+        unset = $PokemonSystem.instance_variable_get(:@chrooked_redux).nil?
+        ok = !row.nil? && values == "Off/On" && shown == 0 && unset && desc.include?("abilities")
+        log("REDUX options rows=#{options.length} row=#{row.inspect} values=#{values} shown=#{shown.inspect} " \
+            "unset=#{unset} desc=#{desc.inspect} shot=#{File.exist?(REDUX_SHOT)} result=#{ok ? 'PASS' : 'FAIL'}")
+      ensure
+        scene.pbEndScene if started
+        $PokemonSystem = old
+      end
+    end
+  end
+
+  class << self
+    alias chrooked_v19_run run
+    def run(mechanic)
+      chrooked_v19_run(mechanic)
+      redux_options_probe if mechanic == "redux"
     end
   end
 end

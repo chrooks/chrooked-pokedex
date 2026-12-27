@@ -13,6 +13,8 @@
 #
 # Usage: scripts/solar_eclipse_selftest.sh <mechanic>... | --all
 #   --all tests every installed port, in batches of BATCH (default 12) per boot.
+#   A static mod (chrooked_zz_<id>.rb, Redux Mode) is named by its id ("redux"); it has
+#   no spec, so its probe's own result=PASS/FAIL lines are its score.
 # Config: SOLAR_ECLIPSE_LAB (default ~/Games/Pokemon Fan Games/Solar Eclipse-dexlab).
 set -uo pipefail
 
@@ -35,7 +37,7 @@ SELFTEST_FILES=(010_battle_selftest.rb 005_debug_scene_stubs.rb)
 if [ "$1" = "--all" ]; then
   MECHS=()
   for port in "${MODS}"/chrooked_*.rb; do
-    MECHS+=("$(basename "${port}" .rb | sed -e 's/^chrooked_//')")
+    MECHS+=("$(basename "${port}" .rb | sed -e 's/^chrooked_//' -e 's/^zz_//')")
   done
 else
   MECHS=("$@")
@@ -72,7 +74,23 @@ for ((i = 0; i < ${#MECHS[@]}; i += BATCH)); do
     [ ! -f "${ERRORLOG}" ] || { echo "  errorlog:"; sed -n 1,8p "${ERRORLOG}"; }
   )
   cp "${LAB}/chrooked_load.log" "${logs}/batch-$((i / BATCH)).log"
-  (cd "${REPO_ROOT}" && uv run python scripts/essentials19_score.py "${LAB}" "${batch[@]}") || status=1
+  # The redux probe's screenshot of the Options scene (011_selftest_v19.rb).
+  [ ! -f "${LAB}/chrooked-redux-options.png" ] || mv "${LAB}/chrooked-redux-options.png" "${logs}/"
+  # A static mod (Redux Mode) has no spec: its lab probe scored itself beside the measurement.
+  specs=()
+  for mech in "${batch[@]}"; do
+    if [ -f "${MODS}/chrooked_zz_${mech}.rb" ]; then
+      found="$(grep -F "] $(echo "${mech}" | tr '[:lower:]' '[:upper:]') " "${LAB}/chrooked_load.log" || true)"
+      echo "=== ${mech} (static mod, self-scored)"
+      echo "${found:-${mech}: the self-test logged no measurement}"
+      case "${found}" in ""|*result=FAIL*) status=1 ;; esac
+    else
+      specs+=("${mech}")
+    fi
+  done
+  if [ ${#specs[@]} -gt 0 ]; then
+    (cd "${REPO_ROOT}" && uv run python scripts/essentials19_score.py "${LAB}" "${specs[@]}") || status=1
+  fi
 done
 echo "logs: ${logs}"
 exit "${status}"
