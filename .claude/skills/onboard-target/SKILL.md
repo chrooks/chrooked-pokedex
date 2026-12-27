@@ -89,17 +89,32 @@ Runbook 30 and runbook 38 Leg 4.
 1. Make the lab copy `~/Games/Pokemon Fan Games/<Game>-dexlab` and its `.app` (borrowed native
    mkxp-z; Wine has no OpenGL context).
 2. Add `ruleset/targets/<game>/meta.yaml` and an apply script modelled on `scripts/revival_apply.sh`.
-3. Apply and compile. Read the applied / partial / blocked counts. Blocked megas and regional forms
+3. **Register the Target.** A namespace folder and an apply script do not make a Target: the
+   script calls the CLI directly, and the dex never learns the game exists. Solar Eclipse
+   shipped this way and had no `targets.json` row on any machine until 2026-12-27.
+   - **Mac:** add a row to the repo's `targets.json` pointing at the lab copy, with
+     `namespace: <game>`. Use the dex UI's Targets tab, or
+     `TargetRegistry(Path("targets.json")).add(label=..., path=<lab folder>, engine="essentials", namespace="<game>")`
+     from `chrooked_pokedex.web.targets`. `add` validates the path, so a typo fails loudly.
+   - **hestia:** follow runbook 30's "Target on hestia's dex" section: stage the lab folder
+     minus `Audio/` in `~/projects/<game>-game`, mount it in `docker-compose.yml` (committed),
+     add the `targets.json` row there (no `sync` block), then `/deploy-dex`. Ask Chris before
+     staging: it copies a few hundred MB onto hestia. If he skips it, say that the hestia dex
+     has no row for this game.
+   - **Check:** `curl -s localhost:8000/api/targets` (Mac, with `chrooked-pokedex ui` running)
+     and `curl -s https://dex.hestia.chrooks.com/api/targets` each list the game with its
+     `namespace`. `GET /api/targets/<id>/namespace` returns the slug.
+4. Apply and compile. Read the applied / partial / blocked counts. Blocked megas and regional forms
    are expected.
-4. Run the ability self-test (helpers: `.tasks/revival-target/`, gitignored, so this Mac only). Sort each failure as a
+5. Run the ability self-test (helpers: `.tasks/revival-target/`, gitignored, so this Mac only). Sort each failure as a
    **test-only gap** or a **real gap**, then fix the real ones in compat or the port. Target: all pass.
    - Engine bugs in the game itself get fixed in `998_ChrookedCompat` (Revival's `pbHasStatus?`).
      Say that the fix changes vanilla behavior too.
    - Whole AI-vs-AI battles segfault the borrowed Mac engine. Prove battles on a device instead.
-5. Run `uv run pytest` for the affected areas. Compare the result with the known-failing baseline
+6. Run `uv run pytest` for the affected areas. Compare the result with the known-failing baseline
    in the last handoff, not with zero.
-6. A push under `src/chrooked_pokedex/` or `frontend/` owes `/deploy-dex`. Run it.
-- **Gate (Mac lab):** the apply script ends with N/N loaded and no compile error, and the self-test
+7. A push under `src/chrooked_pokedex/` or `frontend/` owes `/deploy-dex`. Run it.
+- **Gate (Mac lab):** the game has a `targets.json` row with its namespace (Mac, and hestia unless Chris skipped it), the apply script ends with N/N loaded and no compile error, and the self-test
   passes.
 
 ### Leg 3 — Modded on thor
