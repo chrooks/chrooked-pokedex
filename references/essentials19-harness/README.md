@@ -20,11 +20,13 @@ v19 with no second copy.
 | (generated) `chrooked_zz_redux.rb` | Redux Mode, a static mod (#138): `behavior/redux.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
 | (generated) `chrooked_zz_type_lure.rb` | Type Lure, a static mod (#141): `behavior/type_lure.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
 | `chrooked_zz_run.rb` | B-to-Run, a hand-written static mod (#139) | `Data/Scripts/998_ChrookedMods/` |
+| `chrooked_zz_pclevelall.rb` | Level Up All, a hand-written static mod (#140) | `Data/Scripts/998_ChrookedMods/` |
 | `excluded.txt` | mechanics whose v21 port cannot run on v19; they ship DATA ONLY or keep the game's own version (now: frostbite) | — |
 | `chrooked_<id>.rb` (now: chloroplast, quickfeet) | a v19 port of its own, which wins over the v21 one | `Data/Scripts/998_ChrookedMods/` |
 | `lab/` | lab-only: the `$DEBUG` compile switch and the boot probe | `998_ChrookedDexLab/` |
 | `selftest/013_selftest_type_lure.rb` | lab-only: the `type_lure` probe (Type Lure, #141) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/012_selftest_run.rb` | lab-only: the `run` probe (B-to-Run, #139) | `998_ChrookedDexLab/`, by the self-test only |
+| `selftest/014_selftest_pclevelall.rb` | lab-only: the `pclevelall` probe (Level Up All, #140) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/011_selftest_v19.rb` | lab-only: what the v21 self-test needs on v19 (`$Trainer`, `GameStats`, scene and item stubs; FIGHT skipped) and the measures v19 answers another way (Solar Beam's single turn) | `998_ChrookedDexLab/`, by the self-test only |
 
 ## Commands
@@ -43,8 +45,9 @@ The same Redux Mode Nova and Revival run (`../essentials21-harness/README.md`, "
 Mode"): an Options row, **Off by default**; when On, every battler on both sides has
 all of its species' regular and hidden abilities at once. `scripts/essentials19_behaviors.py`
 installs it as `chrooked_zz_redux.rb`, rendered for v19, unless
-`ruleset/targets/solar-eclipse/mods.yaml` turns it off. The other v21 static mods (PC
-Level All, the companion, ability resync) are v21 UI code and stay off v19.
+`ruleset/targets/solar-eclipse/mods.yaml` turns it off. The other v21 static mods (the
+companion, ability resync) are v21 UI code and stay off v19; PC Level All has its own
+v19 port (Level Up All, below).
 
 Two parts differ from the v21 file; the battler code (the ability list, the held
 GameData copy, `hasActiveAbility?`, `abilityName`) is shared:
@@ -130,6 +133,42 @@ Options scene (`selftest-logs/chrooked-type-lure-options.png`):
     [chrooked:selftest] TYPE_LURE ac3 mode=2 picks=300 species=PIDGEY/RATTATA/CATERPIE table_kept=true result=PASS
     [chrooked:selftest] TYPE_LURE ac4 modes_kept=19/19 result=PASS
     [chrooked:selftest] TYPE_LURE ac5 rows=33 row=32 values=19:Off/Bug/Dark/.../Water sorted=true shown=0 unset=true desc="Wild Pokémon are only the chosen type, where this area has any. Off by default." shot=true result=PASS
+
+## Level Up All (static mod, #140)
+
+Nova's PC Level All (`../essentials21-harness/chrooked_zz_pclevelall.rb`) on Solar
+Eclipse, with Rejuvenation's "Level cap" choice back. Always on (no Options row), unless
+`ruleset/targets/solar-eclipse/mods.yaml` turns off `pclevelall`.
+
+- **Entries:** "Level up all" (party + every box) in the PC menu, before "Turn Off";
+  "Level up party" (party only) in the party screen's per-Pokémon menu, before "Cancel".
+- **Target:** "Level cap (Lv. N)" is `LevelCap.current(true, true)`, the badge cap Peti's
+  Trainer Card reads (shown even with the forced-cap switch off; 100 post-game);
+  "Highest level (Lv. M)" is the top non-egg level in the set; "Pick a level" is a number
+  picker, 1 to the larger of the two. Cancel anywhere changes nothing.
+- **Rules:** never lowers a level; eggs, shadow mons and mons at or above the target are
+  skipped. "Ask for each" / "Skip them all" for new moves. Evolution is silent (no
+  scene); one message list, six lines each, names who became what.
+- **The PC seam:** SE's `pbPokeCenterPC` calls `pbStoragePCMenu` directly (the
+  `PokemonPCList` loop is commented out), and that menu is one inline `pbMessage` call.
+  The mod marks `pbStoragePCMenu` open and wraps `pbMessage` for that exact four-entry
+  list; nothing of the game's method is copied. Re-check if SE changes the list.
+- **The party seam:** `PokemonPartyScreen#pbPokemonScreen` builds its list inline and shows
+  it with `@scene.pbShowCommands`. The mod marks the screen open and wraps
+  `PokemonParty_Scene#pbShowCommands` for the list that starts with "Summary".
+- **Not reached:** the Trainer PC (`pbTrainerPCMenu`: items and mail only), the Bag
+  screen's party panel (its own `PokemonBag_Scene`), and Pokeventures' Box Link (opens the
+  storage screen directly).
+- **Gotcha:** v19's `ChooseNumberParams#setMaxDigits` replaces the range with 0..99, so the
+  picker sets only `setRange`.
+
+`scripts/solar_eclipse_selftest.sh pclevelall` opens the game's own PC menu and party
+screen through the mod, with message boxes and the party scene's command window
+answering from a script, at 3 badges (cap 48). The look is proven only on a device:
+
+    [chrooked:selftest] PCLEVELALL pc menu=Organize Boxes/Withdraw Pokémon/Deposit Pokémon/Level up all/Turn Off reopened=true mapped=0,1,2,3,-1 cap=48 choices=Level cap (Lv. 48)/Highest level (Lv. 60)/Pick a level/Cancel levels=48,1,60,10,48,48 charmander=CHARIZARD everstone=CHARMANDER move_messages=0 summary="Raised 3 Pokémon to Lv. 48. 1 evolved." evolved="Charmander: Charmander → Charizard" result=PASS
+    [chrooked:selftest] PCLEVELALL party menu=Summary/Debug/Switch/Rename/Item/Level up party/Cancel levels=30,30,30,5 learned=SCRATCH/FLAMECHARGE/WINGATTACK/DRAGONBREATH expected=FLAMECHARGE full_kept=true forget_prompts=12 learner=CHARMELEON full=IVYSAUR refreshed=1 result=PASS
+    [chrooked:selftest] PCLEVELALL pick range=1..48 levels=25,40 cancel_kept=true above=50 above_messages=1 postgame_cap=100 result=PASS
 
 ## Rules
 
