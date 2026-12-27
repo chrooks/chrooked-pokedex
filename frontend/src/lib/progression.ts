@@ -1,6 +1,6 @@
-/* Pure progression-map logic (#144 M3), ported from the standalone
-   scripts/solar_eclipse_progression/template.html: ordering, the live type join,
-   type matching with evolution paths, the per-type pool, the level ramp, marker
+/* Pure progression-map logic (#144 M3), ported from the standalone page (the
+   retired scripts/solar_eclipse_progression/template.html, see git history):
+   ordering, the live type join, type matching with evolution paths, the per-type pool, the level ramp, marker
    placement, the zoom camera, and the level-curve columns. No React, no DOM. */
 
 import type {

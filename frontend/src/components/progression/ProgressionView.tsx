@@ -2,7 +2,7 @@
    ?kind=targets&map=<slug>. Container: fetches the committed map, joins live
    Canon types from the dex list the app already holds, and owns the URL-backed
    view state (mloc / mtype / morder). Ported from the standalone page
-   scripts/solar_eclipse_progression/template.html — same layout and behavior,
+   (the retired scripts/solar_eclipse_progression/template.html) — same layout and behavior,
    colored from the dex tokens. */
 
 import { useCallback, useMemo, useState } from "react";
