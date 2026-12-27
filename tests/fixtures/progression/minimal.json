@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "game": "Test Game",
+  "source": "data from a fixture",
+  "has_docs_order": true,
+  "map": {"w": 480, "h": 320, "tile": 16},
+  "names": {"POKEBALL": "Poke Ball", "YOUNGSTER": "Youngster"},
+  "species": {
+    "ZIGZAGOON_1": {"name": "Zigzagoon (Galarian)", "chrooked_id": "zigzagoongalar", "game_types": ["DARK", "NORMAL"], "evos": [["LINOONE_1", "Level", "20"]]},
+    "LINOONE_1": {"name": "Linoone (Galarian)", "chrooked_id": "linoonegalar", "game_types": ["DARK", "NORMAL"], "evos": []},
+    "F00": {"name": "F-00", "chrooked_id": null, "game_types": ["STEEL"], "evos": []}
+  },
+  "locations": [
+    {"n": 1, "name": "Route 1", "pts": [[3, 4], [3, 5]], "lvl": 4, "postgame": false,
+     "wild": [{"sp": "ZIGZAGOON_1", "method": "Land", "min": 2, "max": 4, "weight": 40, "area": "Route 1"}],
+     "trainers": [{"cls": "YOUNGSTER", "name": "Joey", "levels": [4], "party": ["ZIGZAGOON_1"]}],
+     "bosses": [],
+     "gifts": [{"sp": "F00", "kind": "gift", "level": 5, "area": "Lab"}]},
+    {"n": 2, "name": "Beyond the Stars", "pts": [], "lvl": null, "postgame": true,
+     "wild": [], "trainers": [],
+     "bosses": [{"cls": "Leader", "name": "Ace", "kind": "Gym", "where": "Gym", "levels": [70], "party": ["Linoone"], "postgame": true, "late": true}],
+     "gifts": []}
+  ]
+}
