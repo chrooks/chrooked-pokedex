@@ -9,7 +9,10 @@ import { useMemo, useState } from "react";
 import { api, ApiError } from "../../api";
 import { PokeballSpinner } from "../PokeballSpinner";
 import { useResource } from "../../hooks/useResource";
-import type { Target } from "../../types";
+import type { ProgressionMapSummary, Target } from "../../types";
+import { useUrlState } from "../../hooks/useUrlState";
+import { ProgressionMapsList } from "../progression/ProgressionMapsList";
+import { ProgressionView } from "../progression/ProgressionView";
 import { ErrorView, EmptyView } from "../StatusView";
 import { TargetAddForm } from "../targets/TargetAddForm";
 import { TargetList } from "../targets/TargetList";
@@ -25,6 +28,8 @@ type Props = {
 export function TargetsTab({ onViewBackdrop }: Props) {
   const { data, error, status, isLoading, reload } =
     useResource<Target[]>(api.targets);
+  const maps = useResource<ProgressionMapSummary[]>(api.progressionMaps);
+  const [view, update] = useUrlState();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
@@ -50,6 +55,21 @@ export function TargetsTab({ onViewBackdrop }: Props) {
     }
   }
 
+  // An open progression map takes the whole tab, like the standalone page did.
+  if (view.map) {
+    return (
+      <div className="tab tab--targets" id="tab-targets">
+        <ProgressionView
+          key={view.map}
+          slug={view.map}
+          summary={maps.data?.find((m) => m.slug === view.map) ?? null}
+          view={view}
+          update={update}
+        />
+      </div>
+    );
+  }
+
   if (error !== null) return <ErrorView message={error} status={status} />;
   if (isLoading)
     return (
@@ -65,6 +85,11 @@ export function TargetsTab({ onViewBackdrop }: Props) {
           {targets.length} registered {targets.length === 1 ? "target" : "targets"}
         </span>
       </div>
+
+      <ProgressionMapsList
+        maps={maps.data ?? []}
+        onOpen={(slug) => update({ map: slug, mapLoc: null, mapType: null, mapOrder: "level" })}
+      />
 
       <TargetAddForm onAdded={reload} />
 
@@ -102,6 +127,7 @@ export function TargetsTab({ onViewBackdrop }: Props) {
           )}
         </div>
       )}
+
     </div>
   );
 }

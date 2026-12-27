@@ -67,6 +67,14 @@ export interface ViewState {
   /** An explicit à-la-carte stage seed for the workbench (deep links from a
       profile section's suggest button), or null for smart defaults. */
   makeoverSelect: DesignStage[] | null;
+  /** Targets tab: the open progression map's namespace slug (#144), or null. */
+  map: string | null;
+  /** Progression map: the selected location name, or null for the first. */
+  mapLoc: string | null;
+  /** Progression map: the monotype filter as a type slug ("fire"), or null. */
+  mapType: string | null;
+  /** Progression map: location order — by typical level (default) or docs. */
+  mapOrder: "level" | "docs";
 }
 
 const KINDS: readonly KindKey[] = [
@@ -123,6 +131,10 @@ function readState(): ViewState {
     makeover: mk.species,
     makeoverStage: mk.stage,
     makeoverSelect: mk.selected,
+    map: params.get("map"),
+    mapLoc: params.get("mloc"),
+    mapType: params.get("mtype"),
+    mapOrder: params.get("morder") === "docs" ? "docs" : "level",
   };
   return cachedState;
 }
@@ -158,6 +170,10 @@ const OWNED_PARAMS = [
   "tredux",
   "toff",
   "tsuggest",
+  "map",
+  "mloc",
+  "mtype",
+  "morder",
   ...MAKEOVER_PARAMS,
 ] as const;
 
@@ -183,6 +199,15 @@ function writeState(next: ViewState): void {
   if (next.teamRedux) params.set("tredux", "1");
   if (next.teamOffense) params.set("toff", "1");
   if (next.teamSuggest) params.set("tsuggest", "1");
+  // The map params belong to the Targets tab; leaving it drops them, the same
+  // way a tab switch never carries another tab's view state along.
+  const onMap = next.kind === "targets" && next.map;
+  if (onMap) {
+    params.set("map", next.map as string);
+    if (next.mapLoc) params.set("mloc", next.mapLoc);
+    if (next.mapType) params.set("mtype", next.mapType);
+    if (next.mapOrder === "docs") params.set("morder", "docs");
+  }
   encodeMakeover(params, {
     species: next.makeover,
     stage: next.makeoverStage,

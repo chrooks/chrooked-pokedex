@@ -1,0 +1,742 @@
+/* Progression map (#144) — ported from the standalone template's stylesheet.
+   Same layout, sizes, and rhythm; the template's hard-coded palette is mapped
+   onto the dex tokens where one exists:
+     --bg → --surface-1   --panel → --surface-2   --ink → --text
+     --muted → --text-dim --line → --line         type fills → --type-*
+   No token exists for the template's burnt-orange accent, the level ramp, the
+   wild-bar blue, or the sea color behind the region image, so those stay local
+   (--pm-*), with the accent re-solved per theme so it reads as text on both. */
+
+.pm {
+  --pm-accent: oklch(72% 0.14 48);
+  --pm-warn: oklch(70% 0.16 30);
+  --pm-wild: #9bb7c9;
+  --pm-sea: #cfe3ee;
+  --pm-marker-ink: oklch(98% 0.004 19);
+  --pm-dim: 0.22;
+  container-type: inline-size;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+:root[data-theme="light"] .pm {
+  --pm-accent: oklch(52% 0.15 45);
+  --pm-warn: oklch(46% 0.16 30);
+}
+
+/* --- Header ------------------------------------------------------------ */
+
+.pm-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 12px 24px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.pm-header__top {
+  margin-bottom: 8px;
+}
+
+.pm-header h1 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.pm-sub {
+  color: var(--text-dim);
+  font-size: 12.5px;
+}
+
+.pm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.pm-controls__types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pm-label {
+  margin-right: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.pm-seg {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.pm-seg button {
+  padding: 5px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pm-seg button:hover {
+  color: var(--text);
+}
+
+.pm-seg button.pm-on {
+  background: var(--text);
+  color: var(--surface-1);
+}
+
+.pm-typechips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* The template's filter chips were solid type fills at 55% opacity; here they
+   take the dex type-chip formula (type color as text on a tint of itself) so
+   every label stays legible on both themes, and "on" fills solid. */
+.pm-tchip {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in oklch, var(--chip) 45%, var(--surface-2));
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--chip) 16%, var(--surface-0));
+  color: color-mix(in oklch, var(--chip) 62%, var(--text));
+  font: 600 11.5px/1.4 var(--font-sans);
+  cursor: pointer;
+  opacity: 0.75;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.pm-tchip:hover {
+  opacity: 1;
+}
+
+.pm-tchip.pm-on {
+  opacity: 1;
+  background: var(--chip);
+  color: var(--surface-0);
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* --- Layout -------------------------------------------------------------- */
+
+.pm-main {
+  display: grid;
+  grid-template-columns: minmax(520px, 1.25fr) minmax(380px, 1fr);
+  gap: 18px;
+  padding: 18px 0 40px;
+  align-items: start;
+}
+
+@container (max-width: 960px) {
+  .pm-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.pm-card {
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.pm-card h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* --- Region map ------------------------------------------------------------ */
+
+.pm-mapwrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--pm-sea);
+}
+
+.pm-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.pm-map--dragging {
+  cursor: grabbing;
+}
+
+.pm-map__image {
+  image-rendering: pixelated;
+}
+
+.pm-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pm-zoom button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--surface-2) 94%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.pm-zoom button svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.pm-zoom button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+.pm-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pm-zoomhint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: color-mix(in oklch, var(--surface-2) 85%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.pm-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.pm-dot {
+  stroke: var(--pm-marker-ink);
+  stroke-width: 1.4;
+}
+
+.pm-marker text {
+  font: 700 7.5px/1 var(--font-mono);
+  fill: var(--pm-marker-ink);
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* The selection stroke is drawn on the light region image, so it stays dark
+   in both themes (the template's ink). */
+.pm-marker.pm-sel .pm-dot,
+.pm-marker:focus-visible .pm-dot {
+  stroke: oklch(22% 0.01 60);
+  stroke-width: 2.2;
+}
+
+.pm-dim {
+  opacity: var(--pm-dim);
+}
+
+.pm-ring {
+  fill: none;
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+
+.pm-ring--evo {
+  stroke-dasharray: 3 2.2;
+}
+
+.pm-path {
+  fill: none;
+  stroke: oklch(22% 0.01 60 / 0.55);
+  stroke-width: 1.1;
+  stroke-dasharray: 2 2;
+}
+
+.pm-offmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.pm-offmap button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pm-offmap button:hover {
+  border-color: var(--line-strong);
+}
+
+.pm-offmap button.pm-sel {
+  border-color: var(--text);
+}
+
+.pm-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: var(--pm-marker-ink);
+  font: 700 10.5px var(--font-mono);
+}
+
+.pm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.pm-ramp {
+  display: inline-block;
+  width: 140px;
+  height: 8px;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+/* --- Level curve ------------------------------------------------------------ */
+
+.pm-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pm-chart__ax {
+  stroke: var(--line);
+}
+
+.pm-chart text,
+.pm-legend svg text {
+  font: 10px var(--font-mono);
+  fill: var(--text-dim);
+}
+
+.pm-chart__col {
+  cursor: pointer;
+}
+
+.pm-chart__hit {
+  fill: transparent;
+}
+
+.pm-chart__col:hover .pm-chart__hit {
+  fill: color-mix(in oklch, var(--text) 5%, transparent);
+}
+
+.pm-chart__col.pm-sel .pm-chart__hit {
+  fill: color-mix(in oklch, var(--pm-accent) 14%, transparent);
+}
+
+.pm-chart__wild {
+  fill: var(--pm-wild);
+}
+
+.pm-chart__ace {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.pm-chart__ace-dot {
+  fill: var(--text);
+}
+
+.pm-chart__gym {
+  fill: var(--pm-accent);
+  stroke: var(--pm-accent);
+  stroke-width: 1.4;
+}
+
+.pm-chart__boss {
+  fill: var(--surface-2);
+  stroke: var(--pm-accent);
+  stroke-width: 1.4;
+}
+
+.pm-chart__post line {
+  stroke: var(--text-dim);
+  stroke-dasharray: 3 3;
+}
+
+/* --- Side panel ---------------------------------------------------------------- */
+
+.pm-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.pm-tabs button {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-1);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pm-tabs button.pm-on {
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pm-tabs button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pm-loc-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.pm-loc-head h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.pm-facts {
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.pm-block {
+  margin-top: 14px;
+}
+
+.pm-block h4 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.pm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pm-table--wild {
+  margin-bottom: 8px;
+}
+
+.pm-table td,
+.pm-table th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.pm-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.pm-r,
+.pm-table td.pm-r,
+.pm-table th.pm-r {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pm-hit-direct td {
+  background: color-mix(in oklch, var(--pm-accent) 14%, transparent);
+}
+
+.pm-hit-evo td {
+  background: color-mix(in oklch, var(--pm-accent) 6%, transparent);
+}
+
+.pm-miss td {
+  opacity: 0.45;
+}
+
+.pm-types {
+  white-space: normal;
+}
+
+.pm-types .type-chip {
+  margin-right: 2px;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 16px;
+  vertical-align: 1px;
+}
+
+.pm-note {
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+.pm-warn {
+  font-size: 11.5px;
+  color: var(--pm-warn);
+}
+
+.pm-evo {
+  font-size: 11.5px;
+  color: var(--pm-accent);
+}
+
+.pm-boss {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pm-boss__who {
+  font-weight: 600;
+}
+
+.pm-boss__party {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.pm-pill {
+  margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+}
+
+.pm-pill--gym {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--surface-1);
+}
+
+.pm-pill--late {
+  border-style: dashed;
+}
+
+.pm details summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.pm-empty {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-dim);
+}
+
+.pm-pool-row {
+  cursor: pointer;
+}
+
+.pm-pool-row:hover td {
+  background: color-mix(in oklch, var(--text) 4%, transparent);
+}
+
+.pm-pool-row:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.pm-caveat {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+
+/* --- Back + Error State ------------------------------------------------------- */
+
+.pm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.pm-back svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.pm-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 65ch;
+  padding: var(--space-5);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.pm-error__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.pm-error__detail {
+  margin: 0 0 var(--space-2);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+}
+
+/* --- The maps list in the Targets tab ------------------------------------------ */
+
+.progression-maps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progression-maps__title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.progression-maps__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progression-maps__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.progression-maps__item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-3);
+}
+
+.progression-maps__item:focus-visible {
+  outline: 2px solid var(--chrome);
+  outline-offset: 2px;
+}
+
+.progression-maps__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.progression-maps__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-tchip,
+  .progression-maps__item {
+    transition: none;
+  }
+}
