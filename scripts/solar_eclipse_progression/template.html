@@ -32,8 +32,16 @@ main { display: grid; grid-template-columns: minmax(520px, 1.25fr) minmax(380px,
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
 .mapwrap { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; overflow: hidden; background: #cfe3ee; }
-.mapwrap img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.mapwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mapwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; }
+.mapwrap svg.dragging { cursor: grabbing; }
+.mapwrap image { image-rendering: pixelated; }
+.zoom { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.zoom button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255,253,248,.94);
+  font: 600 16px/1 inherit; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.zoom button:hover { background: #fff; }
+.zoom button:disabled { opacity: .35; cursor: default; }
+.zoomhint { position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: var(--ink); background: rgba(255,253,248,.85);
+  border-radius: 5px; padding: 2px 7px; pointer-events: none; }
 .marker { cursor: pointer; }
 .marker circle.dot { stroke: #fff; stroke-width: 1.4; }
 .marker text { font: 700 7.5px/1 var(--mono); fill: #fff; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
@@ -104,7 +112,9 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
   <div>
     <div class="card">
       <h2>Where — region map, numbered in progression order</h2>
-      <div class="mapwrap"><img alt="Solaria region map" src="data:image/png;base64,__REGION_PNG__"><svg id="map" viewBox="0 0 480 320"></svg></div>
+      <div class="mapwrap"><svg id="map" viewBox="0 0 480 320" role="img" aria-label="Solaria region map"></svg>
+        <div class="zoom"><button id="zin" title="Zoom in" aria-label="Zoom in">+</button><button id="zout" title="Zoom out" aria-label="Zoom out">−</button><button id="zreset" title="Reset view" aria-label="Reset view">⟲</button></div>
+        <div class="zoomhint">Scroll or pinch to zoom · drag to pan</div></div>
       <div class="offmap" id="offmap"></div>
       <div class="legend" id="legend"></div>
     </div>
@@ -243,6 +253,65 @@ function center(loc) {
   return [best[0] * T + T / 2, best[1] * T + T / 2];
 }
 
+// ---- Zoom and pan: the SVG viewBox is the camera. ----
+const MAP_W = D.map.w, MAP_H = D.map.h, ZOOM_MAX = 6, ZOOM_STEP = 1.5;
+let view = { x: 0, y: 0, w: MAP_W, h: MAP_H }, dragMoved = false;
+function clampView(v) {
+  const w = Math.min(MAP_W, Math.max(MAP_W / ZOOM_MAX, v.w)), h = w * MAP_H / MAP_W;
+  return { w, h, x: Math.min(MAP_W - w, Math.max(0, v.x)), y: Math.min(MAP_H - h, Math.max(0, v.y)) };
+}
+// Zoom by `factor` keeping map point (px, py) fixed under the cursor.
+function zoomAt(factor, px, py) {
+  const w = view.w / factor, h = view.h / factor;
+  view = clampView({ w, h, x: px - (px - view.x) / factor, y: py - (py - view.y) / factor });
+  renderMap();
+}
+function toMap(svg, cx, cy) {
+  const r = svg.getBoundingClientRect();
+  return [view.x + (cx - r.left) / r.width * view.w, view.y + (cy - r.top) / r.height * view.h];
+}
+function initZoom() {
+  const svg = document.getElementById("map"), pts = new Map();
+  let last = null, pinch = null;
+  svg.addEventListener("wheel", e => {
+    e.preventDefault();
+    const [px, py] = toMap(svg, e.clientX, e.clientY);
+    zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), px, py);
+  }, { passive: false });
+  svg.addEventListener("dblclick", e => { const [px, py] = toMap(svg, e.clientX, e.clientY); zoomAt(ZOOM_STEP, px, py); });
+  svg.addEventListener("pointerdown", e => {
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    dragMoved = false; last = [e.clientX, e.clientY];
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const r = svg.getBoundingClientRect();
+    if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const [px, py] = toMap(svg, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      dragMoved = true; zoomAt(d / pinch, px, py); pinch = d; return;
+    }
+    const dx = e.clientX - last[0], dy = e.clientY - last[1];
+    if (!dragMoved && Math.hypot(dx, dy) < 4) return;
+    if (!dragMoved) { dragMoved = true; svg.setPointerCapture(e.pointerId); svg.classList.add("dragging"); }
+    last = [e.clientX, e.clientY];
+    view = clampView({ ...view, x: view.x - dx / r.width * view.w, y: view.y - dy / r.height * view.h });
+    renderMap();
+  });
+  const end = e => {
+    pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    svg.classList.remove("dragging");
+    setTimeout(() => { dragMoved = false; }, 0);
+  };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  const centre = () => [view.x + view.w / 2, view.y + view.h / 2];
+  document.getElementById("zin").onclick = () => zoomAt(ZOOM_STEP, ...centre());
+  document.getElementById("zout").onclick = () => zoomAt(1 / ZOOM_STEP, ...centre());
+  document.getElementById("zreset").onclick = () => { view = { x: 0, y: 0, w: MAP_W, h: MAP_H }; renderMap(); };
+}
+
 function renderMap() {
   const L = ordered(), svg = document.getElementById("map");
   const placed = L.filter(l => l.pts.length);
@@ -253,16 +322,22 @@ function renderMap() {
     let [x, y] = center(l); const key = x + "," + y; const n = used.get(key) || 0; used.set(key, n + 1);
     return [l.name, [x + n * 9, y - n * 9]];
   }));
-  let out = `<polyline class="path" points="${placed.map(l => pos.get(l.name).join(",")).join(" ")}"/>`;
+  const k = MAP_W / view.w;  // zoom factor; markers counter-scale to stay the same size
+  let out = `<image href="data:image/png;base64,__REGION_PNG__" x="0" y="0" width="${MAP_W}" height="${MAP_H}"/>`;
+  out += `<polyline class="path" vector-effect="non-scaling-stroke" points="${placed.map(l => pos.get(l.name).join(",")).join(" ")}"/>`;
   for (const l of placed.slice().reverse()) {
     const [x, y] = pos.get(l.name), m = state.type ? locMatch(l, state.type) : null;
     const dim = state.type && !m ? " dim" : "", sel = state.sel === l.name ? " sel" : "";
     out += `<g class="marker${dim}${sel}" data-loc="${l.name}"><title>${step.get(l.name)}. ${l.name}${l.lvl ? " — ~Lv. " + l.lvl : ""}</title>`;
-    if (m) out += `<circle class="ring ${m === "evo" ? "evo" : ""}" cx="${x}" cy="${y}" r="10.5" stroke="${TYPES[state.type]}"/>`;
-    out += `<circle class="dot" cx="${x}" cy="${y}" r="7" fill="${lvColor(l.lvl)}"/><text x="${x}" y="${y + .3}">${step.get(l.name)}</text></g>`;
+    out += `<g transform="translate(${x} ${y}) scale(${1 / k})">`;
+    if (m) out += `<circle class="ring ${m === "evo" ? "evo" : ""}" r="10.5" stroke="${TYPES[state.type]}"/>`;
+    out += `<circle class="dot" r="7" fill="${lvColor(l.lvl)}"/><text y=".3">${step.get(l.name)}</text></g></g>`;
   }
   svg.innerHTML = out;
-  svg.querySelectorAll(".marker").forEach(g => g.onclick = () => select(g.dataset.loc));
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  svg.querySelectorAll(".marker").forEach(g => g.onclick = () => { if (!dragMoved) select(g.dataset.loc); });
+  document.getElementById("zin").disabled = k >= ZOOM_MAX - 1e-6;
+  document.getElementById("zout").disabled = k <= 1 + 1e-6;
 
   const off = L.filter(l => !l.pts.length);
   document.getElementById("offmap").innerHTML = `<span class="label">Off the town map</span>` + off.map(l => {
@@ -428,6 +503,7 @@ document.querySelectorAll("#order button").forEach(b => b.onclick = () => {
 });
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { if (!b.disabled) { state.tab = b.dataset.t; renderSide(); } });
 state.sel = ordered()[0].name;
+initZoom();
 render();
 </script>
 </body>
