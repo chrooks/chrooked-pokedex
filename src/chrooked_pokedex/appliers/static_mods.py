@@ -4,7 +4,8 @@ Static mods are self-contained Ruby that is not a Ruleset behavior. On Rejuv the
 are ``references/rejuv-harness/chrooked_zz_<id>.rb`` (QoL hotkeys, form
 switchers, Kirin shims). On Essentials 21 (Nova) the one static mod is generated,
 Redux Mode (``behavior/redux.py``), and the behavior installer writes it; on
-Essentials v19 (Solar Eclipse) they are Redux Mode, rendered for v19, and the
+Essentials v19 (Solar Eclipse) they are Redux Mode, rendered for v19, the
+generated Type Lure (``behavior/type_lure.py``), and the
 hand-written ``references/essentials19-harness/chrooked_zz_<id>.rb``.
 Each file describes itself in structured header lines right under its
 ``# chrooked:`` tag — the file is the one home for its own metadata:
@@ -25,7 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..behavior import redux
+from ..behavior import redux, type_lure
 from ..report import ApplyReport, ReportEntry
 
 PREFIX = "chrooked_zz_"
@@ -82,10 +83,13 @@ def catalog(source_dir: Path) -> list[StaticMod]:
 _REFERENCES = Path(__file__).resolve().parents[3] / "references"
 ESSENTIALS21_DIR = _REFERENCES / "essentials21-harness"
 _ESSENTIALS21_GENERATED = {redux.FILE: redux.render_essentials21}
-# v19 (Solar Eclipse): Redux Mode rendered for v19 (#138) and B-to-Run (#139). The
-# Essentials 21 hand-written ones are v21 UI code and are not installed there.
+# v19 (Solar Eclipse): Redux Mode rendered for v19 (#138), B-to-Run (#139) and Type
+# Lure (#141). The Essentials 21 hand-written ones are v21 UI code, not installed there.
 ESSENTIALS19_DIR = _REFERENCES / "essentials19-harness"
-_ESSENTIALS19_GENERATED = {redux.FILE: redux.render_essentials19}
+_ESSENTIALS19_GENERATED = {
+    redux.FILE: redux.render_essentials19,
+    type_lure.FILE: type_lure.render_essentials19,
+}
 
 
 def _sources(harness: Path, generated: dict) -> dict[str, "callable"]:

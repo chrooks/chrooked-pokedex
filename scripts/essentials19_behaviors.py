@@ -25,8 +25,9 @@ the row has is never removed. The 16.2 applier writes only the letters a 16.2 ga
 
 Static mods: Redux Mode (#138) installs, rendered for v19 (`behavior.redux.
 render_essentials19`: the Options row through PokemonOption_Scene#pbAddOnOptions, the
-handler patches on both the shim's bridged tables and v19's own), unless the Target's
-mods.yaml turns it off. The other v21 static mods (PC Level All, the companion,
+handler patches on both the shim's bridged tables and v19's own) and so does Type Lure
+(#141, `behavior.type_lure`: the wild table filtered to one type), unless the Target's
+mods.yaml turns them off. The other v21 static mods (PC Level All, the companion,
 ability resync) are v21 UI code and have no v19 version, so they are not installed.
 
 Usage: python scripts/essentials19_behaviors.py GAME_DIR [--as SLUG] [--report PATH]
