@@ -482,7 +482,10 @@ export function typePool(
       if (!m.kind) return;
       const e = seen.get(key);
       if (e) {
-        seen.set(key, { ...e, more: [...e.more, loc.name] });
+        // Count each other place once (a gift and a wild slot at one place is one place).
+        if (e.loc.name !== loc.name && !e.more.includes(loc.name)) {
+          seen.set(key, { ...e, more: [...e.more, loc.name] });
+        }
         return;
       }
       seen.set(key, { key, match: m, step: i + 1, loc, how, lv, more: [] });

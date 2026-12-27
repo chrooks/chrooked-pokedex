@@ -112,6 +112,19 @@ describe("typePool", () => {
   });
 });
 
+describe("typePool counting", () => {
+  it("counts a place once when a species is both a gift and a wild slot there", () => {
+    const L = [
+      loc({ n: 1, name: "A", wild: [{ sp: "PIKA", method: "Land", min: 3, max: 3, weight: 1, area: "A" }],
+        gifts: [{ sp: "PIKA", kind: "gift", level: 5, area: "A" }] }),
+      loc({ n: 2, name: "B", wild: [{ sp: "PIKA", method: "Land", min: 9, max: 9, weight: 1, area: "B" }],
+        gifts: [{ sp: "PIKA", kind: "gift", level: 9, area: "B" }] }),
+    ];
+    const rows = typePool(L, "Electric", createMatcher(resolveSpecies(DATA, DEX)));
+    expect(rows[0].more).toEqual(["B"]);
+  });
+});
+
 describe("wildTables", () => {
   it("merges slots per species and computes rates", () => {
     const [t] = wildTables(DATA.locations[1]);

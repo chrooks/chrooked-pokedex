@@ -80,14 +80,16 @@ export function ProgressionView({ slug, summary, view, update }: Props) {
   const { data, error, isLoading } = useResource<ProgressionMap>(fetcher);
   // The same base-Canon dex list App fetches (a shared useResource cache hit),
   // so types are live: a Ruleset edit shows on the map with no rebuild.
-  const dex = useResource<DexEntry[]>(api.dex).data;
+  const dexRes = useResource<DexEntry[]>(api.dex);
   const onBack = useCallback(
     () => update({ map: null, mapLoc: null, mapType: null, mapOrder: "level" }),
     [update],
   );
 
   if (error !== null) return <ProgressionError slug={slug} message={error} onBack={onBack} />;
-  if (isLoading || data === null) {
+  // Wait for the dex too, so no species flashes "no Canon match" while it loads.
+  // A failed dex fetch still renders, honestly flagged as game types.
+  if (isLoading || data === null || (dexRes.data === null && dexRes.error === null)) {
     return (
       <div className="tab-loading">
         <PokeballSpinner label="Loading progression map…" />
@@ -99,7 +101,7 @@ export function ProgressionView({ slug, summary, view, update }: Props) {
       slug={slug}
       data={data}
       summary={summary}
-      dex={dex}
+      dex={dexRes.data}
       view={view}
       update={update}
       onBack={onBack}
@@ -115,7 +117,7 @@ type LoadedProps = Props & {
 
 function LoadedMap({ slug, data, summary, dex, view, update, onBack }: LoadedProps) {
   const type = parseMapType(view.mapType);
-  const order = data.has_docs_order || view.mapOrder === "level" ? view.mapOrder : "level";
+  const order = view.mapOrder;
   // The side panel opens on the pool when a type is already filtered (reload-safe).
   const [tab, setTab] = useState<"loc" | "pool">(type ? "pool" : "loc");
 

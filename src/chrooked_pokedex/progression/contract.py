@@ -152,6 +152,13 @@ def _validate_location(loc: Any, i: int, species: dict, out: list[str]) -> None:
             at = f"{where}.{key}[{r}]"
             if not _check_fields(row, fields, at, out):
                 continue
+            if key in ("trainers", "bosses"):
+                if not all(_is(v, int) for v in row.get("levels") or []):
+                    out.append(f"{at}.levels: expected ints")
+                if not all(isinstance(v, str) for v in row.get("party") or []):
+                    out.append(f"{at}.party: expected strings")
+                if key == "bosses" and not row.get("levels"):
+                    out.append(f"{at}.levels: a boss needs at least one level")
             if "sp" in fields and row.get("sp") not in species:
                 out.append(f"{at}.sp: {row.get('sp')!r} is not in species")
             if key == "gifts":
@@ -196,8 +203,15 @@ def validate(raw: Any) -> list[str]:
         _check_fields(raw["map"], {"w": int, "h": int, "tile": int}, "map", out)
     species = raw["species"] if isinstance(raw.get("species"), dict) else {}
     _validate_species(species, out)
-    for i, loc in enumerate(raw["locations"] if isinstance(raw.get("locations"), list) else []):
+    locations = raw["locations"] if isinstance(raw.get("locations"), list) else []
+    seen: set[str] = set()
+    for i, loc in enumerate(locations):
         _validate_location(loc, i, species, out)
+        name = loc.get("name") if isinstance(loc, dict) else None
+        if isinstance(name, str):
+            if name in seen:
+                out.append(f"locations[{i}].name: duplicate {name!r} (names are keys)")
+            seen.add(name)
     if isinstance(raw.get("names"), dict) and not all(
         isinstance(v, str) for v in raw["names"].values()
     ):

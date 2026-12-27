@@ -65,6 +65,18 @@ def test_wrong_version_and_bool_level_are_reported() -> None:
 
 
 @pytest.mark.unit
+def test_duplicate_location_and_empty_boss_levels_are_reported() -> None:
+    raw = _minimal()
+    raw["locations"][1]["name"] = "Route 1"
+    raw["locations"][1]["bosses"][0]["levels"] = []
+    raw["locations"][0]["trainers"][0]["party"] = [7]
+    problems = validate(raw)
+    assert any("duplicate 'Route 1'" in p for p in problems)
+    assert any("a boss needs at least one level" in p for p in problems)
+    assert any("trainers[0].party: expected strings" in p for p in problems)
+
+
+@pytest.mark.unit
 def test_non_object_is_reported() -> None:
     assert validate([]) == ["progression: expected an object"]
 

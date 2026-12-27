@@ -47,7 +47,10 @@ export function TypePool({ ordered, onPick }: Props) {
               tabIndex={0}
               onClick={() => onPick(r.loc.name)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") onPick(r.loc.name);
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onPick(r.loc.name);
+                }
               }}
             >
               <td className="pm-r">{r.step}</td>

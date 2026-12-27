@@ -80,6 +80,7 @@ export function RegionMap({ ordered, regionUrl, selected, maxLevel, onSelect }: 
   }, [MAP_W, MAP_H]);
 
   function onPointerDown(e: React.PointerEvent<SVGSVGElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return; // right/middle click never pans
     const g = gesture.current;
     g.pts.set(e.pointerId, [e.clientX, e.clientY]);
     g.moved = false;
@@ -125,6 +126,9 @@ export function RegionMap({ ordered, regionUrl, selected, maxLevel, onSelect }: 
     const g = gesture.current;
     g.pts.delete(e.pointerId);
     if (g.pts.size < 2) g.pinch = null;
+    // Lifting one finger of a pinch: keep panning from the finger still down.
+    const rest = [...g.pts.values()][0];
+    if (rest) g.last = rest;
     setDragging(false);
     // Let the click that ends a drag see `moved` before it resets.
     setTimeout(() => {
