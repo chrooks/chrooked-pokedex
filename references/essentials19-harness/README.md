@@ -17,6 +17,7 @@ v19 with no second copy.
 | `compat/001_essentials19_v21_names.rb` | the shim: class names, the `Battle::AbilityEffects` tables bridged onto `BattleHandlers` (with argument adapters where v21 changed them), move flags as v21 names, the small 21.99 helpers | `Data/Scripts/998_ChrookedCompat/` |
 | (generated) `002_move_flags.rb` | each Ruleset move's flags its `moves.txt` row lacks; one with a v19 letter (Pulse, Slicing, Wind, ...) also gets the letter, the rest (Kicking, Bone, ...) only the v21 name | `Data/Scripts/998_ChrookedCompat/` |
 | `compat/003_essentials19_split_steps.rb` | the small methods 21.99 split out, which v19 runs inline: `pbEntryHazards`, `pbEORStatusProblemDamage`, `pbEOREffectDamage` (restated at load from the game's own `Scripts.rxdata` text), `pbCalcDamageMultipliersStatusConditions`, the airborne Ground check; inert v21 AI methods | `Data/Scripts/998_ChrookedCompat/` |
+| (generated) `chrooked_zz_redux.rb` | Redux Mode, the one static mod on v19 (#138): `behavior/redux.py` `render_essentials19` | `Data/Scripts/998_ChrookedMods/` |
 | `excluded.txt` | mechanics whose v21 port cannot run on v19; they ship DATA ONLY or keep the game's own version (now: frostbite) | — |
 | `chrooked_<id>.rb` (now: chloroplast, quickfeet) | a v19 port of its own, which wins over the v21 one | `Data/Scripts/998_ChrookedMods/` |
 | `lab/` | lab-only: the `$DEBUG` compile switch and the boot probe | `998_ChrookedDexLab/` |
@@ -31,6 +32,49 @@ v19 with no second copy.
 built from v19's flat-CSV PBS; `scripts/essentials19_score.py` scores the log with the
 v21 harness checks, with the three type-effectiveness factors (Corrosion, Gastric
 Snare, Soul-Sight) put back on v21's scale (v19 logs them 4 times larger).
+
+## Redux Mode (static mod, #138)
+
+The same Redux Mode Nova and Revival run (`../essentials21-harness/README.md`, "Redux
+Mode"): an Options row, **Off by default**; when On, every battler on both sides has
+all of its species' regular and hidden abilities at once. `scripts/essentials19_behaviors.py`
+installs it as `chrooked_zz_redux.rb`, rendered for v19, unless
+`ruleset/targets/solar-eclipse/mods.yaml` turns it off. The other v21 static mods (PC
+Level All, the companion, ability resync) are v21 UI code and stay off v19.
+
+Two parts differ from the v21 file; the battler code (the ability list, the held
+GameData copy, `hasActiveAbility?`, `abilityName`) is shared:
+
+- **The Options row.** v19 has no `MenuHandlers`. Solar Eclipse's pause menu (Voltseon's
+  Pause Menu) and its load screen both open the game's own `PokemonOption_Scene`, whose
+  `pbAddOnOptions` is v19's hook for extra rows, so the row is appended there: the last
+  row before Control Settings and Exit. The game's `getDescriptionString` gives it its
+  help text. The value lives on `$PokemonSystem`, which the save stores whole; a save from
+  before the mod has none, which reads as Off.
+- **The handler tables.** v19's engine triggers `BattleHandlers`' `AbilityHandlerHash`
+  tables; the ports and the self-test trigger the shim's bridged
+  `Battle::AbilityEffects` tables. Both are patched. Each runs the listed abilities'
+  handlers in v21's space (through the bridge, so a merge rule such as SpeedCalc's
+  THREAD reads the arguments it was written for); the engine's call goes back through
+  the bridge's own adapter into v19's arguments.
+
+Elite Battle DX's ability splash names the primary ability by itself; the v19 file
+hands it the listed ability whose handler is running, as the v21 file does through
+`abilityName`. The splash itself is unproven in the lab: the self-test's scene draws
+no splash.
+
+`scripts/solar_eclipse_selftest.sh redux` runs the v21 self-test's `redux` probe, plus
+an Options probe (`selftest/011_selftest_v19.rb`) that opens the game's Options scene
+with a `PokemonSystem` that never set the option and saves a screenshot of it
+(`selftest-logs/chrooked-redux-options.png`). A static mod has no spec, so these lines
+are its score:
+
+    [chrooked:selftest] REDUX mode=0 ids=- primary=INTIMIDATE intimidate=-1 moxie=0 speed=100->100 result=PASS
+    [chrooked:selftest] REDUX mode=1 ids=INTIMIDATE/QUICKFEET/MOXIE primary=INTIMIDATE intimidate=-1 moxie=1 speed=100->150 result=PASS
+    [chrooked:selftest] REDUX options rows=32 row=31 values=Off/On shown=0 unset=true desc="Choose whether every Pokémon in battle has all of its species' abilities at once." shot=true result=PASS
+
+Redux wraps every ability table's `trigger` whether it is On or not, so `--all` is its
+regression proof.
 
 ## Rules
 
