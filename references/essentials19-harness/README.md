@@ -27,6 +27,7 @@ v19 with no second copy.
 | `selftest/013_selftest_type_lure.rb` | lab-only: the `type_lure` probe (Type Lure, #141) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/012_selftest_run.rb` | lab-only: the `run` probe (B-to-Run, #139) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/014_selftest_pclevelall.rb` | lab-only: the `pclevelall` probe (Level Up All, #140) | `998_ChrookedDexLab/`, by the self-test only |
+| `selftest/015_selftest_aicrit.rb` | lab-only: the `aicrit` probe (the AI's damage estimate runs v21 crit handlers with its move; Night Stalker crashed there) | `998_ChrookedDexLab/`, by the self-test only |
 | `selftest/011_selftest_v19.rb` | lab-only: what the v21 self-test needs on v19 (`$Trainer`, `GameStats`, scene and item stubs; FIGHT skipped) and the measures v19 answers another way (Solar Beam's single turn) | `998_ChrookedDexLab/`, by the self-test only |
 
 ## Commands

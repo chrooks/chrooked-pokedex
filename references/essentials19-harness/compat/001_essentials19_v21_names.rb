@@ -372,10 +372,26 @@ end
 class PokeBattle_Move
   alias chrooked_v19_pbIsCritical? pbIsCritical?
   def pbIsCritical?(user, target)
+    prior = ChrookedV19.crit_move
     ChrookedV19.crit_move = self
     chrooked_v19_pbIsCritical?(user, target)
   ensure
-    ChrookedV19.crit_move = nil
+    ChrookedV19.crit_move = prior
+  end
+end
+
+# The AI's damage estimate calls the CriticalCalc tables too (AI_Move_Utilities,
+# medium skill and up), outside pbIsCritical?, so it records its move as well; without
+# it a v21 crit handler gets a nil move (Night Stalker's move.id crashed the first
+# trainer turn of a battle).
+class PokeBattle_AI
+  alias chrooked_v19_pbRoughDamage pbRoughDamage
+  def pbRoughDamage(move, user, target, skill, baseDmg)
+    prior = ChrookedV19.crit_move
+    ChrookedV19.crit_move = move
+    chrooked_v19_pbRoughDamage(move, user, target, skill, baseDmg)
+  ensure
+    ChrookedV19.crit_move = prior
   end
 end
 

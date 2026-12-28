@@ -81,9 +81,10 @@ for ((i = 0; i < ${#MECHS[@]}; i += BATCH)); do
   # A static mod (Redux Mode) has no spec: its lab probe scored itself beside the measurement.
   specs=()
   for mech in "${batch[@]}"; do
-    if [ -f "${MODS}/chrooked_zz_${mech}.rb" ]; then
+    # A lab-only probe with no mod or spec (aicrit) scores itself the same way.
+    if [ -f "${MODS}/chrooked_zz_${mech}.rb" ] || compgen -G "${V19_SELFTEST}/*_selftest_${mech}.rb" >/dev/null; then
       found="$(grep -F "] $(echo "${mech}" | tr '[:lower:]' '[:upper:]') " "${LAB}/chrooked_load.log" || true)"
-      echo "=== ${mech} (static mod, self-scored)"
+      echo "=== ${mech} (self-scored)"
       echo "${found:-${mech}: the self-test logged no measurement}"
       case "${found}" in ""|*result=FAIL*) status=1 ;; esac
     else
