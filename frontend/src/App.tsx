@@ -9,7 +9,7 @@ import { cellMap } from "./lib/typeChartGrid";
 import { stableMultiSort } from "./lib/dexSort";
 import { expandEvoLines } from "./lib/evoLine";
 import { searchTargetFor, syncSearchToNameFilter, commitSearchPill } from "./lib/searchDispatch";
-import type { Ability, CanonicalMethod, DexEntry, KindKey, Move, Target, TargetNamespace, TypeChartCell } from "./types";
+import type { Ability, CanonicalMethod, DexEntry, KindKey, Move, ProgressionMapSummary, Target, TargetNamespace, TypeChartCell } from "./types";
 import { EntityInfoProvider } from "./lib/entityInfo";
 import { applyInlineEdit, previewInlineEdit, type InlineEdit } from "./lib/inlineEdit";
 import { DeviceFrame, RAIL_KIND_ORDER } from "./components/DeviceFrame";
@@ -83,6 +83,7 @@ export default function App() {
     [typeChart.data],
   );
   const targets = useResource<Target[]>(api.targets);
+  const progressionMaps = useResource<ProgressionMapSummary[]>(api.progressionMaps);
   // The canonical evolution-method catalog drives the editor's Method dropdown.
   // Static config — fetched once and threaded down like the option lists.
   const evolutionMethods = useResource<CanonicalMethod[]>(api.evolutionMethods);
@@ -401,6 +402,22 @@ export default function App() {
     () => update({ kind: "targets", selected: null }),
     [update],
   );
+  // Maps: with one map, open it straight away; with several, land on the
+  // Targets tab's "Progression maps" list to pick one.
+  const mapList = progressionMaps.data ?? [];
+  const onlyMap = mapList.length === 1 ? mapList[0].slug : null;
+  const handleOpenMaps = useCallback(
+    () =>
+      update({
+        kind: "targets",
+        selected: null,
+        map: onlyMap,
+        mapLoc: null,
+        mapType: null,
+        mapOrder: "level",
+      }),
+    [update, onlyMap],
+  );
 
   // The rail search IS a Name filter pill: this effect live-syncs a search-owned
   // pill (a fixed sentinel id) into the ACTIVE entity's filter param — added on
@@ -577,6 +594,8 @@ export default function App() {
       onLayout={(layout) => update({ layout })}
       theme={theme}
       onToggleTheme={toggleTheme}
+      onMaps={mapList.length > 0 ? handleOpenMaps : undefined}
+      mapsActive={view.kind === "targets" && Boolean(view.map)}
       searchRef={searchRef}
       targetBar={
         <ActiveTargetSwitcher

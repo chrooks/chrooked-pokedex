@@ -133,6 +133,15 @@ export function IconLive({ className }: IconProps) {
   );
 }
 
+/** Maps: a folded paper map. */
+export function IconMap({ className }: IconProps) {
+  return (
+    <svg {...BASE} className={className}>
+      <path d="M1.5 3.5 5.5 2l5 2 4-1.5v10l-4 1.5-5-2-4 1.5Zm4-1.5v10m5-8v10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /** Search. */
 export function IconSearch({ className }: IconProps) {
   return (

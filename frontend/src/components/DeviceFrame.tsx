@@ -13,6 +13,7 @@ import {
   IconGridView,
   IconLedger,
   IconLive,
+  IconMap,
   IconMods,
   IconTable,
   IconSpecies,
@@ -80,6 +81,10 @@ type Props = {
   targetBar?: ReactNode;
   /** The offline strip (#122): rides directly under the header on every tab. */
   banner?: ReactNode;
+  /** Opens the progression maps (#144). Absent → no Maps link (no map exists). */
+  onMaps?: () => void;
+  /** A progression map is open, so the Maps link reads as current. */
+  mapsActive?: boolean;
   searchRef: RefObject<HTMLInputElement>;
   children: ReactNode;
 };
@@ -119,6 +124,8 @@ export function DeviceFrame({
   onToggleTheme,
   readout,
   banner,
+  onMaps,
+  mapsActive = false,
   targetBar,
   searchRef,
   children,
@@ -216,6 +223,20 @@ export function DeviceFrame({
                 <span className="device__nav-label">{tab.label}</span>
               </button>
             ))}
+            {onMaps && (
+              <button
+                type="button"
+                id="header-tab-maps"
+                className="device__nav-tab"
+                data-active={mapsActive}
+                aria-current={mapsActive ? "true" : undefined}
+                title={compact ? "Maps" : undefined}
+                onClick={onMaps}
+              >
+                <IconMap className="device__nav-icon" />
+                <span className="device__nav-label">Maps</span>
+              </button>
+            )}
           </nav>
           <div className="device__readout mono" id="dex-summary">
             {readout}
