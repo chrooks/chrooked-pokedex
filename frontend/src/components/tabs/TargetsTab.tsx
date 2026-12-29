@@ -90,7 +90,7 @@ export function TargetsTab({ onViewBackdrop }: Props) {
         </span>
       </div>
 
-      <ProgressionMapsList maps={maps.data ?? []} onOpen={openMap} />
+      <ProgressionMapsList maps={maps.data} onOpen={openMap} />
 
       <TargetAddForm onAdded={reload} />
 

@@ -774,3 +774,30 @@
     transition: none;
   }
 }
+
+/* No namespace carries a map yet: say how one gets here (#145). */
+.progression-maps__empty {
+  max-width: 62ch;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+}
+
+.progression-maps__empty-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.progression-maps__empty-body {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.progression-maps__empty-body code {
+  font-size: var(--text-xs);
+  color: var(--text);
+}
