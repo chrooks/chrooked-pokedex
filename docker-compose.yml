@@ -31,6 +31,9 @@ services:
       # Nova (mjolnir NV-4): staging copy for the dex UI + overrides. Compile and
       # deploy happen on the Windows PC (scripts/nova_apply.sh); no sync block here.
       - /home/chrooks/projects/nova-game:/home/chrooks/projects/nova-game
+      # Solar Eclipse (mjolnir runbook 40): staging copy for the dex UI + overrides.
+      # Apply and compile happen in the Mac lab (scripts/solar_eclipse_apply.sh); no sync block.
+      - /home/chrooks/projects/solar-eclipse-game:/home/chrooks/projects/solar-eclipse-game
       - ./targets.json:/app/targets.json
       # Key + known_hosts + config the in-process mirror uses to reach the Thor.
       - /home/chrooks/projects/rejuv-ssh:/root/.ssh:ro
