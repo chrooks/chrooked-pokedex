@@ -1,0 +1,4 @@
+# Static mods turned off for this Target. Every mod not listed installs.
+# Edited from the dex Mods tab; apply removes a listed mod's file.
+'off':
+- companion
