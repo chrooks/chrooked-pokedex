@@ -9,7 +9,6 @@ import { useCallback, useMemo, useState } from "react";
 import { api } from "../../api";
 import { useResource } from "../../hooks/useResource";
 import type { UpdateFn, ViewState } from "../../hooks/useUrlState";
-import { TYPES } from "../../lib/format";
 import {
   createMatcher,
   finalStoryLocation,
@@ -22,6 +21,7 @@ import type { DexEntry, ProgressionMap, ProgressionMapSummary } from "../../type
 import { PokeballSpinner } from "../PokeballSpinner";
 import { ProgressionContext, type ProgressionCtx } from "./context";
 import { LevelCurve, LevelCurveLegend } from "./LevelCurve";
+import { BackButton, ProgressionHeader } from "./ProgressionHeader";
 import { LocationPanel } from "./LocationPanel";
 import { RegionMap } from "./RegionMap";
 import { TypePool } from "./TypePool";
@@ -38,17 +38,6 @@ type Props = {
 /** "Pokémon Solar Eclipse v1.12.1" -> "Solar Eclipse". */
 function shortTitle(game: string): string {
   return game.replace(/^Pokémon\s+/, "").replace(/\s+v\d[\d.]*$/, "");
-}
-
-function BackButton({ onBack }: { onBack: () => void }) {
-  return (
-    <button type="button" className="btn pm-back" id="progression-back" onClick={onBack}>
-      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-        <path d="M10.6 2.4 12 3.8 7.8 8l4.2 4.2-1.4 1.4L5 8Z" />
-      </svg>
-      Back to Targets
-    </button>
-  );
 }
 
 /** The Error State: names the slug, carries the server's reason, one way out. */
@@ -144,66 +133,25 @@ function LoadedMap({ slug, data, summary, dex, view, update, onBack }: LoadedPro
   };
   const finalStory = finalStoryLocation(data.locations);
   const showPool = tab === "pool" && type !== null;
+  const subtitle = `${data.game} · ${data.locations.length} places · ${data.source}`;
 
   return (
     <ProgressionContext.Provider value={ctx}>
       <div className="pm" id="progression-view" data-slug={slug}>
-        <header className="pm-header">
-          <div className="pm-header__top">
-            <BackButton onBack={onBack} />
-          </div>
-          <h1 id="progression-title">{shortTitle(data.game)} — progression map</h1>
-          <div className="pm-sub">
-            {data.game} · {data.locations.length} places · {data.source}
-          </div>
-          <div className="pm-controls">
-            <div>
-              <span className="pm-label">Order</span>
-              <span className="pm-seg" role="group" aria-label="Location order">
-                <button
-                  type="button"
-                  className={order === "level" ? "pm-on" : ""}
-                  aria-pressed={order === "level"}
-                  title="Sort locations by the typical level you meet there"
-                  onClick={() => update({ mapOrder: "level" })}
-                >
-                  By level
-                </button>
-                <button
-                  type="button"
-                  className={order === "docs" ? "pm-on" : ""}
-                  aria-pressed={order === "docs"}
-                  title={
-                    data.has_docs_order
-                      ? "The order the community docs list locations"
-                      : "The game's own map order"
-                  }
-                  onClick={() => update({ mapOrder: "docs" })}
-                >
-                  {data.has_docs_order ? "Docs order" : "Map order"}
-                </button>
-              </span>
-            </div>
-            <div className="pm-controls__types">
-              <span className="pm-label">Monotype</span>
-              <div className="pm-typechips" role="group" aria-label="Monotype filter">
-                {TYPES.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    className={`pm-tchip${type === t ? " pm-on" : ""}`}
-                    data-type={t.toLowerCase()}
-                    aria-pressed={type === t}
-                    style={{ "--chip": `var(--type-${t.toLowerCase()})` } as React.CSSProperties}
-                    onClick={() => pickType(t)}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </header>
+        <ProgressionHeader
+          title={shortTitle(data.game)}
+          subtitle={subtitle}
+          order={order}
+          hasDocsOrder={data.has_docs_order}
+          type={type}
+          onBack={onBack}
+          onOrder={(mapOrder) => update({ mapOrder })}
+          onPickType={pickType}
+        />
+        {/* Narrow widths drop the subtitle from the sticky row; it reads here instead. */}
+        <div className="pm-sub pm-sub--below" id="progression-sub-below">
+          {subtitle}
+        </div>
 
         <div className="pm-main">
           <div className="pm-col">
