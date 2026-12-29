@@ -12,6 +12,7 @@ import type {
   ProgressionWild,
 } from "../types";
 import { TYPES } from "./format";
+import type { ViewState } from "../hooks/useUrlState";
 
 export type MapOrder = "level" | "docs";
 
@@ -66,6 +67,13 @@ export interface ResolvedSpecies {
   gameTypes: string[];
   /** True when Canon types differ from what the unmodded game file says. */
   gameDiffers: boolean;
+}
+
+/** Where a map species name links: its dex profile, on the map's Target
+    backdrop when one is registered, the base dex otherwise. The search clears
+    so a stale filter never hides the species the user asked for. */
+export function speciesLinkPatch(chrookedId: string, targetId: string | null): Partial<ViewState> {
+  return { kind: "dex", selected: chrookedId, backdrop: targetId, query: "" };
 }
 
 /**

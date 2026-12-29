@@ -177,9 +177,11 @@ const OWNED_PARAMS = [
   ...MAKEOVER_PARAMS,
 ] as const;
 
-function writeState(next: ViewState): void {
-  // Start from the live params so foreign keys survive, then rewrite only ours.
-  const params = new URLSearchParams(window.location.search);
+/** The query string a view state writes, starting from `base` (the live search)
+    so params we do not own survive. Pure: `writeState` and `hrefFor` share it. */
+export function toSearch(next: ViewState, base: string): string {
+  // Start from the base params so foreign keys survive, then rewrite only ours.
+  const params = new URLSearchParams(base);
   for (const key of OWNED_PARAMS) params.delete(key);
   if (next.kind !== "dex") params.set("kind", next.kind);
   if (next.query) params.set("q", next.query);
@@ -213,8 +215,11 @@ function writeState(next: ViewState): void {
     stage: next.makeoverStage,
     selected: next.makeoverSelect,
   });
+  return params.toString();
+}
 
-  const search = params.toString();
+function writeState(next: ViewState): void {
+  const search = toSearch(next, window.location.search);
   const url = search ? `?${search}` : window.location.pathname;
   window.history.replaceState(null, "", url);
   window.dispatchEvent(new Event("chrooked:urlchange"));
@@ -232,6 +237,13 @@ export function withTabQuery(prev: ViewState, patch: Partial<ViewState>): Partia
   if (patch.kind === undefined || patch.kind === prev.kind || "query" in patch) return patch;
   queryByKind.set(prev.kind, prev.query);
   return { ...patch, query: queryByKind.get(patch.kind) ?? "" };
+}
+
+/** The href a patch would navigate to, for a real link (new tab, copy link).
+    A plain click still goes through `update`; this never touches the store. */
+export function hrefFor(patch: Partial<ViewState>): string {
+  const search = toSearch({ ...readState(), ...patch }, window.location.search);
+  return search ? `?${search}` : window.location.pathname;
 }
 
 export function useUrlState(): [ViewState, (patch: Partial<ViewState>) => void] {

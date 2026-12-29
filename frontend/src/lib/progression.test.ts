@@ -11,6 +11,7 @@ import {
   parseMapType,
   pathText,
   resolveSpecies,
+  speciesLinkPatch,
   typePool,
   wildTables,
   zoomCamera,
@@ -162,5 +163,20 @@ describe("curveColumns and parseMapType", () => {
     expect(parseMapType("fire")).toBe("Fire");
     expect(parseMapType("nope")).toBe(null);
     expect(parseMapType(null)).toBe(null);
+  });
+});
+
+describe("speciesLinkPatch", () => {
+  it("opens the dex profile on the map's Target backdrop", () => {
+    expect(speciesLinkPatch("pikachu", "solar-eclipse")).toEqual({
+      kind: "dex",
+      selected: "pikachu",
+      backdrop: "solar-eclipse",
+      query: "",
+    });
+  });
+
+  it("opens the base dex when no Target is bound to the namespace", () => {
+    expect(speciesLinkPatch("pikachu", null).backdrop).toBeNull();
   });
 });

@@ -4,6 +4,7 @@
 
 import { createContext, useContext } from "react";
 import type { ProgressionMap } from "../../types";
+import type { ViewState } from "../../hooks/useUrlState";
 import type { ResolvedSpecies, TypeMatcher } from "../../lib/progression";
 
 export interface ProgressionCtx {
@@ -15,6 +16,8 @@ export interface ProgressionCtx {
   type: string | null;
   /** A registered Target bound to this map's namespace, or null. */
   targetId: string | null;
+  /** The URL-state writer, so a species name can open its dex profile. */
+  update: (patch: Partial<ViewState>) => void;
 }
 
 export const ProgressionContext = createContext<ProgressionCtx | null>(null);

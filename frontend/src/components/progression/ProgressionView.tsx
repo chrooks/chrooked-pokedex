@@ -130,8 +130,8 @@ function LoadedMap({ slug, data, summary, dex, view, update, onBack }: LoadedPro
   const ordered = useMemo(() => orderLocations(data.locations, order), [data.locations, order]);
   const maxLevel = useMemo(() => computeMaxLevel(data.locations), [data.locations]);
   const ctx: ProgressionCtx = useMemo(
-    () => ({ slug, data, species, matcher, type, targetId: summary?.target_id ?? null }),
-    [slug, data, species, matcher, type, summary],
+    () => ({ slug, data, species, matcher, type, targetId: summary?.target_id ?? null, update }),
+    [slug, data, species, matcher, type, summary, update],
   );
 
   const selIndex = Math.max(0, ordered.findIndex((l) => l.name === view.mapLoc));

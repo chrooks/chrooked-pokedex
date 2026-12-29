@@ -745,3 +745,32 @@
     transition: none;
   }
 }
+
+/* A map species name that opens its dex profile (#145). The dotted underline
+   is always on: thor is touch, so a hover-only cue would never show there.
+   Text color stays so the dense tables read as data, not a wall of links. */
+.pm-species__name--link {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--text-dim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: 2px;
+  transition: text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.pm-species__name--link:hover {
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+.pm-species__name--link:focus-visible {
+  outline: 2px solid var(--chrome);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-species__name--link {
+    transition: none;
+  }
+}
