@@ -1,0 +1,7 @@
+# Solar Eclipse Target Edits: Target-only changes to the game's own data (model/target_edits.py).
+# Pacing (#150): see scripts/progression/pacing_report.py and progression/pacing.json.
+
+# Absol is far stronger than the Gym 3 Split (pacing ratio 1.40 at cap 39). Take it off
+# Route 4 (Step 11, encounters.txt [132]); its first wild slots become Route 13 (Step 30).
+encounter_moves:
+  - { species: absol, from: "Route 4", to: "Route 13" }

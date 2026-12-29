@@ -26,6 +26,7 @@ from .appliers.essentials import (
 from .appliers.essentials162 import (
     ability_apply as essentials162_abilities,
     behavior_install as essentials162_behaviors,
+    encounter_apply as essentials162_encounters,
     evolution_apply as essentials162_evolution,
     forms_apply as essentials162_forms,
     learnset_apply as essentials162_learnset,
@@ -92,7 +93,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     apply.add_argument(
         "--category",
-        choices=("all", "abilities", "moves", "create", "species", "learnset", "evolution", "type-chart", "behaviors"),
+        choices=(
+            "all", "abilities", "moves", "create", "species", "learnset", "evolution",
+            "encounters", "type-chart", "behaviors",
+        ),
         default="all",
         help="Which tier to apply (default: all). Not every tier exists on every engine; "
         "a tier absent from the chosen engine is simply a no-op.",
@@ -492,8 +496,12 @@ def _apply_essentials(
 # species_apply runs — ensuring a species that cites a brand-new Ruleset ability resolves
 # its slot (not a partial). Move scalars follow, then species scalars, learnsets,
 # evolutions, and finally the defender-bucket type chart. (Move effects → HEX functioncodes
-# are #22.)
-_ESSENTIALS162_CATEGORIES = ("abilities", "moves", "species", "learnset", "evolution", "type-chart", "behaviors")
+# are #22.) `encounters` is Target-only (TargetEdits.encounter_moves): a no-op without
+# edits.
+_ESSENTIALS162_CATEGORIES = (
+    "abilities", "moves", "species", "learnset", "evolution", "encounters",
+    "type-chart", "behaviors",
+)
 
 
 def _apply_essentials162(
@@ -510,7 +518,7 @@ def _apply_essentials162(
 
     `holds` pins chosen categories of chosen entities to the Target's own data (those
     are reported `held`, not written). `target_edits` layers additive per-Target edits
-    on top (currently: extra learnset moves). Both default to empty.
+    on top (extra learnset moves, encounter moves). Both default to empty.
     """
     holds = holds or HoldSet()
     target_edits = target_edits or TargetEdits()
@@ -546,6 +554,11 @@ def _apply_essentials162(
     if "evolution" in categories:
         changed = essentials162_evolution.apply_evolutions(target, ruleset, resmap, report)
         print(f"evolution: {len(changed)} file(s) changed")
+    if "encounters" in categories:
+        changed = essentials162_encounters.apply_encounter_moves(
+            target, ruleset, resmap, report, target_edits=target_edits
+        )
+        print(f"encounters: {len(changed)} file(s) changed")
     if "type-chart" in categories:
         changed = essentials162_type_chart.apply_type_chart(target, ruleset, resmap, report)
         print(f"type-chart: {len(changed)} file(s) changed")

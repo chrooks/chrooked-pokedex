@@ -28,7 +28,7 @@ ENGINE="${LAB}.app/Contents/MacOS/Z-universal"
 ERRORLOG="${HOME}/Library/Application Support/Pokemon Solar Eclipse/errorlog.txt"
 REQUIRED_DATA=(abilities moves species items trainers types encounters)
 HARNESS="${REPO_ROOT}/references/essentials19-harness"
-TIERS=(abilities moves species learnset evolution type-chart)
+TIERS=(abilities moves species learnset evolution encounters type-chart)
 COMPILE_LIMIT_SECONDS=120
 SETTLED_SECONDS=10
 

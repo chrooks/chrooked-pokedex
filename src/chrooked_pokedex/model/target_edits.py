@@ -1,9 +1,12 @@
 """Per-Target additive edits: layer a Target-only change on top of its own data.
 
 A *Target Edit* is the additive sibling of a hold. A hold keeps the Target's data;
-a Target Edit adds to it. This slice implements one flavor — additive learnset moves:
-"teach this entity these moves, on this Target only" — without replacing the rest of
-the Target's learnset.
+a Target Edit changes it in one narrow, Target-only way:
+
+* `learnset_add` — "teach this entity these moves, on this Target only", without
+  replacing the rest of the Target's learnset;
+* `encounter_moves` — take a species out of one location's wild encounter tables (it
+  stays, or is added, at a later location), for pacing.
 
 Target Edits live at `ruleset/targets/<slug>/edits.yaml`, committed canon:
 
@@ -11,6 +14,8 @@ Target Edits live at `ruleset/targets/<slug>/edits.yaml`, committed canon:
       - id: gothita
         moves:
           - { level: 1, move: Water Whip }
+    encounter_moves:
+      - { species: absol, from: "Route 4", to: "Route 13" }
 
 The motivating case: Africanvs's Gothita learns Water Whip that canonical Gothita
 does not. An apply with no slug loads no edits, so behavior is unchanged.
@@ -34,10 +39,28 @@ class LearnsetAddition:
 
 
 @dataclass(frozen=True)
+class EncounterMove:
+    """Move a species' wild encounters from one location to a later one.
+
+    `species` is a `chrooked_id`; `from_location`/`to_location` are location names as
+    the Target's encounter file labels them (Essentials: the `# Route 4` header comment).
+    """
+
+    species: str
+    from_location: str
+    to_location: str
+
+
+@dataclass(frozen=True)
 class TargetEdits:
     """Additive, Target-scoped edits layered on top of the Target's own data."""
 
     learnset_add: Mapping[str, tuple[LearnsetAddition, ...]] = field(default_factory=dict)
+    encounter_moves: tuple[EncounterMove, ...] = ()
+
+    def has_edits(self) -> bool:
+        """True when any edit kind is set (an engine that ignores them must say so)."""
+        return bool(self.learnset_add or self.encounter_moves)
 
     def learnset_additions(self, chrooked_id: str) -> tuple[LearnsetAddition, ...]:
         """The moves to append to `chrooked_id`'s learnset on this Target."""
@@ -76,4 +99,24 @@ def load_target_edits(ruleset_dir: Path, slug: Optional[str]) -> TargetEdits:
                 LearnsetAddition(level=int(move_entry["level"]), move=move_entry["move"])
             )
         learnset_add[chrooked_id] = tuple(additions)
-    return TargetEdits(learnset_add=learnset_add)
+    return TargetEdits(
+        learnset_add=learnset_add,
+        encounter_moves=_encounter_moves(data.get("encounter_moves") or [], path.name),
+    )
+
+
+def _encounter_moves(entries: list, file_name: str) -> tuple[EncounterMove, ...]:
+    moves: list[EncounterMove] = []
+    for entry in entries:
+        missing = [k for k in ("species", "from", "to") if not (entry or {}).get(k)]
+        if missing:
+            raise ValueError(
+                f"{file_name}: an encounter_moves entry needs {', '.join(missing)}"
+            )
+        if entry["from"] == entry["to"]:
+            raise ValueError(f"{file_name}: encounter move for {entry['species']!r} has from == to")
+        moves.append(EncounterMove(
+            species=str(entry["species"]), from_location=str(entry["from"]),
+            to_location=str(entry["to"]),
+        ))
+    return tuple(moves)

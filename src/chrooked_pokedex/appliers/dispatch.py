@@ -150,7 +150,7 @@ def _warn_unsupported_target_layers(
     would be silently dropped — and silently clobber the Target's own data.
     Surfacing it keeps the apply honest (no silent stand-down failure).
     """
-    if not holds.held and not target_edits.learnset_add:
+    if not holds.held and not target_edits.has_edits():
         return
     report.add(
         ReportEntry(

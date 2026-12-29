@@ -72,3 +72,26 @@ def test_missing_id_raises(tmp_path: Path) -> None:
 @pytest.mark.unit
 def test_empty_target_edits() -> None:
     assert TargetEdits().learnset_additions("gothita") == ()
+
+
+@pytest.mark.unit
+def test_encounter_moves_load(tmp_path: Path) -> None:
+    from chrooked_pokedex.model.target_edits import EncounterMove
+
+    ruleset = _write_edits(
+        tmp_path, "solar-eclipse",
+        'encounter_moves:\n  - { species: absol, from: "Route 4", to: "Route 13" }\n',
+    )
+    edits = load_target_edits(ruleset, "solar-eclipse")
+    assert edits.encounter_moves == (EncounterMove("absol", "Route 4", "Route 13"),)
+    assert edits.has_edits()
+    assert not TargetEdits().has_edits()
+
+
+@pytest.mark.unit
+def test_encounter_move_missing_to_raises(tmp_path: Path) -> None:
+    ruleset = _write_edits(
+        tmp_path, "solar-eclipse", 'encounter_moves:\n  - { species: absol, from: "Route 4" }\n',
+    )
+    with pytest.raises(ValueError, match="needs to"):
+        load_target_edits(ruleset, "solar-eclipse")
