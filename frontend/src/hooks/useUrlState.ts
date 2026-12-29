@@ -218,10 +218,11 @@ export function toSearch(next: ViewState, base: string): string {
   return params.toString();
 }
 
-function writeState(next: ViewState): void {
+function writeState(next: ViewState, push: boolean): void {
   const search = toSearch(next, window.location.search);
   const url = search ? `?${search}` : window.location.pathname;
-  window.history.replaceState(null, "", url);
+  if (push) window.history.pushState(null, "", url);
+  else window.history.replaceState(null, "", url);
   window.dispatchEvent(new Event("chrooked:urlchange"));
 }
 
@@ -246,13 +247,25 @@ export function hrefFor(patch: Partial<ViewState>): string {
   return search ? `?${search}` : window.location.pathname;
 }
 
-export function useUrlState(): [ViewState, (patch: Partial<ViewState>) => void] {
+export interface UpdateOptions {
+  /** Add a history entry (a jump the browser Back button should undo), instead
+      of rewriting the current one. Default false: typing, filters, and panel
+      toggles replace, so Back never steps through every keystroke. */
+  push?: boolean;
+}
+
+export type UpdateFn = (patch: Partial<ViewState>, opts?: UpdateOptions) => void;
+
+/** Merge a patch into the live view state and write it to the URL. */
+export function applyPatch(patch: Partial<ViewState>, opts: UpdateOptions = {}): void {
+  const prev = readState();
+  writeState({ ...prev, ...withTabQuery(prev, patch) }, opts.push ?? false);
+}
+
+export function useUrlState(): [ViewState, UpdateFn] {
   const state = useSyncExternalStore(subscribe, readState, readState);
 
-  const update = useCallback((patch: Partial<ViewState>) => {
-    const prev = readState();
-    writeState({ ...prev, ...withTabQuery(prev, patch) });
-  }, []);
+  const update = useCallback<UpdateFn>((patch, opts) => applyPatch(patch, opts), []);
 
   return [state, update];
 }

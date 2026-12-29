@@ -8,7 +8,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { api } from "../../api";
 import { useResource } from "../../hooks/useResource";
-import type { ViewState } from "../../hooks/useUrlState";
+import type { UpdateFn, ViewState } from "../../hooks/useUrlState";
 import { TYPES } from "../../lib/format";
 import {
   createMatcher,
@@ -32,7 +32,7 @@ type Props = {
   /** This map's row from /api/progression, or null if the list lacks it. */
   summary: ProgressionMapSummary | null;
   view: ViewState;
-  update: (patch: Partial<ViewState>) => void;
+  update: UpdateFn;
 };
 
 /** "Pokémon Solar Eclipse v1.12.1" -> "Solar Eclipse". */

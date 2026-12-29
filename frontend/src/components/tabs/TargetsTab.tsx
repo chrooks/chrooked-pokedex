@@ -57,7 +57,7 @@ export function TargetsTab({ onViewBackdrop }: Props) {
   }
 
   const openMap = (slug: string) =>
-    update({ map: slug, mapLoc: null, mapType: null, mapOrder: "level" });
+    update({ map: slug, mapLoc: null, mapType: null, mapOrder: "level" }, { push: true });
 
   // An open progression map takes the whole tab, like the standalone page did.
   if (view.map) {

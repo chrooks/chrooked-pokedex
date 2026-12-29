@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { toSearch, withTabQuery, type ViewState } from "./useUrlState";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { applyPatch, toSearch, withTabQuery, type ViewState } from "./useUrlState";
 
 const at = (kind: ViewState["kind"], query: string) => ({ kind, query }) as ViewState;
 
@@ -46,5 +46,35 @@ describe("toSearch (the URL a view state writes)", () => {
     const p = new URLSearchParams(s);
     expect(p.get("mfilter")).toBe("abc");
     expect(p.get("map")).toBe("solar-eclipse");
+  });
+});
+
+describe("applyPatch history mode", () => {
+  function stubWindow(search: string) {
+    const calls: string[] = [];
+    const loc = { search, pathname: "/" };
+    const record = (kind: string) => (_s: unknown, _t: string, url: string) => {
+      calls.push(`${kind} ${url}`);
+      loc.search = url.startsWith("?") ? url : "";
+    };
+    vi.stubGlobal("window", {
+      location: loc,
+      history: { pushState: record("push"), replaceState: record("replace") },
+      dispatchEvent: () => true,
+    });
+    return calls;
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("pushes a history entry when asked, so Back returns to the map", () => {
+    const calls = stubWindow("?kind=targets&map=solar-eclipse");
+    applyPatch({ kind: "dex", selected: "azurill", backdrop: "solar-eclipse", query: "" }, { push: true });
+    expect(calls).toEqual(["push ?id=azurill&backdrop=solar-eclipse"]);
+  });
+
+  it("replaces by default, so typing and filters do not flood history", () => {
+    const calls = stubWindow("?kind=targets&map=solar-eclipse");
+    applyPatch({ mapLoc: "Route 1" });
+    expect(calls).toEqual(["replace ?kind=targets&map=solar-eclipse&mloc=Route+1"]);
   });
 });

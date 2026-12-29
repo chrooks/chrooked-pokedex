@@ -31,7 +31,7 @@ export function SpeciesName({ spKey }: { spKey: string }) {
       onClick={(e) => {
         if (!isPlainClick(e)) return;
         e.preventDefault();
-        update(patch);
+        update(patch, { push: true }); // Back returns to the map
       }}
     >
       {name}

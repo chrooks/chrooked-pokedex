@@ -7,12 +7,14 @@ import {
   finalStoryLocation,
   levelColor,
   markerPositions,
+  orderLabel,
   orderLocations,
   parseMapType,
   pathText,
   resolveSpecies,
   speciesLinkPatch,
   typePool,
+  viewSummary,
   wildTables,
   zoomCamera,
 } from "./progression";
@@ -178,5 +180,18 @@ describe("speciesLinkPatch", () => {
 
   it("opens the base dex when no Target is bound to the namespace", () => {
     expect(speciesLinkPatch("pikachu", null).backdrop).toBeNull();
+  });
+});
+
+describe("viewSummary", () => {
+  it("names the order and 'All types' when no monotype is set", () => {
+    expect(viewSummary("level", true, null)).toBe("By level · All types");
+  });
+  it("names the docs order and the active monotype", () => {
+    expect(viewSummary("docs", true, "Dark")).toBe("Docs order · Dark");
+  });
+  it("falls back to the game's map order when the map has no docs order", () => {
+    expect(viewSummary("docs", false, null)).toBe("Map order · All types");
+    expect(orderLabel("docs", false)).toBe("Map order");
   });
 });

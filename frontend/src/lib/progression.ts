@@ -29,6 +29,17 @@ export function parseMapType(raw: string | null): string | null {
   return (TYPES as readonly string[]).includes(t) ? t : null;
 }
 
+/** The label for the second order mode: the docs' order when the map has one, else the game's. */
+export function orderLabel(order: MapOrder, hasDocsOrder: boolean): string {
+  if (order === "level") return "By level";
+  return hasDocsOrder ? "Docs order" : "Map order";
+}
+
+/** The collapsed view-options summary: "By level · All types", "Docs order · Dark". */
+export function viewSummary(order: MapOrder, hasDocsOrder: boolean, type: string | null): string {
+  return `${orderLabel(order, hasDocsOrder)} · ${type ?? "All types"}`;
+}
+
 // ---- Names ---------------------------------------------------------------
 
 const cap = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
