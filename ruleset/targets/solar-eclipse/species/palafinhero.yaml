@@ -1,0 +1,6 @@
+name: Palafin
+chrooked_id: palafinhero
+# Solar Eclipse-only pacing override (#155, 2026-12-29): Finizen evolves at 40,
+# not the game's 38, so Palafin lands after the Gym 3 Split (cap 39). The strength
+# report flagged it at 1.47x the Split's raised trainers (threshold 1.36).
+evolution: { from: Finizen, method: { level: 40 } }
