@@ -93,7 +93,10 @@ class SplitStats:
 
     @property
     def shift(self) -> int:
-        """Levels to add so the median regular-trainer ace sits within the window."""
+        """Levels to add so the median regular-trainer ace sits within the window.
+        A Split with no regular trainers has nothing to shift."""
+        if not self.aces:
+            return 0
         return max(0, math.ceil(self.cap - TRAINER_WINDOW - self.trainer_median))
 
     def trainer_median_score(self, shift: int = 0) -> float:
@@ -135,6 +138,9 @@ def splits(progression: Mapping, caps: Sequence[int], bst: BstLookup) -> tuple[S
     ]
     if len(gyms) > len(caps):
         raise ValueError(f"{len(gyms)} gyms but only {len(caps)} level caps")
+    # A boss can also sit in a regular trainer section (Alice Mansion's Force and Girl);
+    # it is not regular opposition, and the trainer edit protects it, so it is left out.
+    boss_names = boss_trainer_names(progression)
     out: list[SplitStats] = []
     previous = 0
     for index, (step, boss) in enumerate(gyms):
@@ -143,7 +149,7 @@ def splits(progression: Mapping, caps: Sequence[int], bst: BstLookup) -> tuple[S
             _ace(t["name"], loc["name"], loc["n"], t["levels"], t["party"], bst)
             for loc in inside
             for t in loc["trainers"]
-            if t["levels"] and max(t["levels"]) >= MIN_REAL_LEVEL
+            if t["levels"] and max(t["levels"]) >= MIN_REAL_LEVEL and t["name"] not in boss_names
         )
         gym_ace = _ace(boss["name"], boss["where"], step, boss["levels"],
                        [_display_key(p, progression) for p in boss["party"]], bst)
@@ -154,6 +160,11 @@ def splits(progression: Mapping, caps: Sequence[int], bst: BstLookup) -> tuple[S
         ))
         previous = step
     return tuple(out)
+
+
+def boss_trainer_names(progression: Mapping) -> frozenset[str]:
+    """Every boss name on the map (gyms, rivals, Team Sol, story bosses)."""
+    return frozenset(boss["name"] for loc in progression["locations"] for boss in loc["bosses"])
 
 
 def _display_key(display: str, progression: Mapping) -> str:
@@ -458,10 +469,12 @@ class PacingReport:
             "flagged": [asdict(f) for f in self.flags],
         }
 
-    def trainer_levels_edit(self) -> dict:
+    def trainer_levels_edit(self, regular_from: str) -> dict:
         """The `trainer_levels` block for `edits.yaml`: one shift per Split that needs
-        one, plus the boss names that must never be shifted."""
+        one, plus the boss names that must never be shifted. `regular_from` is the
+        Target's trainer-file header where regular trainers start."""
         return {
+            "regular_from": regular_from,
             "protect": list(self.protected),
             "splits": [
                 {"split": s.number, "add": s.shift, "cap": s.cap, "locations": list(s.locations)}
@@ -480,8 +493,6 @@ def report(progression: Mapping, ruleset, caps: Sequence[int], *, stones_from_st
                      stones_from_step)
     if threshold is None:
         threshold = calibrate(rows, anchors)
-    protected = tuple(sorted({
-        boss["name"] for loc in progression["locations"] for boss in loc["bosses"]
-    }))
+    protected = tuple(sorted(boss_trainer_names(progression)))
     return PacingReport(split_stats, rows, threshold,
                         flags(rows, threshold, split_stats, progression), protected)

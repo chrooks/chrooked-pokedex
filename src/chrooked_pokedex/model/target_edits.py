@@ -6,7 +6,9 @@ a Target Edit changes it in one narrow, Target-only way:
 * `learnset_add` — "teach this entity these moves, on this Target only", without
   replacing the rest of the Target's learnset;
 * `encounter_moves` — take a species out of one location's wild encounter tables (it
-  stays, or is added, at a later location), for pacing.
+  stays, or is added, at a later location), for pacing;
+* `trainer_levels` — raise regular trainers' Pokémon by a per-Split amount, clamped to
+  the Split's level cap, never touching the named bosses, for pacing.
 
 Target Edits live at `ruleset/targets/<slug>/edits.yaml`, committed canon:
 
@@ -16,6 +18,11 @@ Target Edits live at `ruleset/targets/<slug>/edits.yaml`, committed canon:
           - { level: 1, move: Water Whip }
     encounter_moves:
       - { species: absol, from: "Route 4", to: "Route 13" }
+    trainer_levels:
+      regular_from: "ROUTE 1"     # trainers.txt section header where regular trainers start
+      protect: [Calix, Helio]     # boss names: never shifted, in any section
+      splits:
+        - { split: 3, add: 8, cap: 39, locations: [Route 4, Route 5] }
 
 The motivating case: Africanvs's Gothita learns Water Whip that canonical Gothita
 does not. An apply with no slug loads no edits, so behavior is unchanged.
@@ -52,15 +59,40 @@ class EncounterMove:
 
 
 @dataclass(frozen=True)
+class TrainerLevelShift:
+    """Raise regular trainers at `locations` by `add` levels, never past `cap`."""
+
+    split: int
+    add: int
+    cap: int
+    locations: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class TrainerLevels:
+    """Per-Split regular-trainer level shifts, plus who they must never touch.
+
+    `regular_from` is the trainer-file section header where regular trainers begin
+    (everything above it is bosses, partners and their copies); `protect` names bosses
+    that also appear among the regular sections.
+    """
+
+    regular_from: str
+    protect: tuple[str, ...]
+    splits: tuple[TrainerLevelShift, ...]
+
+
+@dataclass(frozen=True)
 class TargetEdits:
     """Additive, Target-scoped edits layered on top of the Target's own data."""
 
     learnset_add: Mapping[str, tuple[LearnsetAddition, ...]] = field(default_factory=dict)
     encounter_moves: tuple[EncounterMove, ...] = ()
+    trainer_levels: Optional[TrainerLevels] = None
 
     def has_edits(self) -> bool:
         """True when any edit kind is set (an engine that ignores them must say so)."""
-        return bool(self.learnset_add or self.encounter_moves)
+        return bool(self.learnset_add or self.encounter_moves or self.trainer_levels)
 
     def learnset_additions(self, chrooked_id: str) -> tuple[LearnsetAddition, ...]:
         """The moves to append to `chrooked_id`'s learnset on this Target."""
@@ -102,6 +134,30 @@ def load_target_edits(ruleset_dir: Path, slug: Optional[str]) -> TargetEdits:
     return TargetEdits(
         learnset_add=learnset_add,
         encounter_moves=_encounter_moves(data.get("encounter_moves") or [], path.name),
+        trainer_levels=_trainer_levels(data.get("trainer_levels"), path.name),
+    )
+
+
+def _trainer_levels(block: object, file_name: str) -> Optional[TrainerLevels]:
+    if not block:
+        return None
+    if not isinstance(block, dict) or not block.get("regular_from"):
+        raise ValueError(f"{file_name}: trainer_levels needs 'regular_from'")
+    shifts: list[TrainerLevelShift] = []
+    for entry in block.get("splits") or []:
+        missing = [k for k in ("split", "add", "cap", "locations") if k not in (entry or {})]
+        if missing:
+            raise ValueError(f"{file_name}: a trainer_levels split needs {', '.join(missing)}")
+        if int(entry["add"]) < 0:
+            raise ValueError(f"{file_name}: trainer_levels split {entry['split']} has a negative add")
+        shifts.append(TrainerLevelShift(
+            split=int(entry["split"]), add=int(entry["add"]), cap=int(entry["cap"]),
+            locations=tuple(str(loc) for loc in entry["locations"]),
+        ))
+    return TrainerLevels(
+        regular_from=str(block["regular_from"]),
+        protect=tuple(str(name) for name in block.get("protect") or []),
+        splits=tuple(shifts),
     )
 
 

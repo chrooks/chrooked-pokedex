@@ -2,6 +2,8 @@
 # Level caps: Data/Scripts.rxdata → Settings::LEVELCAPS, indexed by badges held, active
 # while the FORCED_LEVELCAP switch is on. The Gym N Split's cap is level_caps[N-1].
 level_caps: [16, 24, 39, 50, 53, 64, 75, 80, 82, 82]
+# trainers.txt keeps rivals, gym leaders, Team Sol admins and bosses above this header.
+trainer_regular_from: "ROUTE 1"
 # The Towngor City Department Store (Step 17) sells nearly every evolution stone.
 stones_from_step: 17
 # The "far stronger" threshold: a form's score (cap × composed base stat total) over

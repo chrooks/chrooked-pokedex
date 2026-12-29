@@ -80,6 +80,13 @@ def test_split_median_uses_each_trainers_ace_and_drops_placeholders(tiny) -> Non
     assert [a.level for a in s1.aces] == [5, 7, 9]
     assert s1.trainer_median == 7.0
     assert [a.level for a in s2.aces] == [14, 18]  # the level-1 dummy is not opposition
+
+
+@pytest.mark.unit
+def test_a_boss_in_a_regular_section_is_not_regular_opposition(tiny) -> None:
+    tiny["locations"][0]["trainers"].append({"cls": "GHOST", "name": "Zed", "levels": [40], "party": ["DOG"]})
+    s1, _ = pacing.splits(tiny, [12, 20], _bst)
+    assert [a.level for a in s1.aces] == [5, 7, 9]
     assert s1.gym_ace.species == "DOG" and s1.gym_ace.score == 12 * 400
 
 
@@ -87,6 +94,7 @@ def test_split_median_uses_each_trainers_ace_and_drops_placeholders(tiny) -> Non
 def test_shift_lands_the_median_within_three_of_the_cap(tiny) -> None:
     s1, _ = pacing.splits(tiny, [12, 20], _bst)
     assert s1.shift == 2  # 7 + 2 = 9 = cap - 3
+    assert pacing.SplitStats(9, 1, 1, 50, "X", s1.gym_ace, (), ()).shift == 0  # no trainers
     assert pacing.shifted_level(11, 2, 12) == 12  # clamped to the cap
     assert pacing.shifted_level(30, 2, 12) == 30  # already above the cap: untouched
 
@@ -152,9 +160,10 @@ def test_solar_eclipse_split_table_matches_the_map(se_report) -> None:
     table = [(s.number, s.cap, s.trainer_median, s.gym_ace.level) for s in se_report.splits]
     assert table == [
         (1, 16, 9.0, 16), (2, 24, 14.5, 24), (3, 39, 28.0, 38), (4, 50, 42.0, 48),
-        (5, 53, 48.0, 52), (6, 64, 56.0, 61), (7, 75, 65.0, 73),
+        (5, 53, 48.0, 52), (6, 64, 54.0, 61), (7, 75, 65.0, 73),
     ]
-    assert [s.shift for s in se_report.splits] == [4, 7, 8, 5, 2, 5, 7]
+    # Gym 6: 54, not the 56 a naive count gives — Alice Mansion's Force and Girl are bosses.
+    assert [s.shift for s in se_report.splits] == [4, 7, 8, 5, 2, 7, 7]
 
 
 @pytest.mark.unit
@@ -169,7 +178,8 @@ def test_solar_eclipse_flags_absol_and_luxray_in_the_gym_3_split(se_report) -> N
 
 @pytest.mark.unit
 def test_solar_eclipse_trainer_edit_protects_every_boss(se_report) -> None:
-    edit = se_report.trainer_levels_edit()
+    edit = se_report.trainer_levels_edit("ROUTE 1")
+    assert edit["regular_from"] == "ROUTE 1"
     assert {"Calix", "Helio", "Shoko", "Force", "Girl"} <= set(edit["protect"])
     split3 = next(s for s in edit["splits"] if s["split"] == 3)
     assert split3["add"] == 8 and split3["cap"] == 39 and "Route 4" in split3["locations"]

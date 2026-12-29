@@ -54,7 +54,7 @@ def main(argv: list[str]) -> int:
     print(render(report, anchors))
     if args.edits:
         print("\n## edits.yaml trainer_levels\n")
-        print(yaml.safe_dump({"trainer_levels": report.trainer_levels_edit()},
+        print(yaml.safe_dump({"trainer_levels": report.trainer_levels_edit(config["trainer_regular_from"])},
                              sort_keys=False, allow_unicode=True, width=100))
     out = args.out or folder / "pacing.json"
     out.write_text(json.dumps(report.to_json(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -78,7 +78,9 @@ def render(report: pacing.PacingReport, anchors: list[tuple[str, int]]) -> str:
         )
     flagged = {(f.form, s) for f in report.flags for s in f.splits}
     missing = [f"{form} Gym {split}" for form, split in anchors if (form, split) not in flagged]
-    lines += ["", f"Calibration anchors flagged: {'all' if not missing else 'MISSING ' + ', '.join(missing)}",
+    anchor_line = ("Calibration anchors flagged: all" if not missing else
+                   "Calibration anchors NOT flagged on this map: " + ", ".join(missing))
+    lines += ["", anchor_line,
               "", f"## Flagged ({len(report.flags)})", "",
               "| Split | Form | Score | Ratio | Also flagged in | Proposed lever |", "|---|---|---|---|---|---|"]
     for f in report.flags:

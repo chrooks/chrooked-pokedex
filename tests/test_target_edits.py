@@ -95,3 +95,27 @@ def test_encounter_move_missing_to_raises(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="needs to"):
         load_target_edits(ruleset, "solar-eclipse")
+
+
+@pytest.mark.unit
+def test_trainer_levels_load(tmp_path: Path) -> None:
+    from chrooked_pokedex.model.target_edits import TrainerLevelShift
+
+    ruleset = _write_edits(
+        tmp_path, "solar-eclipse",
+        "trainer_levels:\n"
+        '  regular_from: "ROUTE 1"\n'
+        "  protect: [Calix]\n"
+        "  splits:\n"
+        "    - { split: 3, add: 8, cap: 39, locations: [Route 4, Route 5] }\n",
+    )
+    levels = load_target_edits(ruleset, "solar-eclipse").trainer_levels
+    assert levels.regular_from == "ROUTE 1" and levels.protect == ("Calix",)
+    assert levels.splits == (TrainerLevelShift(3, 8, 39, ("Route 4", "Route 5")),)
+
+
+@pytest.mark.unit
+def test_trainer_levels_need_regular_from(tmp_path: Path) -> None:
+    ruleset = _write_edits(tmp_path, "solar-eclipse", "trainer_levels:\n  splits: []\n")
+    with pytest.raises(ValueError, match="regular_from"):
+        load_target_edits(ruleset, "solar-eclipse")

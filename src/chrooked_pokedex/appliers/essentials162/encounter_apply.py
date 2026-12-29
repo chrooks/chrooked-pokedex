@@ -12,9 +12,9 @@ A section is matched by its header comment (`# Route 4`), every section with tha
 name. Every row of the species is removed there; a method table left empty loses its
 method line too. Essentials draws by total weight, so the rest of the table keeps
 its odds relative to each other. If no `to` section already has the species, each
-removed slot is added to the first `to` section's table of the same method, at that
-table's level band and the removed weight; a method the destination lacks is
-reported partial. Byte-faithful: CRLF and the BOM are kept, untouched lines are not
+removed slot is added to a `to` section's table of the same method, at that table's
+level band and the removed weight; when the destination lacks one of the methods the
+whole move is blocked and nothing is written (removing alone would not be a move). Byte-faithful: CRLF and the BOM are kept, untouched lines are not
 rewritten, and a re-apply onto already-moved text changes nothing.
 """
 
@@ -96,15 +96,23 @@ def move_encounters(text: str, symbol: str, move: EncounterMove) -> tuple[str, R
     )
     inserts: dict[int, list[str]] = {}
     unplaced: list[str] = []
+    nl = _newline(lines)
     if removed and not has_dest:
-        nl = _newline(lines)
         for method, weight in removed:
-            spot = _table_end(lines, dest[0], method)
+            spot = next((t for s in dest if (t := _table_end(lines, s, method))), None)
             if spot is None:
                 unplaced.append(method)
                 continue
             at, low, high = spot
             inserts.setdefault(at, []).append(f"    {weight},{symbol},{low},{high}{nl}")
+    if unplaced:
+        # Removing slots the destination cannot take would make the species rarer or
+        # gone, not moved: block the whole move and write nothing.
+        return text, ReportEntry(
+            status="blocked", category="encounters", chrooked_id=move.species, symbol=symbol,
+            reason=(f"encounter move {label}: {move.to_location} has no "
+                    f"{', '.join(sorted(set(unplaced)))} table for the moved slots"),
+        )
 
     if not removed:
         return text, ReportEntry(
@@ -119,15 +127,16 @@ def move_encounters(text: str, symbol: str, move: EncounterMove) -> tuple[str, R
         out.extend(inserts.get(i, []))
         if i not in drop:
             out.append(line)
-    out.extend(inserts.get(len(lines), []))
+    if inserts.get(len(lines)):
+        if out and not out[-1].endswith(("\n", "\r")):
+            out[-1] += nl  # the file had no final newline; do not fuse the new row onto it
+        out.extend(inserts[len(lines)])
     where = ", ".join(f"[{s.map_id}]" for s in origin)
-    kept = (f"{move.to_location} keeps it" if has_dest
-            else f"added to {move.to_location} [{dest[0].map_id}]")
+    kept = f"{move.to_location} keeps it" if has_dest else f"added to {move.to_location}"
     reason = f"encounter move: removed {len(removed)} slot(s) from {move.from_location} {where}; {kept}"
     return "".join(out), ReportEntry(
-        status="partial" if unplaced else "applied", category="encounters",
-        chrooked_id=move.species, symbol=symbol, reason=reason,
-        partial_fields=tuple(f"method:{m}(not at {move.to_location})" for m in unplaced),
+        status="applied", category="encounters", chrooked_id=move.species, symbol=symbol,
+        reason=reason,
     )
 
 

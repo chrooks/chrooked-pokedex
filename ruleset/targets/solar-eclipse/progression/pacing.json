@@ -164,10 +164,10 @@
     "species": "FROSLASS",
     "bst": 520
    },
-   "trainer_median": 56.0,
-   "shift": 5,
-   "trainer_median_score": 28350.0,
-   "trainer_median_score_after_shift": 30975.0,
+   "trainer_median": 54.0,
+   "shift": 7,
+   "trainer_median_score": 28200.0,
+   "trainer_median_score_after_shift": 31962.5,
    "locations": [
     "Route 14",
     "Arcadia Ruins",

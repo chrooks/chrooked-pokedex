@@ -5,3 +5,21 @@
 # Route 4 (Step 11, encounters.txt [132]); its first wild slots become Route 13 (Step 30).
 encounter_moves:
   - { species: absol, from: "Route 4", to: "Route 13" }
+
+# Regular trainers rise so each Split's median ace sits within 3 levels of its cap
+# (scripts/progression/pacing_report.py --edits). Levels clamp to the cap and are never
+# lowered; a Pokémon that crosses its level evolution evolves. Gym leaders, rivals,
+# Team Sol and story bosses (the docs workbook's boss sheets) are never touched:
+# trainers.txt keeps them above "# ROUTE 1", and `protect` covers the two (Force, Girl)
+# that also sit in a regular section.
+trainer_levels:
+  regular_from: "ROUTE 1"
+  protect: [Aelia, Amanda, Angeline, Calix, Diana, Emilia, Force, Giltbert, Girl, Helio, Hiro, Hongxin & Huangxin, Lairus, Leonard, Patriama, Shoko, Sienna, Xenia, Yira, Zenithian]
+  splits:
+    - { split: 1, add: 4, cap: 16, locations: [Gardenia Town, Gardenia Academy, Route 1, Pumon Cave, Helianthus City] }
+    - { split: 2, add: 7, cap: 24, locations: [Route 2, Yoko Forest, Biytea City, Route 3, Junkar City] }
+    - { split: 3, add: 8, cap: 39, locations: [Route 4, Meteor Hills, Telgior Mines, Route 5, Jadevik City, Route 6, Towngor City, Route 7, Malum City] }
+    - { split: 4, add: 5, cap: 50, locations: [Route 8, Malum Volcano, Route 9, Dragon Tomb, Zimbani City] }
+    - { split: 5, add: 2, cap: 53, locations: [Sol Island, Route 10, Route 11, Route 12, Holtlant Town, Route 13, Jyeshtha City] }
+    - { split: 6, add: 7, cap: 64, locations: [Route 14, Arcadia Ruins, Dimensional Forest, Alice Mansion, Route 15, Route 16, Farnlor City] }
+    - { split: 7, add: 7, cap: 75, locations: [Route 19, Laplaenta Clearing, Mount Laplaenta, Praestia Cavern, Route 17, Myrfield City, Route 18, Eisenblut City] }
