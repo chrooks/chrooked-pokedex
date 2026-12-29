@@ -130,3 +130,14 @@ secondary effect firing in a debug battle). The real-hardware acceptance step of
 apply pipeline, distinct from unit tests. The sampling technique used inside it is a
 [[Spot-check]].
 _Avoid_: smoke test, manual test, playtest.
+
+**Step**:
+One numbered place on a Target's progression map, in the order the player reaches
+it (Solar Eclipse has 58). Pacing is measured in Steps, not map geography.
+_Avoid_: location number, stage, area.
+
+**Split**:
+The stretch of Steps that ends at a gym, named for that gym: everything after Gym 1
+up to and including Gym 2 is the Gym 2 Split. The level cap and the opposition are
+read per Split.
+_Avoid_: chapter, segment, leg.

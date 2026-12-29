@@ -1,0 +1,14 @@
+# Inputs to the pacing report (scripts/progression/pacing_report.py).
+# Level caps: Data/Scripts.rxdata → Settings::LEVELCAPS, indexed by badges held, active
+# while the FORCED_LEVELCAP switch is on. The Gym N Split's cap is level_caps[N-1].
+level_caps: [16, 24, 39, 50, 53, 64, 75, 80, 82, 82]
+# The Towngor City Department Store (Step 17) sells nearly every evolution stone.
+stones_from_step: 17
+# The "far stronger" threshold: a form's score (cap × composed base stat total) over
+# the Split's median regular-trainer ace score, after the trainer shift. Calibrated
+# 2026-12-29 on the anchors below (Absol 1.403, Luxray 1.364 in the Gym 3 Split), then
+# frozen so a re-run on a modded map measures against the same bar.
+threshold: 1.36
+calibrate_on:
+  - { form: ABSOL, split: 3 }
+  - { form: LUXRAY, split: 3 }

@@ -1,0 +1,1223 @@
+{
+ "threshold": 1.36,
+ "trainer_window": 3,
+ "splits": [
+  {
+   "split": 1,
+   "steps": [
+    1,
+    5
+   ],
+   "cap": 16,
+   "gym": "Hongxin & Huangxin",
+   "gym_ace": {
+    "trainer": "Hongxin & Huangxin",
+    "location": "Helianthus Gym",
+    "step": 5,
+    "level": 16,
+    "species": "RALTS",
+    "bst": 198
+   },
+   "trainer_median": 9.0,
+   "shift": 4,
+   "trainer_median_score": 2574.0,
+   "trainer_median_score_after_shift": 3192.0,
+   "locations": [
+    "Gardenia Town",
+    "Gardenia Academy",
+    "Route 1",
+    "Pumon Cave",
+    "Helianthus City"
+   ]
+  },
+  {
+   "split": 2,
+   "steps": [
+    6,
+    10
+   ],
+   "cap": 24,
+   "gym": "Amanda",
+   "gym_ace": {
+    "trainer": "Amanda",
+    "location": "Junkar Gym",
+    "step": 10,
+    "level": 24,
+    "species": "CARKOL",
+    "bst": 410
+   },
+   "trainer_median": 14.5,
+   "shift": 7,
+   "trainer_median_score": 4500.0,
+   "trainer_median_score_after_shift": 6715.0,
+   "locations": [
+    "Route 2",
+    "Yoko Forest",
+    "Biytea City",
+    "Route 3",
+    "Junkar City"
+   ]
+  },
+  {
+   "split": 3,
+   "steps": [
+    11,
+    19
+   ],
+   "cap": 39,
+   "gym": "Calix",
+   "gym_ace": {
+    "trainer": "Calix",
+    "location": "Malum Gym",
+    "step": 19,
+    "level": 38,
+    "species": "MILOTIC",
+    "bst": 560
+   },
+   "trainer_median": 28.0,
+   "shift": 8,
+   "trainer_median_score": 12150.0,
+   "trainer_median_score_after_shift": 15010.0,
+   "locations": [
+    "Route 4",
+    "Meteor Hills",
+    "Telgior Mines",
+    "Route 5",
+    "Jadevik City",
+    "Route 6",
+    "Towngor City",
+    "Route 7",
+    "Malum City"
+   ]
+  },
+  {
+   "split": 4,
+   "steps": [
+    20,
+    24
+   ],
+   "cap": 50,
+   "gym": "Emilia",
+   "gym_ace": {
+    "trainer": "Emilia",
+    "location": "Zimbani Gym",
+    "step": 24,
+    "level": 48,
+    "species": "LOPUNNY",
+    "bst": 520
+   },
+   "trainer_median": 42.0,
+   "shift": 5,
+   "trainer_median_score": 20705.0,
+   "trainer_median_score_after_shift": 23230.0,
+   "locations": [
+    "Route 8",
+    "Malum Volcano",
+    "Route 9",
+    "Dragon Tomb",
+    "Zimbani City"
+   ]
+  },
+  {
+   "split": 5,
+   "steps": [
+    25,
+    31
+   ],
+   "cap": 53,
+   "gym": "Patriama",
+   "gym_ace": {
+    "trainer": "Patriama",
+    "location": "Jyeshtha Gym",
+    "step": 31,
+    "level": 52,
+    "species": "CORSOLA",
+    "bst": 420
+   },
+   "trainer_median": 48.0,
+   "shift": 2,
+   "trainer_median_score": 23150.0,
+   "trainer_median_score_after_shift": 24125.0,
+   "locations": [
+    "Sol Island",
+    "Route 10",
+    "Route 11",
+    "Route 12",
+    "Holtlant Town",
+    "Route 13",
+    "Jyeshtha City"
+   ]
+  },
+  {
+   "split": 6,
+   "steps": [
+    32,
+    38
+   ],
+   "cap": 64,
+   "gym": "Angeline",
+   "gym_ace": {
+    "trainer": "Angeline",
+    "location": "Farnlor Gym",
+    "step": 38,
+    "level": 61,
+    "species": "FROSLASS",
+    "bst": 520
+   },
+   "trainer_median": 56.0,
+   "shift": 5,
+   "trainer_median_score": 28350.0,
+   "trainer_median_score_after_shift": 30975.0,
+   "locations": [
+    "Route 14",
+    "Arcadia Ruins",
+    "Dimensional Forest",
+    "Alice Mansion",
+    "Route 15",
+    "Route 16",
+    "Farnlor City"
+   ]
+  },
+  {
+   "split": 7,
+   "steps": [
+    39,
+    46
+   ],
+   "cap": 75,
+   "gym": "Leonard",
+   "gym_ace": {
+    "trainer": "Leonard",
+    "location": "Eisenblut City",
+    "step": 46,
+    "level": 73,
+    "species": "KINGAMBIT",
+    "bst": 550
+   },
+   "trainer_median": 65.0,
+   "shift": 7,
+   "trainer_median_score": 35205.0,
+   "trainer_median_score_after_shift": 38660.0,
+   "locations": [
+    "Route 19",
+    "Laplaenta Clearing",
+    "Mount Laplaenta",
+    "Praestia Cavern",
+    "Route 17",
+    "Myrfield City",
+    "Route 18",
+    "Eisenblut City"
+   ]
+  }
+ ],
+ "flagged": [
+  {
+   "form": "WISHIWASHI",
+   "name": "Wishiwashi",
+   "split": 1,
+   "splits": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "score": 9920,
+   "ratio": 3.108,
+   "threshold": 1.36,
+   "lever": "encounter move: Wishiwashi Helianthus City (Step 5) → Route 9 (Step 22)"
+  },
+  {
+   "form": "EISCUE",
+   "name": "Eiscue",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 7520,
+   "ratio": 2.356,
+   "threshold": 1.36,
+   "lever": "encounter move: Eiscue Pumon Cave (Step 4) → Route 16 (Step 37)"
+  },
+  {
+   "form": "FURRET",
+   "name": "Furret",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 7200,
+   "ratio": 2.256,
+   "threshold": 1.36,
+   "lever": "evolution level: Sentret → Furret at L17 (now L15, Gym 1 cap 16)"
+  },
+  {
+   "form": "SNEASEL",
+   "name": "Sneasel",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 6880,
+   "ratio": 2.155,
+   "threshold": 1.36,
+   "lever": "encounter move: Sneasel Pumon Cave (Step 4) → Route 16 (Step 37)"
+  },
+  {
+   "form": "PRINPLUP",
+   "name": "Prinplup",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 6640,
+   "ratio": 2.08,
+   "threshold": 1.36,
+   "lever": "evolution level: Piplup → Prinplup at L17 (now L16, Gym 1 cap 16)"
+  },
+  {
+   "form": "TOGETIC",
+   "name": "Togetic",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 6480,
+   "ratio": 2.03,
+   "threshold": 1.36,
+   "lever": "evolution level: Togepi → Togetic at L17 (now L16, Gym 1 cap 16)"
+  },
+  {
+   "form": "ROSELIA",
+   "name": "Roselia",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 6400,
+   "ratio": 2.005,
+   "threshold": 1.36,
+   "lever": "evolution level: Budew → Roselia at L17 (now L16, Gym 1 cap 16)"
+  },
+  {
+   "form": "LUXIO",
+   "name": "Luxio",
+   "split": 1,
+   "splits": [
+    1,
+    2
+   ],
+   "score": 6208,
+   "ratio": 1.945,
+   "threshold": 1.36,
+   "lever": "evolution level: Shinx → Luxio at L17 (now L15, Gym 1 cap 16)"
+  },
+  {
+   "form": "PIKACHU",
+   "name": "Pikachu",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 6000,
+   "ratio": 1.88,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 375 → 271 (−104)"
+  },
+  {
+   "form": "HERDIER",
+   "name": "Herdier",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5920,
+   "ratio": 1.855,
+   "threshold": 1.36,
+   "lever": "evolution level: Lillipup → Herdier at L17 (now L16, Gym 1 cap 16)"
+  },
+  {
+   "form": "FLAAFFY",
+   "name": "Flaaffy",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5840,
+   "ratio": 1.83,
+   "threshold": 1.36,
+   "lever": "evolution level: Mareep → Flaaffy at L17 (now L15, Gym 1 cap 16)"
+  },
+  {
+   "form": "SANDSHREW_1",
+   "name": "Sandshrew (Alolan)",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5760,
+   "ratio": 1.805,
+   "threshold": 1.36,
+   "lever": "encounter move: Sandshrew (Alolan) Pumon Cave (Step 4) → Route 16 (Step 37)"
+  },
+  {
+   "form": "FINNEON",
+   "name": "Finneon",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5568,
+   "ratio": 1.744,
+   "threshold": 1.36,
+   "lever": "encounter move: Finneon Helianthus City (Step 5) → Biytea City (Step 8)"
+  },
+  {
+   "form": "STARAVIA",
+   "name": "Staravia",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5440,
+   "ratio": 1.704,
+   "threshold": 1.36,
+   "lever": "evolution level: Starly → Staravia at L17 (now L14, Gym 1 cap 16)"
+  },
+  {
+   "form": "CETODDLE",
+   "name": "Cetoddle",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5408,
+   "ratio": 1.694,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 338 → 271 (−67)"
+  },
+  {
+   "form": "BUIZEL",
+   "name": "Buizel",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5280,
+   "ratio": 1.654,
+   "threshold": 1.36,
+   "lever": "encounter move: Buizel Helianthus City (Step 5) → Biytea City (Step 8)"
+  },
+  {
+   "form": "CHINCHOU",
+   "name": "Chinchou",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5280,
+   "ratio": 1.654,
+   "threshold": 1.36,
+   "lever": "encounter move: Chinchou Gardenia Town (Step 1) → Route 9 (Step 22)"
+  },
+  {
+   "form": "DRILBUR",
+   "name": "Drilbur",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5248,
+   "ratio": 1.644,
+   "threshold": 1.36,
+   "lever": "encounter move: Drilbur Pumon Cave (Step 4) → Telgior Mines (Step 13)"
+  },
+  {
+   "form": "WINGULL",
+   "name": "Wingull",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 5200,
+   "ratio": 1.629,
+   "threshold": 1.36,
+   "lever": "encounter move: Wingull Helianthus City (Step 5) → Jadevik City (Step 15)"
+  },
+  {
+   "form": "SEWADDLE",
+   "name": "Sewaddle",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4960,
+   "ratio": 1.554,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 310 → 271 (−39)"
+  },
+  {
+   "form": "CUBCHOO",
+   "name": "Cubchoo",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4880,
+   "ratio": 1.529,
+   "threshold": 1.36,
+   "lever": "encounter move: Cubchoo Pumon Cave (Step 4) → Route 16 (Step 37)"
+  },
+  {
+   "form": "VANILLITE",
+   "name": "Vanillite",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4880,
+   "ratio": 1.529,
+   "threshold": 1.36,
+   "lever": "encounter move: Vanillite Pumon Cave (Step 4) → Laplaenta Clearing (Step 40)"
+  },
+  {
+   "form": "GEODUDE",
+   "name": "Geodude",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4800,
+   "ratio": 1.504,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 300 → 271 (−29)"
+  },
+  {
+   "form": "MINCCINO",
+   "name": "Minccino",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4800,
+   "ratio": 1.504,
+   "threshold": 1.36,
+   "lever": "encounter move: Minccino Route 1 (Step 3) → Route 15 (Step 36)"
+  },
+  {
+   "form": "SNORUNT",
+   "name": "Snorunt",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4800,
+   "ratio": 1.504,
+   "threshold": 1.36,
+   "lever": "encounter move: Snorunt Pumon Cave (Step 4) → Laplaenta Clearing (Step 40)"
+  },
+  {
+   "form": "MARILL",
+   "name": "Marill",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4640,
+   "ratio": 1.454,
+   "threshold": 1.36,
+   "lever": "evolution level: Azurill → Marill at L17 (now L16, Gym 1 cap 16)"
+  },
+  {
+   "form": "SPHEAL",
+   "name": "Spheal",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4640,
+   "ratio": 1.454,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 290 → 271 (−19)"
+  },
+  {
+   "form": "TRAPINCH",
+   "name": "Trapinch",
+   "split": 1,
+   "splits": [
+    1
+   ],
+   "score": 4640,
+   "ratio": 1.454,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 290 → 271 (−19)"
+  },
+  {
+   "form": "FROSMOTH",
+   "name": "Frosmoth",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 12000,
+   "ratio": 1.787,
+   "threshold": 1.36,
+   "lever": "evolution level: Snom → Frosmoth at L25 (now L24, Gym 2 cap 24)"
+  },
+  {
+   "form": "QUAGSIRE",
+   "name": "Quagsire",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 12000,
+   "ratio": 1.787,
+   "threshold": 1.36,
+   "lever": "evolution level: Wooper → Quagsire at L25 (now L20, Gym 2 cap 24)"
+  },
+  {
+   "form": "BRELOOM",
+   "name": "Breloom",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 11520,
+   "ratio": 1.716,
+   "threshold": 1.36,
+   "lever": "evolution level: Shroomish → Breloom at L25 (now L23, Gym 2 cap 24)"
+  },
+  {
+   "form": "PACHIRISU",
+   "name": "Pachirisu",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 11280,
+   "ratio": 1.68,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 470 → 380 (−90)"
+  },
+  {
+   "form": "BASCULIN",
+   "name": "Basculin",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 11040,
+   "ratio": 1.644,
+   "threshold": 1.36,
+   "lever": "encounter move: Basculin Route 3 (Step 9) → Route 6 (Step 16)"
+  },
+  {
+   "form": "NINJASK",
+   "name": "Ninjask",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 11040,
+   "ratio": 1.644,
+   "threshold": 1.36,
+   "lever": "evolution level: Nincada → Ninjask at L25 (now L20, Gym 2 cap 24)"
+  },
+  {
+   "form": "GIRAFARIG",
+   "name": "Girafarig",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 10920,
+   "ratio": 1.626,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 455 → 380 (−75)"
+  },
+  {
+   "form": "GOLBAT",
+   "name": "Golbat",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 10920,
+   "ratio": 1.626,
+   "threshold": 1.36,
+   "lever": "evolution level: Zubat → Golbat at L25 (now L22, Gym 2 cap 24)"
+  },
+  {
+   "form": "ARAQUANID",
+   "name": "Araquanid",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 10896,
+   "ratio": 1.623,
+   "threshold": 1.36,
+   "lever": "evolution level: Dewpider → Araquanid at L25 (now L22, Gym 2 cap 24)"
+  },
+  {
+   "form": "LINOONE_1",
+   "name": "Linoone (Galarian)",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 10080,
+   "ratio": 1.501,
+   "threshold": 1.36,
+   "lever": "evolution level: Zigzagoon (Galarian) → Linoone (Galarian) at L25 (now L20, Gym 2 cap 24)"
+  },
+  {
+   "form": "DEWOTT",
+   "name": "Dewott",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9912,
+   "ratio": 1.476,
+   "threshold": 1.36,
+   "lever": "evolution level: Oshawott → Dewott at L25 (now L17, Gym 2 cap 24)"
+  },
+  {
+   "form": "VIVILLON",
+   "name": "Vivillon",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9864,
+   "ratio": 1.469,
+   "threshold": 1.36,
+   "lever": "evolution level: Spewpa → Vivillon at L25 (now L12, Gym 2 cap 24)"
+  },
+  {
+   "form": "PONYTA_1",
+   "name": "Ponyta (Galarian)",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9840,
+   "ratio": 1.465,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 410 → 380 (−30)"
+  },
+  {
+   "form": "SEALEO",
+   "name": "Sealeo",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9840,
+   "ratio": 1.465,
+   "threshold": 1.36,
+   "lever": "evolution level: Spheal → Sealeo at L25 (now L22, Gym 2 cap 24)"
+  },
+  {
+   "form": "BAYLEEF",
+   "name": "Bayleef",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9720,
+   "ratio": 1.448,
+   "threshold": 1.36,
+   "lever": "evolution level: Chikorita → Bayleef at L25 (now L16, Gym 2 cap 24)"
+  },
+  {
+   "form": "GROWLITHE",
+   "name": "Growlithe",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9480,
+   "ratio": 1.412,
+   "threshold": 1.36,
+   "lever": "encounter move: Growlithe Route 3 (Step 9) → Route 7 (Step 18)"
+  },
+  {
+   "form": "VANILLISH",
+   "name": "Vanillish",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9480,
+   "ratio": 1.412,
+   "threshold": 1.36,
+   "lever": "evolution level: Vanillite → Vanillish at L25 (now L18, Gym 2 cap 24)"
+  },
+  {
+   "form": "YANMA",
+   "name": "Yanma",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9360,
+   "ratio": 1.394,
+   "threshold": 1.36,
+   "lever": "encounter move: Yanma Yoko Forest (Step 7) → Route 11 (Step 27)"
+  },
+  {
+   "form": "MUDBRAY",
+   "name": "Mudbray",
+   "split": 2,
+   "splits": [
+    2
+   ],
+   "score": 9240,
+   "ratio": 1.376,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 385 → 380 (−5)"
+  },
+  {
+   "form": "PALAFIN",
+   "name": "Palafin",
+   "split": 3,
+   "splits": [
+    3,
+    4,
+    5
+   ],
+   "score": 25350,
+   "ratio": 1.689,
+   "threshold": 1.36,
+   "lever": "evolution level: Finizen → Palafin at L40 (now L38, Gym 3 cap 39)"
+  },
+  {
+   "form": "ARCANINE",
+   "name": "Arcanine",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 23400,
+   "ratio": 1.559,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Growlithe → Arcanine at L40 instead of FIRESTONE"
+  },
+  {
+   "form": "AGGRON",
+   "name": "Aggron",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 22620,
+   "ratio": 1.507,
+   "threshold": 1.36,
+   "lever": "evolution level: Lairon → Aggron at L40 (now L38, Gym 3 cap 39)"
+  },
+  {
+   "form": "GYARADOS",
+   "name": "Gyarados",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21840,
+   "ratio": 1.455,
+   "threshold": 1.36,
+   "lever": "stats: base stat total 560 → 523 (−37)"
+  },
+  {
+   "form": "WALREIN",
+   "name": "Walrein",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21840,
+   "ratio": 1.455,
+   "threshold": 1.36,
+   "lever": "evolution level: Sealeo → Walrein at L40 (now L38, Gym 3 cap 39)"
+  },
+  {
+   "form": "TINKATON",
+   "name": "Tinkaton",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21489,
+   "ratio": 1.432,
+   "threshold": 1.36,
+   "lever": "evolution level: Tinkatuff → Tinkaton at L40 (now L38, Gym 3 cap 39)"
+  },
+  {
+   "form": "CROBAT",
+   "name": "Crobat",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21450,
+   "ratio": 1.429,
+   "threshold": 1.36,
+   "lever": "evolution level: Golbat → Crobat at L40 (now L33, Gym 3 cap 39)"
+  },
+  {
+   "form": "NOIVERN",
+   "name": "Noivern",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21450,
+   "ratio": 1.429,
+   "threshold": 1.36,
+   "lever": "evolution level: Noibat → Noivern at L40 (now L32, Gym 3 cap 39)"
+  },
+  {
+   "form": "TOGEKISS",
+   "name": "Togekiss",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21255,
+   "ratio": 1.416,
+   "threshold": 1.36,
+   "lever": "evolution level: Togetic → Togekiss at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "UNFEZANT",
+   "name": "Unfezant",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21255,
+   "ratio": 1.416,
+   "threshold": 1.36,
+   "lever": "evolution level: Tranquill → Unfezant at L40 (now L32, Gym 3 cap 39)"
+  },
+  {
+   "form": "ABSOL",
+   "name": "Absol",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "encounter move: Absol Route 4 (Step 11) → Route 13 (Step 30)"
+  },
+  {
+   "form": "BLISSEY",
+   "name": "Blissey",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Chansey → Blissey at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "CORVIKNIGHT",
+   "name": "Corviknight",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Corvisquire → Corviknight at L40 (now L38, Gym 3 cap 39)"
+  },
+  {
+   "form": "EMPOLEON",
+   "name": "Empoleon",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Prinplup → Empoleon at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "LUCARIO",
+   "name": "Lucario",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Riolu → Lucario at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "MEGANIUM",
+   "name": "Meganium",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Bayleef → Meganium at L40 (now L32, Gym 3 cap 39)"
+  },
+  {
+   "form": "RAICHU",
+   "name": "Raichu",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Pikachu → Raichu at L40 instead of THUNDERSTONE"
+  },
+  {
+   "form": "ROSERADE",
+   "name": "Roserade",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Roselia → Roserade at L40 instead of SHINYSTONE"
+  },
+  {
+   "form": "SAMUROTT",
+   "name": "Samurott",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Dewott → Samurott at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "TORTERRA",
+   "name": "Torterra",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 21060,
+   "ratio": 1.403,
+   "threshold": 1.36,
+   "lever": "evolution level: Grotle → Torterra at L40 (now L32, Gym 3 cap 39)"
+  },
+  {
+   "form": "MAGNEZONE",
+   "name": "Magnezone",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20865,
+   "ratio": 1.39,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Magneton → Magnezone at L40 instead of THUNDERSTONE"
+  },
+  {
+   "form": "VANILLUXE",
+   "name": "Vanilluxe",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20865,
+   "ratio": 1.39,
+   "threshold": 1.36,
+   "lever": "evolution level: Vanillish → Vanilluxe at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "VIKAVOLT",
+   "name": "Vikavolt",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20865,
+   "ratio": 1.39,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Charjabug → Vikavolt at L40 instead of THUNDERSTONE"
+  },
+  {
+   "form": "ALTARIA",
+   "name": "Altaria",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20670,
+   "ratio": 1.377,
+   "threshold": 1.36,
+   "lever": "evolution level: Swablu → Altaria at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "BASCULEGION",
+   "name": "Basculegion",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20670,
+   "ratio": 1.377,
+   "threshold": 1.36,
+   "lever": "evolution level: Basculin → Basculegion at L40 (now L38, Gym 3 cap 39)"
+  },
+  {
+   "form": "GLIMMORA",
+   "name": "Glimmora",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20670,
+   "ratio": 1.377,
+   "threshold": 1.36,
+   "lever": "evolution level: Glimmet → Glimmora at L40 (now L35, Gym 3 cap 39)"
+  },
+  {
+   "form": "GOTHITELLE",
+   "name": "Gothitelle",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20670,
+   "ratio": 1.377,
+   "threshold": 1.36,
+   "lever": "evolution level: Gothorita → Gothitelle at L40 (now L36, Gym 3 cap 39)"
+  },
+  {
+   "form": "OBSTAGOON",
+   "name": "Obstagoon",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20670,
+   "ratio": 1.377,
+   "threshold": 1.36,
+   "lever": "evolution level: Linoone (Galarian) → Obstagoon at L40 (now L35, Gym 3 cap 39)"
+  },
+  {
+   "form": "BEARTIC",
+   "name": "Beartic",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "evolution level: Cubchoo → Beartic at L40 (now L37, Gym 3 cap 39)"
+  },
+  {
+   "form": "CENTISKORCH",
+   "name": "Centiskorch",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "evolution level: Sizzlipede → Centiskorch at L40 (now L32, Gym 3 cap 39)"
+  },
+  {
+   "form": "CETITAN",
+   "name": "Cetitan",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Cetoddle → Cetitan at L40 instead of ICESTONE"
+  },
+  {
+   "form": "COALOSSAL",
+   "name": "Coalossal",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "evolution level: Carkol → Coalossal at L40 (now L34, Gym 3 cap 39)"
+  },
+  {
+   "form": "DHELMISE",
+   "name": "Dhelmise",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "encounter move: Dhelmise Jadevik City (Step 15) → Zimbani City (Step 24)"
+  },
+  {
+   "form": "EXCADRILL",
+   "name": "Excadrill",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "evolution level: Drilbur → Excadrill at L40 (now L31, Gym 3 cap 39)"
+  },
+  {
+   "form": "LUXRAY",
+   "name": "Luxray",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "evolution level: Luxio → Luxray at L40 (now L30, Gym 3 cap 39)"
+  },
+  {
+   "form": "MUSHARNA",
+   "name": "Musharna",
+   "split": 3,
+   "splits": [
+    3
+   ],
+   "score": 20475,
+   "ratio": 1.364,
+   "threshold": 1.36,
+   "lever": "item-to-level swap: Munna → Musharna at L40 instead of MOONSTONE"
+  }
+ ]
+}
