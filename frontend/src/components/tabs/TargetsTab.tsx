@@ -17,6 +17,7 @@ import { ErrorView, EmptyView } from "../StatusView";
 import { TargetAddForm } from "../targets/TargetAddForm";
 import { TargetList } from "../targets/TargetList";
 import { TargetDetail } from "../targets/TargetDetail";
+import { mapForTarget } from "../../lib/targets";
 import "../targets/targets.css";
 import "../editors/editors.css";
 
@@ -55,6 +56,9 @@ export function TargetsTab({ onViewBackdrop }: Props) {
     }
   }
 
+  const openMap = (slug: string) =>
+    update({ map: slug, mapLoc: null, mapType: null, mapOrder: "level" });
+
   // An open progression map takes the whole tab, like the standalone page did.
   if (view.map) {
     return (
@@ -86,10 +90,7 @@ export function TargetsTab({ onViewBackdrop }: Props) {
         </span>
       </div>
 
-      <ProgressionMapsList
-        maps={maps.data ?? []}
-        onOpen={(slug) => update({ map: slug, mapLoc: null, mapType: null, mapOrder: "level" })}
-      />
+      <ProgressionMapsList maps={maps.data ?? []} onOpen={openMap} />
 
       <TargetAddForm onAdded={reload} />
 
@@ -116,6 +117,8 @@ export function TargetsTab({ onViewBackdrop }: Props) {
               key={selected.id}
               target={selected}
               onViewBackdrop={onViewBackdrop}
+              map={mapForTarget(selected, maps.data ?? [])}
+              onOpenMap={openMap}
             />
           ) : (
             <div className="apply-panel apply-panel--empty" id="apply-panel-empty">

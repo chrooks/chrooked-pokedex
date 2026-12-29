@@ -3,7 +3,7 @@
    server is the real authority (it 422s a missing / non-git path), but failing
    fast here keeps the submit honest and the Error State legible. No React. */
 
-import type { EngineKey } from "../types";
+import type { EngineKey, ProgressionMapSummary, Target } from "../types";
 
 /** The engines a Target can register as, in display order. Both apply
     end-to-end; the detected version shows in the ENGINE · VERSION readout. */
@@ -44,4 +44,15 @@ export function normalizeDraft(draft: AddTargetDraft): AddTargetDraft {
     Force-toggle Error State on Apply. */
 export function isDirtyTreeStatus(status: number | null): boolean {
   return status === 409;
+}
+
+/** The progression map committed under a Target's namespace, or null. Matched
+    on the namespace (a map's slug), not the map's `target_id`: the server names
+    only the first Target per namespace, and a second one deserves the button too. */
+export function mapForTarget(
+  target: Target,
+  maps: readonly ProgressionMapSummary[],
+): ProgressionMapSummary | null {
+  if (target.namespace === null) return null;
+  return maps.find((m) => m.slug === target.namespace) ?? null;
 }

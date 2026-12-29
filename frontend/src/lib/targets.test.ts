@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   ENGINES,
   engineLabel,
+  mapForTarget,
   isAddDraftReady,
   isDirtyTreeStatus,
   normalizeDraft,
@@ -42,5 +43,27 @@ describe("dirty-tree detection (ac11)", () => {
     expect(isDirtyTreeStatus(409)).toBe(true);
     expect(isDirtyTreeStatus(422)).toBe(false);
     expect(isDirtyTreeStatus(null)).toBe(false);
+  });
+});
+
+describe("mapForTarget", () => {
+  const map = (slug: string, target_id: string | null = null) =>
+    ({ slug, label: slug, engine: "essentials", target_id });
+  const target = (id: string, namespace: string | null) =>
+    ({ id, label: id, path: "/x", engine: "essentials" as const, namespace });
+
+  it("finds the map committed under the Target's namespace", () => {
+    const maps = [map("nova"), map("solar-eclipse", "solar-eclipse")];
+    expect(mapForTarget(target("solar-eclipse", "solar-eclipse"), maps)?.slug).toBe("solar-eclipse");
+  });
+
+  it("matches a second Target on the same namespace, not only the first", () => {
+    const maps = [map("solar-eclipse", "first-target")];
+    expect(mapForTarget(target("second-target", "solar-eclipse"), maps)?.slug).toBe("solar-eclipse");
+  });
+
+  it("returns null with no namespace or no map for it", () => {
+    expect(mapForTarget(target("a", null), [map("nova")])).toBeNull();
+    expect(mapForTarget(target("a", "rejuv"), [map("nova")])).toBeNull();
   });
 });

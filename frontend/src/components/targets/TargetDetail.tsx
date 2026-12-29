@@ -2,19 +2,25 @@
    registration + management only: preview / apply / the report moved to the
    header switcher and the PatchDrawer (the patch loop's high-hierarchy home).
 
-   The one action here activates this target — sets it as the dex backdrop and
-   jumps to the Dex — after which the header offers Preview / Apply for it. */
+   The main action activates this target — sets it as the dex backdrop and
+   jumps to the Dex — after which the header offers Preview / Apply for it.
+   When the target's namespace carries a progression map, a second action
+   opens it (#145). */
 
-import type { Target } from "../../types";
+import type { ProgressionMapSummary, Target } from "../../types";
 import { EngineVersionReadout } from "./EngineVersionReadout";
 
 type Props = {
   target: Target;
   /** Activate this target (set the backdrop) and show it on the Dex. */
   onViewBackdrop: (targetId: string) => void;
+  /** The map committed under this target's namespace, or null. */
+  map: ProgressionMapSummary | null;
+  /** Open a progression map by slug. */
+  onOpenMap: (slug: string) => void;
 };
 
-export function TargetDetail({ target, onViewBackdrop }: Props) {
+export function TargetDetail({ target, onViewBackdrop, map, onOpenMap }: Props) {
   return (
     <div className="apply-panel" id="apply-panel">
       <div className="apply-panel__head">
@@ -43,6 +49,16 @@ export function TargetDetail({ target, onViewBackdrop }: Props) {
         >
           View on dex →
         </button>
+        {map !== null && (
+          <button
+            type="button"
+            id="target-map-button"
+            className="btn"
+            onClick={() => onOpenMap(map.slug)}
+          >
+            Progression map →
+          </button>
+        )}
       </div>
     </div>
   );
