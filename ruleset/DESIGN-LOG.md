@@ -1534,3 +1534,8 @@ Gets Roost, Tailwind, U-Turn, Hurricane at end of learnset
 ## 2026-12-25 — Solar Eclipse: Chloroplast heals 2/3, Air Slash slices
 
 - **Direction:** Chris, on the Solar Eclipse port (mjolnir SE-6). Chloroplast's Synthesis, Morning Sun and Moonlight heal 2/3, as the Ruleset says, although Solar Eclipse's own sun heals 1/2 (v19 override `references/essentials19-harness/chrooked_chloroplast.rb`; Day Lily through it). Air Slash is a slicing move there too (`targets/solar-eclipse/moves/airslash.yaml`, the game's own numbers and text plus `slicing`), so Sharpness and its kin boost it. Truant after a recharge keeps the game's own rhythm (no preference).
+
+## 2026-12-30 — Honchkrow
+
+- **Direction:** Pressure / Moxie / and new custom Bad Luck with your anchors. No special moves, no Dragon Ascent, that should be protected. Stealing Bad Luck from Elite Redux. | L0 Sucker Punch; Mold Breaker does bypass Bad Luck; go; The design axis is the intersection of mob-boss social hierarchy and witchcraft symbolism: this creature delegates all dirty work to minions and only strikes personally to finish foes off, while its nocturnal summoning cry, crescent-moon marking, and broom-tail tie every mechanical choice to 'lord of darkness who commands others and punishes failure'.
+- **New mechanics:** Bad Luck (ability): Ported from Elite Redux. While this Pokemon is on the field, opposing Pokemon cannot land critical hits, always roll minimum damage, have 5% lower accuracy, and their moves' secondary effect chances never trigger.

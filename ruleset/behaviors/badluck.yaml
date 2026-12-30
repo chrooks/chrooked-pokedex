@@ -1,0 +1,42 @@
+# Behavior spec — human-owned. The seed never touches this folder.
+name: Bad Luck
+chrooked_id: badluck
+applies_to: ability
+aka: {  }
+effects:
+  - summary: Foes cannot land critical hits
+    trigger: damage-calc
+    when: the move's user is an opponent of a non-fainted battler with an active Bad Luck
+    effect: The hit is never a critical hit, whatever the user's crit stage (Focus Energy, Laser Focus, high-crit moves, Merciless).
+  - summary: Foes always roll minimum damage
+    trigger: damage-calc
+    when: the move's user is an opponent of a non-fainted battler with an active Bad Luck
+    effect: The random damage roll is pinned to its low end (85 of the 85-100 band) instead of rolling.
+  - summary: Foes lose 5% accuracy
+    trigger: accuracy-check
+    when: the move's user is an opponent of a non-fainted battler with an active Bad Luck
+    effect: Multiply the move's final accuracy by 0.95. Moves that cannot miss (No Guard, Lock-On, sure-hit abilities) are untouched.
+  - summary: Foes' added effects never trigger
+    trigger: on-hit
+    when: the move's user is an opponent of a non-fainted battler with an active Bad Luck and the move has an added-effect chance
+    effect: "The added-effect chance is 0: no burn, paralysis, flinch, stat change or other added effect rolls, 100% chances included (Nuzzle, Flame Charge's own Speed)."
+test_cases:
+  - given: A foe at +2 crit stage (Focus Energy) uses Slash into the Bad Luck holder, many times
+    expect: No hit is a critical hit.
+  - given: A foe uses Tackle into the Bad Luck holder across many seeds
+    expect: Every hit deals the same damage, the minimum the roll allows without Bad Luck.
+  - given: A foe uses Tackle (100 accuracy) into the Bad Luck holder
+    expect: Its accuracy multiplier is 0.95.
+  - given: A foe uses Ember (10% burn) into the Bad Luck holder
+    expect: The added-effect chance is 0.
+  - given: The Bad Luck holder has fainted; a foe uses Ember
+    expect: The added-effect chance is the normal 10.
+  - given: The Bad Luck holder itself uses Ember
+    expect: Its own added-effect chance is the normal 10; Bad Luck touches only opponents.
+notes:
+  - Ported from Elite Redux's Bad Luck.
+  - "Aura-style: applies to every opponent of the holder while the holder is on the field and not fainted; the holder's allies are unaffected."
+  - Mold Breaker, Teravolt and Turboblaze on the move's user bypass the whole aura.
+  - Held-item and ability flinch (King's Rock, Razor Fang, Stench) is not a move's added effect and is left alone.
+engine_hints:
+  essentials: "Rejuv: references/rejuv-harness/chrooked_badluck.rb, prepend + super on PokeBattle_Move#pbCritRate? (-1), #pbCalcAccuracy (x0.95), #additionalEffectChance (false), #pbCalcDamage (arms a battle flag) and PokeBattle_Battle#pbRandom (0 for the damage roll's pbRandom(16) -> roll 85). Subset: the No_Damage_Rolls fixed 93 roll and field getRoll rolls are not pinned. Essentials 21: references/essentials21-harness/chrooked_badluck.rb wraps Battle::Move#pbIsCritical?, #pbCalcAccuracyModifiers, #pbCalcDamageMultipliers, #pbAdditionalEffectChance and Battle#pbRandom the same way; aura test is user.allOpposing.any? hasActiveAbility?(:BADLUCK)."

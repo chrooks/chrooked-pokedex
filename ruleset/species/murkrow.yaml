@@ -2,31 +2,31 @@ name: Murkrow
 chrooked_id: murkrow
 aka: { pokeemerald: SPECIES_MURKROW }
 abilities:
-  primary: Night Stalker
-  secondary: Sniper
-  hidden: Prankster
+  primary: Pressure
+  secondary: Moxie
+  hidden: Bad Luck
 stats: { hp: 80, atk: 100, def: 40, spa: 84, spd: 40, spe: 61 }
 learnset:
-  - { level: 1, move: Haze }
-  - { level: 1, move: Sucker Punch }
-  - { level: 1, move: Taunt }
-  - { level: 1, move: Wing Attack }
-  - { level: 2, move: Peck }
-  - { level: 8, move: Cheap Shot }
-  - { level: 10, move: Hone Claws }
-  - { level: 12, move: Slash }
-  - { level: 15, move: Drill Peck }
-  - { level: 18, move: Night Slash }
-  - { level: 20, move: Roost }
-  - { level: 25, move: Focus Energy }
-  - { level: 30, move: Foul Play }
-  - { level: 33, move: Galeburst }
-  - { level: 35, move: Tailwind }
-  - { level: 45, move: Nosedive }
-  - { level: 46, move: Kowtow Cleave }
-  - { level: 48, move: Throat Chop }
-  - { level: 50, move: Backstab }
-  - { level: 58, move: Havoc }
-  - { level: 64, move: Tempest }
-  - { level: 65, move: Comeuppance }
-  - { level: 70, move: Brave Bird }
+  - { level: 1, move: Leer }
+  - { level: 1, move: Tackle }
+  - { level: 5, move: Pursuit }
+  - { level: 12, move: Cheap Shot }
+  - { level: 16, move: Flutter Bash }
+  - { level: 20, move: Acrobatics }
+  - { level: 22, move: Taunt }
+  - { level: 24, move: Knock Off }
+  - { level: 29, move: Roost }
+  - { level: 31, move: Night Slash }
+  - { level: 33, move: Drill Peck }
+  - { level: 35, move: Dual Wingbeat }
+  - { level: 40, move: Crunch }
+  - { level: 44, move: Throat Chop }
+  - { level: 47, move: Kowtow Cleave }
+  - { level: 51, move: Beak Blast }
+  - { level: 54, move: Foul Play }
+  - { level: 58, move: Backstab }
+  - { level: 61, move: Haze }
+  - { level: 63, move: Perish Song }
+  - { level: 66, move: Havoc }
+  - { level: 68, move: Brave Bird }
+  - { level: 70, move: Sky Attack }

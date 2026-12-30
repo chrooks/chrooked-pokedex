@@ -602,6 +602,14 @@ SCENARIOS_ESSENTIALS21: dict[str, list[dict[str, object]]] = {
         {"stage": 'Use Aura Sphere on a Ghost-type.', "select": {'case': 'check', 'label': 'aura_sphere_ghost', 'source': 'selftest'}, "expect": {'factor': '1.00', 'never_misses': 'true'}},
         {"stage": 'Take a Fake Out.', "select": {'case': 'check', 'label': 'fake_out', 'source': 'selftest'}, "expect": {'flinched': 'false', 'flinched_without': 'true'}},
     ],
+    "badluck": [
+        {"stage": 'A foe at +2 crit stage uses Slash into the holder, many times.', "select": {'case': 'check', 'label': 'foe_crit', 'source': 'selftest'}, "expect": {'never_crits': 'true'}},
+        {"stage": 'A foe uses Tackle into the holder across many seeds.', "select": {'case': 'check', 'label': 'foe_roll', 'source': 'selftest'}, "expect": {'uniform': 'true', 'minimum': 'true'}},
+        {"stage": 'A foe uses Tackle into the holder.', "select": {'case': 'check', 'label': 'foe_accuracy', 'source': 'selftest'}, "expect": {'acc_mult': '0.95'}},
+        {"stage": 'A foe uses Ember into the holder.', "select": {'case': 'check', 'label': 'foe_effect', 'source': 'selftest'}, "expect": {'chance': '0', 'chance_without': '10'}},
+        {"stage": 'With the holder fainted, a foe uses Ember.', "select": {'case': 'check', 'label': 'holder_fainted', 'source': 'selftest'}, "expect": {'chance': '10'}},
+        {"stage": 'The holder uses Ember.', "select": {'case': 'check', 'label': 'holder_own', 'source': 'selftest'}, "expect": {'chance': '10'}},
+    ],
     "deadeye": [
         {"stage": 'Use Hydro Pump on a +6 evasion Sand Veil foe in a sandstorm.', "select": {'case': 'check', 'label': 'hydro_pump_evasive', 'source': 'selftest'}, "expect": {'never_misses': 'true'}},
         {"stage": 'Use Snipe Shot on a foe at +2 Sp. Def.', "select": {'case': 'check', 'label': 'snipe_shot_raised', 'source': 'selftest'}, "expect": {'same_as_zero': 'true'}},
