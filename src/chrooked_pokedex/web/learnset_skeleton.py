@@ -113,6 +113,10 @@ SIGNATURE_MOVES: frozenset[str] = frozenset({
     # The Forces of Nature quartet, completed: Wildbolt and Sandsear were already
     # here; Bleakwind (Tornadus) and Springtide (Enamorus) were offered to Mothim.
     "bleakwind storm", "springtide storm",
+    # Added 2026-12-30 — Dragon Ascent (Rayquaza) offered to Honchkrow.
+    "dragon ascent",
+    # Added 2026-12-30 — Hyperspace Fury (Hoopa) offered to Honchkrow too.
+    "hyperspace fury",
 })
 
 
