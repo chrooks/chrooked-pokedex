@@ -117,6 +117,10 @@ SIGNATURE_MOVES: frozenset[str] = frozenset({
     "dragon ascent",
     # Added 2026-12-30 — Hyperspace Fury (Hoopa) offered to Honchkrow too.
     "hyperspace fury",
+    # Added 2026-12-31 — offered to Kingambit: Double Iron Bash (Melmetal),
+    # Attack Order / Defend Order (Vespiquen); to Houndoom: Fiery Wrath
+    # (Galarian Moltres) and Razing Beam (Gyarados's own custom).
+    "double iron bash", "attack order", "defend order", "fiery wrath", "razing beam",
 })
 
 
