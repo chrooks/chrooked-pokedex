@@ -1,0 +1,38 @@
+# Behavior spec — human-owned. The seed never touches this folder.
+name: Burnout
+chrooked_id: burnout
+applies_to: ability
+aka: {  }
+effects:
+  - summary: Damaging moves deal 1.3x damage, as a Life Orb.
+    trigger: damage-calc
+    when: this Pokemon uses a damaging move
+    effect: multiply the move's damage by 1.3 (the engine's own Life Orb multiplier)
+  - summary: After a damaging move that hit, the user loses 1/10 of its max HP, as Life Orb's recoil.
+    trigger: on-hit
+    when: this Pokemon's damaging move hit at least one target (resolved once after the move ends, not per hit or per target)
+    effect: the user loses floor(max HP / 10) HP, minimum 1, and faints if that empties its HP. Magic Guard prevents it; Sheer Force cancels it when the move has an added effect, as it cancels Life Orb's
+test_cases:
+  - given: a Burnout user uses Tackle
+    expect: damage is multiplied by 1.3
+  - given: a Burnout user hits with Tackle
+    expect: it loses 1/10 of its max HP
+  - given: a Burnout user hits with Double Hit (two hits)
+    expect: it loses 1/10 of its max HP once, not twice
+  - given: a Burnout user's Tackle misses
+    expect: no HP loss
+  - given: a Burnout user uses Swords Dance
+    expect: no HP loss
+  - given: a Burnout user holding a Life Orb uses Tackle
+    expect: both boosts apply (about 1.69x)
+  - given: a Burnout user holding a Life Orb hits with Tackle
+    expect: it loses 2/10 of its max HP (both recoils)
+notes:
+  - "Lore: Mega Houndoom's claws and tail melt from internal heat that pains it; the ability is that self-destructive heat as a Life Orb."
+  - "Built to work exactly like a Life Orb held as an ability, on each engine's own Life Orb code: same multiplier, same hit test for the recoil (any target hit; a miss, an immunity or a protected target is no hit), same Magic Guard and Sheer Force handling."
+  - Recoil is floor(max HP / 10) with a minimum of 1. The engines' Life Orb has no min-1 clamp; this only differs below 10 max HP.
+  - "Stacking: a Burnout holder that also holds a Life Orb gets both. The boosts multiply (about 1.69x) and both recoils land (2/10 max HP). Neither engine's hook shape prevents it."
+  - Magic Guard and Sheer Force only matter for a holder that has them alongside Burnout (Redux multi-ability on Rejuv, a composed ability on Essentials 21).
+  - "Rejuv: a hit on a substitute still costs the recoil, as Rejuv's Life Orb does; Essentials 21: a hit only on a substitute does not, as Essentials' Life Orb does."
+engine_hints:
+  essentials: "Rejuv: references/rejuv-harness/chrooked_burnout.rb, CHROOKED_DAMAGE_MODS (PBMults::RootOrb) plus a prepend on pbEffectsOnDealingDamage that arms the user per landed hit, settled once by CHROOKED_AFTER_MOVE (or first in carryOutUserSwitch / carryOutForcedSwitch); gates copy Battler.rb's Life Orb (magicGuardAbilities, SHEERFORCE && move.effect > 0). Subset: no recoil on a delayed Future Sight / Doom Desire hit. Essentials 21: references/essentials21-harness/chrooked_burnout.rb, Battle::AbilityEffects::DamageCalcFromUser (final_damage_multiplier x1.3 unless Confusion) and OnEndOfUsingMove (the body of ItemEffects::AfterMoveUseFromUser[:LIFEORB]: takesIndirectDamage?, pbDamagingMove?, a target hit off-substitute, plus its own Sheer Force check)."

@@ -626,6 +626,15 @@ SCENARIOS_ESSENTIALS21: dict[str, list[dict[str, object]]] = {
         {"stage": 'Festering Fang user uses Dark Pulse on a healthy foe.', "select": {'case': 'check', 'label': 'special_healthy', 'source': 'selftest'}, "expect": {'boosted': 'false'}},
         {"stage": 'Festering Fang user uses Crunch on a poisoned foe.', "select": {'case': 'check', 'label': 'physical_poisoned', 'source': 'selftest'}, "expect": {'boosted': 'false'}},
     ],
+    "burnout": [
+        {"stage": 'Burnout user uses Tackle.', "select": {'case': 'check', 'label': 'boost', 'source': 'selftest'}, "expect": {'boosted': 'true'}},
+        {"stage": 'Burnout user hits with Tackle.', "select": {'case': 'check', 'label': 'recoil', 'source': 'selftest'}, "expect": {'one_tenth': 'true'}},
+        {"stage": 'Burnout user hits with Double Hit.', "select": {'case': 'check', 'label': 'recoil_multi', 'source': 'selftest'}, "expect": {'one_tenth': 'true'}},
+        {"stage": "Burnout user's Tackle misses.", "select": {'case': 'check', 'label': 'no_damage', 'source': 'selftest'}, "expect": {'none_lost': 'true'}},
+        {"stage": 'Burnout user uses Swords Dance.', "select": {'case': 'check', 'label': 'status_move', 'source': 'selftest'}, "expect": {'none_lost': 'true'}},
+        {"stage": 'Burnout user holding a Life Orb uses Tackle.', "select": {'case': 'check', 'label': 'life_orb_boost', 'source': 'selftest'}, "expect": {'boosted': 'true'}},
+        {"stage": 'Burnout user holding a Life Orb hits with Tackle.', "select": {'case': 'check', 'label': 'life_orb_recoil', 'source': 'selftest'}, "expect": {'two_tenths': 'true'}},
+    ],
     "deadeye": [
         {"stage": 'Use Hydro Pump on a +6 evasion Sand Veil foe in a sandstorm.', "select": {'case': 'check', 'label': 'hydro_pump_evasive', 'source': 'selftest'}, "expect": {'never_misses': 'true'}},
         {"stage": 'Use Snipe Shot on a foe at +2 Sp. Def.', "select": {'case': 'check', 'label': 'snipe_shot_raised', 'source': 'selftest'}, "expect": {'same_as_zero': 'true'}},

@@ -2,6 +2,10 @@ name: Houndoom Mega
 chrooked_id: houndoommega
 aka: { pokeemerald: SPECIES_HOUNDOOM_MEGA }
 types: [Dark, Fire]
+abilities:
+  primary: Burnout
+  secondary: Burnout
+  hidden: Burnout
 stats: { hp: 75, atk: 135, def: 80, spa: 130, spd: 86, spe: 114 }
 learnset:
   - { level: 0, move: Nasty Plot }
