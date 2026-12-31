@@ -180,6 +180,20 @@ def test_decisions_reject_unknown_anchor_and_custom_clash(env):
     assert resp.status_code == 422 and "Poison Heal" in resp.json()["detail"]
 
 
+def test_decisions_evo_levels_validated_and_stored(env):
+    client, design_dir = env
+    client.post("/api/design/ingest")
+    _force_state(design_dir, "proposed")
+    for bad in ({"goodra": 0}, {"goodra": "40"}, {"goomy": 20}):
+        resp = client.put("/api/design/goodra/decisions?realize=false", json={"evo_levels": bad})
+        assert resp.status_code == 422, bad
+    resp = client.put(
+        "/api/design/goodra/decisions?realize=false", json={"evo_levels": {"goodra": 45}}
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["decisions"]["evo_levels"] == {"goodra": 45}
+
+
 def test_decisions_from_queued_is_409(env):
     client, _ = env
     client.post("/api/design/ingest")

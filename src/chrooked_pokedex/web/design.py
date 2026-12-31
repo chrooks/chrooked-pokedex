@@ -24,7 +24,8 @@ from . import dex as dexmod
 from .design_store import DesignError, DesignRecord, DesignStore
 
 DECISION_KEYS = {
-    "typing", "abilities", "anchors", "drop", "custom", "stats", "skip_pre", "notes", "pins"
+    "typing", "abilities", "anchors", "drop", "custom", "stats", "skip_pre", "notes", "pins",
+    "evo_levels",
 }
 STAT_KEYS = {"hp", "atk", "def", "spa", "spd", "spe"}
 
@@ -150,6 +151,22 @@ def validate_decisions(
             if name not in move_names:
                 raise HTTPException(status_code=422, detail=f"Move {name!r} (pins) is not in the pool.")
 
+    evo_levels = body.get("evo_levels")
+    if evo_levels is not None:
+        if not isinstance(evo_levels, dict) or not all(
+            isinstance(k, str) and isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 100
+            for k, v in evo_levels.items()
+        ):
+            raise HTTPException(
+                status_code=422, detail="evo_levels must map evolved stage ids to levels 1-100."
+            )
+        for cid in evo_levels:
+            entry = snapshot.get("species", {}).get(cid) or {}
+            if not (entry.get("evolution") or {}).get("from"):
+                raise HTTPException(
+                    status_code=422, detail=f"evo_levels: {cid!r} has no pre-evolution."
+                )
+
     notes = body.get("notes", "")
     if notes is not None and not isinstance(notes, str):
         raise HTTPException(status_code=422, detail="notes must be a string.")
@@ -163,6 +180,7 @@ def validate_decisions(
         "custom": custom,
         "stats": stats,
         "skip_pre": _str_list(body, "skip_pre"),
+        "evo_levels": {k: int(v) for k, v in (evo_levels or {}).items()},
         "notes": notes or "",
     }
 

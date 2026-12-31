@@ -10,7 +10,8 @@ Line rules (CLAUDE.md "Evolution-line default", ported from the retired
 `line_write.py`): the final gets every row; megas/forms of the final mirror it
 with L0 kept; pre-evos not in `skip_pre` get the rows minus L0; abilities go to
 every non-form stage; typing (when decided) to every stage; stats per stage
-when the preview carries them.
+when the preview carries them; `evo_levels` (evolved stage → level) writes a
+level evolution onto that stage, replacing whatever method it had.
 """
 
 from __future__ import annotations
@@ -67,6 +68,10 @@ def write_line(
             e["name"].casefold() for e in dexmod.build_abilities(snapshot, ruleset) if e.get("name")
         },
     )
+    evo_levels = dict(decisions.get("evo_levels") or {})
+    stray = sorted(set(evo_levels) - set(plan))
+    if stray:
+        raise ValueError(f"evo_levels name stages this ship does not write: {stray}")
     for cid, rows in plan.items():
         payload: dict[str, Any] = {
             "name": snapshot["species"][cid]["name"],
@@ -79,23 +84,33 @@ def write_line(
             payload["types"] = list(decisions["typing"])
         if stats_by_stage.get(cid):
             payload["stats"] = dict(stats_by_stage[cid])
+        if cid in evo_levels:
+            pre = snapshot["species"][cid]["evolution"]
+            payload["evolution"] = {
+                "from": pre.get("from_name") or snapshot["species"][pre["from"]]["name"],
+                "method": {"level": evo_levels[cid]},
+            }
         crudmod.validate_species_references(payload, **pools)
         crudmod.upsert_species(ctx.ruleset_dir, cid, payload, ledger_dir=ctx.ruleset_dir)
     return list(plan)
 
 
-# A design writes learnsets, abilities, typing and stats, never evolutions, so a
-# blocked evolution row (Galarian Mr. Mime's EVO_MOVE Mimic has no Rejuv form)
-# is standing apply debt, not this ship's failure.
+# A design writes evolutions only for stages in `evo_levels`, so a blocked
+# evolution row on any other stage (Galarian Mr. Mime's EVO_MOVE Mimic has no
+# Rejuv form) is standing apply debt, not this ship's failure.
 _NOT_WRITTEN_BY_DESIGN = {"evolution"}
 
 
-def _bad_rows(report_md: str, stages: list[str]) -> list[str]:
+def _bad_rows(report_md: str, stages: list[str], evo_written: frozenset[str] = frozenset()) -> list[str]:
     out = []
     for line in report_md.splitlines():
         if _BAD_ROW.search(line):
             cells = [c.strip() for c in line.split("|")]
-            if len(cells) > 2 and cells[2] in _NOT_WRITTEN_BY_DESIGN:
+            if (
+                len(cells) > 2
+                and cells[2] in _NOT_WRITTEN_BY_DESIGN
+                and not any(cid in evo_written for cid in cells)
+            ):
                 continue
             if any(cid in cells for cid in stages):
                 out.append(line.strip())
@@ -243,7 +258,8 @@ def ship(
 
     for record in written:
         stages = stages_of[record.id]
-        bad = _bad_rows(report_md, stages)
+        evo_written = frozenset((record.decisions or {}).get("evo_levels") or {})
+        bad = _bad_rows(report_md, stages, evo_written)
         try:
             readback = app.state.read_back_ids(target, stages)
         except Exception as error:

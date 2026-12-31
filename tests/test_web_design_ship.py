@@ -262,3 +262,29 @@ def test_ship_falls_back_to_montext_when_snapshot_calls_a_stage_missing(env, mon
     body = env.client.post("/api/design/ship", json={"target_id": "rejuv"}).json()
     assert body["jolteon"]["state"] == "shipped"
     assert calls and calls[0][0]["id"] == "jolteon"
+
+
+def test_write_line_writes_evo_levels_onto_the_evolved_stage(env):
+    decisions = {**_DECISIONS, "evo_levels": {"sliggoo": 30, "goodra": 45}}
+    rec = _record("goodra", ["goomy", "sliggoo", "goodra"], decisions=decisions)
+    ctx = SimpleNamespace(ruleset_dir=env.ruleset_dir)
+    design_ship.write_line(rec, ctx, env.snapshot, Ruleset.load(env.ruleset_dir))
+    reloaded = Ruleset.load(env.ruleset_dir)
+    goodra, sliggoo = reloaded.species["goodra"], reloaded.species["sliggoo"]
+    assert goodra.evolution.from_species == "Sliggoo" and goodra.evolution.method == {"level": 45}
+    assert sliggoo.evolution.from_species == "Goomy" and sliggoo.evolution.method == {"level": 30}
+    assert reloaded.species["goomy"].evolution is None
+
+
+def test_write_line_rejects_evo_levels_for_a_stage_it_does_not_write(env):
+    decisions = {**_DECISIONS, "skip_pre": ["sliggoo"], "evo_levels": {"sliggoo": 30}}
+    rec = _record("goodra", ["goomy", "sliggoo", "goodra"], decisions=decisions)
+    ctx = SimpleNamespace(ruleset_dir=env.ruleset_dir)
+    with pytest.raises(ValueError, match="sliggoo"):
+        design_ship.write_line(rec, ctx, env.snapshot, Ruleset.load(env.ruleset_dir))
+
+
+def test_bad_rows_keep_evolution_rows_for_stages_the_design_wrote():
+    report = "| blocked | evolution | goodra | GOODRA | not renderable |\n"
+    assert design_ship._bad_rows(report, ["goodra"]) == []
+    assert design_ship._bad_rows(report, ["goodra"], frozenset({"goodra"})) == [report.strip()]
