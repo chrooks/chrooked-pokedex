@@ -1,28 +1,35 @@
 name: Pawniard
 chrooked_id: pawniard
 aka: { dex: 624 }
+types: [Dark, Steel]
+abilities:
+  primary: Sharpness
+  secondary: Defiant
+  hidden: Pressure
+stats: { hp: 62, atk: 88, def: 75, spa: 38, spd: 56, spe: 31 }
 learnset:
-  - { level: 1, move: Scratch }
   - { level: 1, move: Leer }
-  - { level: 3, move: Cheap Shot }
-  - { level: 5, move: Fury Cutter }
-  - { level: 10, move: Metal Claw }
-  - { level: 15, move: Torment }
-  - { level: 16, move: Smart Strike }
-  - { level: 20, move: Scary Face }
-  - { level: 25, move: Assurance }
-  - { level: 30, move: Metal Sound }
-  - { level: 35, move: Slash }
-  - { level: 37, move: Night Slash }
-  - { level: 38, move: Heel Drop }
-  - { level: 40, move: Backstab }
-  - { level: 42, move: Pixie Slash }
-  - { level: 43, move: Iron Head }
-  - { level: 45, move: Iron Defense }
-  - { level: 48, move: Havoc }
-  - { level: 50, move: Retaliate }
-  - { level: 55, move: Iron Tail }
-  - { level: 57, move: Excalibur }
-  - { level: 60, move: Swords Dance }
-  - { level: 62, move: Imperial Cleave }
-  - { level: 65, move: Guillotine }
+  - { level: 1, move: Scratch }
+  - { level: 5, move: Pursuit }
+  - { level: 7, move: Power Trip }
+  - { level: 9, move: Bullet Punch }
+  - { level: 12, move: Cheap Shot }
+  - { level: 16, move: Metal Claw }
+  - { level: 23, move: Ceaseless Edge }
+  - { level: 25, move: Knock Off }
+  - { level: 27, move: Smart Strike }
+  - { level: 33, move: Iron Head }
+  - { level: 37, move: Slash }
+  - { level: 40, move: Swords Dance }
+  - { level: 42, move: Aqua Cutter }
+  - { level: 44, move: Night Slash }
+  - { level: 46, move: X-Scissor }
+  - { level: 48, move: Pixie Slash }
+  - { level: 52, move: Imperial Cleave }
+  - { level: 54, move: Sucker Punch }
+  - { level: 56, move: Psycho Cut }
+  - { level: 58, move: Leaf Blade }
+  - { level: 60, move: Sacred Sword }
+  - { level: 62, move: Backstab }
+  - { level: 68, move: Havoc }
+  - { level: 70, move: Excalibur }

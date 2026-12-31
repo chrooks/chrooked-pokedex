@@ -1539,3 +1539,11 @@ Gets Roost, Tailwind, U-Turn, Hurricane at end of learnset
 
 - **Direction:** Pressure / Moxie / and new custom Bad Luck with your anchors. No special moves, no Dragon Ascent, that should be protected. Stealing Bad Luck from Elite Redux. | L0 Sucker Punch; Mold Breaker does bypass Bad Luck; go; The design axis is the intersection of mob-boss social hierarchy and witchcraft symbolism: this creature delegates all dirty work to minions and only strikes personally to finish foes off, while its nocturnal summoning cry, crescent-moon marking, and broom-tail tie every mechanical choice to 'lord of darkness who commands others and punishes failure'.
 - **New mechanics:** Bad Luck (ability): Ported from Elite Redux. While this Pokemon is on the field, opposing Pokemon cannot land critical hits, always roll minimum damage, have 5% lower accuracy, and their moves' secondary effect chances never trigger.
+
+## 2026-12-31 — Houndoom
+
+- **Direction:** Mixed attacker: Flash Fire + Hellfire Breath (fire lore) + Festering Fang (poison lore), each turns one category into setup and the other into payoff. Good poison coverage. Fiery Wrath allowed as a one-line exception. 520 BST, evolves at L30.; The two profile facts treated as the design axis are (1) the never-healing toxic flame — a poison-infused Fire attack that leaves a permanent, compounding status — and (2) pack leadership through combat, meaning the creature rewards aggressive play and KOs. Everything else (utility, secondary abilities, coverage moves) orbits these two pillars.
+
+## 2026-12-31 — Kingambit
+
+- **Direction:** Dark/Steel. Sharpness / Defiant / Pressure on Pawniard+Bisharp, Pressure -> Supreme Overlord on Kingambit. Drop bug coverage outside X-Scissor; more sword/slicing coverage. Kingambit 560 BST. Razor Shell swapped out for Pixie Slash. Aerial Ace cut.; The design axis is 'bladed brute-force warlord': every lore beat emphasizes overwhelming power through bodies covered in blades, commanding armies, and pure physical domination over strategic complexity. This anchors the kit around physical blade/slash attacks, army-commanding utility, and an identity as a heavy hitter that rewards staying in and pressing forward.

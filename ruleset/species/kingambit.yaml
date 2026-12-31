@@ -1,29 +1,37 @@
 name: Kingambit
 chrooked_id: kingambit
 aka: { dex: 983 }
+types: [Dark, Steel]
+abilities:
+  primary: Sharpness
+  secondary: Defiant
+  hidden: Supreme Overlord
+stats: { hp: 100, atk: 140, def: 120, spa: 60, spd: 90, spe: 50 }
 learnset:
   - { level: 0, move: Kowtow Cleave }
-  - { level: 1, move: Metal Burst }
   - { level: 1, move: Leer }
-  - { level: 1, move: Metal Claw }
-  - { level: 1, move: Fury Cutter }
-  - { level: 2, move: Scratch }
-  - { level: 8, move: Cheap Shot }
-  - { level: 15, move: Torment }
-  - { level: 16, move: Smart Strike }
-  - { level: 20, move: Scary Face }
-  - { level: 25, move: Assurance }
-  - { level: 30, move: Metal Sound }
-  - { level: 35, move: Slash }
-  - { level: 37, move: Night Slash }
-  - { level: 40, move: Backstab }
-  - { level: 43, move: Iron Head }
-  - { level: 45, move: Iron Defense }
-  - { level: 50, move: Retaliate }
-  - { level: 53, move: Pixie Slash }
-  - { level: 54, move: Havoc }
-  - { level: 57, move: Iron Tail }
-  - { level: 58, move: Excalibur }
-  - { level: 61, move: Imperial Cleave }
-  - { level: 64, move: Swords Dance }
-  - { level: 70, move: Guillotine }
+  - { level: 1, move: Scratch }
+  - { level: 5, move: Pursuit }
+  - { level: 7, move: Power Trip }
+  - { level: 9, move: Bullet Punch }
+  - { level: 12, move: Cheap Shot }
+  - { level: 16, move: Metal Claw }
+  - { level: 23, move: Ceaseless Edge }
+  - { level: 25, move: Knock Off }
+  - { level: 27, move: Smart Strike }
+  - { level: 33, move: Iron Head }
+  - { level: 37, move: Slash }
+  - { level: 40, move: Swords Dance }
+  - { level: 42, move: Aqua Cutter }
+  - { level: 44, move: Night Slash }
+  - { level: 46, move: X-Scissor }
+  - { level: 48, move: Pixie Slash }
+  - { level: 52, move: Imperial Cleave }
+  - { level: 54, move: Sucker Punch }
+  - { level: 56, move: Psycho Cut }
+  - { level: 58, move: Leaf Blade }
+  - { level: 60, move: Sacred Sword }
+  - { level: 62, move: Backstab }
+  - { level: 68, move: Havoc }
+  - { level: 70, move: Excalibur }
+evolution: { from: Bisharp, method: { level: 54 } }
