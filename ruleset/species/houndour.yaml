@@ -1,28 +1,35 @@
 name: Houndour
 chrooked_id: houndour
 aka: { pokeemerald: SPECIES_HOUNDOUR }
+types: [Dark, Fire]
 abilities:
-  hidden: Infernal Maw
+  primary: Flash Fire
+  secondary: Hellfire Breath
+  hidden: Festering Fang
+stats: { hp: 48, atk: 71, def: 32, spa: 71, spd: 52, spe: 61 }
 learnset:
   - { level: 1, move: Leer }
-  - { level: 1, move: Ember }
-  - { level: 4, move: Howl }
-  - { level: 6, move: Slander }
-  - { level: 8, move: Smog }
-  - { level: 13, move: Roar }
-  - { level: 15, move: Snarl }
-  - { level: 16, move: Bite }
-  - { level: 20, move: Incinerate }
-  - { level: 25, move: Beat Up }
-  - { level: 28, move: Fire Fang }
-  - { level: 29, move: Dark Pulse }
-  - { level: 32, move: Torment }
-  - { level: 37, move: Comeuppance }
-  - { level: 40, move: Foul Play }
-  - { level: 43, move: Night Daze }
-  - { level: 44, move: Flamethrower }
-  - { level: 49, move: Crunch }
-  - { level: 52, move: Nasty Plot }
-  - { level: 56, move: Inferno }
-  - { level: 57, move: Overheat }
+  - { level: 1, move: Scratch }
+  - { level: 5, move: Pursuit }
+  - { level: 9, move: Ember }
+  - { level: 12, move: Cheap Shot }
+  - { level: 16, move: Flame Charge }
+  - { level: 20, move: Will-O-Wisp }
+  - { level: 23, move: Sucker Punch }
+  - { level: 26, move: Burning Jealousy }
+  - { level: 29, move: Toxic }
+  - { level: 31, move: Fire Fang }
+  - { level: 34, move: Crunch }
+  - { level: 37, move: Poison Fang }
+  - { level: 39, move: Fire Lash }
+  - { level: 42, move: Dark Pulse }
+  - { level: 45, move: Sludge Bomb }
+  - { level: 48, move: Throat Chop }
+  - { level: 50, move: Poison Jab }
+  - { level: 52, move: Flamethrower }
+  - { level: 54, move: Fiery Wrath }
+  - { level: 56, move: Heat Wave }
+  - { level: 58, move: Night Daze }
+  - { level: 61, move: Fire Blast }
   - { level: 65, move: Eclipse }
+  - { level: 70, move: Gunk Shot }

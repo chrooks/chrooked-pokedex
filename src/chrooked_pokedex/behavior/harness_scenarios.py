@@ -610,6 +610,22 @@ SCENARIOS_ESSENTIALS21: dict[str, list[dict[str, object]]] = {
         {"stage": 'With the holder fainted, a foe uses Ember.', "select": {'case': 'check', 'label': 'holder_fainted', 'source': 'selftest'}, "expect": {'chance': '10'}},
         {"stage": 'The holder uses Ember.', "select": {'case': 'check', 'label': 'holder_own', 'source': 'selftest'}, "expect": {'chance': '10'}},
     ],
+    "hellfirebreath": [
+        {"stage": 'Hellfire Breath user uses Flamethrower on a burnable foe, many times.', "select": {'move': 'FLAMETHROWER', 'ability': 'true', 'source': 'selftest', 'target_types': 'QMARKS'}, "expect": {'damage': 'NORMAL', 'status_ok': 'true', 'flinch_ok': 'true'}},
+        {"stage": 'Hellfire Breath user uses Flamethrower on a Fire-type foe, many times.', "select": {'move': 'FLAMETHROWER', 'ability': 'true', 'source': 'selftest', 'target_types': 'FIRE'}, "expect": {'damage': 'NORMAL', 'status_ok': 'true', 'flinch_ok': 'true'}},
+        {"stage": 'Hellfire Breath user uses Fire Fang (physical Fire), many times.', "select": {'move': 'FIREFANG', 'ability': 'true', 'source': 'selftest', 'target_types': 'QMARKS'}, "expect": {'damage': 'NORMAL', 'status_ok': 'true', 'flinch_ok': 'true'}},
+        {"stage": 'Hellfire Breath user uses Crunch on a burned foe.', "select": {'case': 'check', 'label': 'physical_burned', 'source': 'selftest'}, "expect": {'boosted': 'true'}},
+        {"stage": 'Hellfire Breath user uses Crunch on a healthy foe.', "select": {'case': 'check', 'label': 'physical_healthy', 'source': 'selftest'}, "expect": {'boosted': 'false'}},
+        {"stage": 'Hellfire Breath user uses Dark Pulse on a burned foe.', "select": {'case': 'check', 'label': 'special_burned', 'source': 'selftest'}, "expect": {'boosted': 'false'}},
+    ],
+    "festeringfang": [
+        {"stage": 'Festering Fang user uses Crunch on a poisonable foe, many times.', "select": {'case': 'check', 'label': 'bad_poison', 'source': 'selftest'}, "expect": {'rate_ok': 'true', 'all_bad': 'true'}},
+        {"stage": 'Festering Fang user uses Crunch on a Steel-type foe, many times.', "select": {'move': 'CRUNCH', 'ability': 'true', 'source': 'selftest', 'target_types': 'STEEL'}, "expect": {'damage': 'NORMAL', 'status_ok': 'true', 'flinch_ok': 'true'}},
+        {"stage": 'Festering Fang user uses Dark Pulse on a poisoned foe.', "select": {'case': 'check', 'label': 'special_poisoned', 'source': 'selftest'}, "expect": {'boosted': 'true'}},
+        {"stage": 'Festering Fang user uses Dark Pulse on a badly poisoned foe.', "select": {'case': 'check', 'label': 'special_toxic', 'source': 'selftest'}, "expect": {'boosted': 'true'}},
+        {"stage": 'Festering Fang user uses Dark Pulse on a healthy foe.', "select": {'case': 'check', 'label': 'special_healthy', 'source': 'selftest'}, "expect": {'boosted': 'false'}},
+        {"stage": 'Festering Fang user uses Crunch on a poisoned foe.', "select": {'case': 'check', 'label': 'physical_poisoned', 'source': 'selftest'}, "expect": {'boosted': 'false'}},
+    ],
     "deadeye": [
         {"stage": 'Use Hydro Pump on a +6 evasion Sand Veil foe in a sandstorm.', "select": {'case': 'check', 'label': 'hydro_pump_evasive', 'source': 'selftest'}, "expect": {'never_misses': 'true'}},
         {"stage": 'Use Snipe Shot on a foe at +2 Sp. Def.', "select": {'case': 'check', 'label': 'snipe_shot_raised', 'source': 'selftest'}, "expect": {'same_as_zero': 'true'}},

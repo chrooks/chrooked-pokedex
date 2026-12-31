@@ -1,0 +1,34 @@
+# Behavior spec — human-owned. The seed never touches this folder.
+name: Festering Fang
+chrooked_id: festeringfang
+applies_to: ability
+aka: {  }
+effects:
+  - summary: Physical moves gain a 30% chance to badly poison.
+    trigger: status-apply
+    when: this Pokemon's physical-category damaging move damages a target that can be poisoned
+    effect: with 30% probability, badly poison (toxic) the target, rolled independently of the move's own added effect
+  - summary: Special moves deal 1.3x damage to poisoned foes.
+    trigger: damage-calc
+    when: this Pokemon uses a special-category damaging move on a poisoned or badly poisoned target
+    effect: multiply the move's damage by 1.3
+test_cases:
+  - given: a Festering Fang user uses Crunch many times against a poisonable target
+    expect: the target is badly poisoned about 30% of the time, and every poison it lands is bad poison
+  - given: a Festering Fang user uses Crunch against a Steel-type
+    expect: it never poisons (Steel-types are poison-immune)
+  - given: a Festering Fang user uses Dark Pulse against a poisoned target
+    expect: damage is multiplied by 1.3
+  - given: a Festering Fang user uses Dark Pulse against a badly poisoned target
+    expect: damage is multiplied by 1.3
+  - given: a Festering Fang user uses Dark Pulse against a target with no status
+    expect: no boost
+  - given: a Festering Fang user uses Crunch (physical) against a poisoned target
+    expect: no boost; the payoff is special only
+notes:
+  - "Designed for Houndoom (Atk 110 / SpA 110), 2026-12-31: the mirror of Hellfire Breath. Physical moves set up the poison, special moves cash it in, so a mixed attacker is rewarded for splitting."
+  - "The poison uses the engine's own poison check (Poison- and Steel-types unless the user has Corrosion, Immunity, Pastel Veil, an existing status, Safeguard) and is shaped like Poison Touch: no roll through Shield Dust (unless mold-broken), Covert Cloak, or a substitute, and only after the hit dealt damage."
+  - It inflicts the engine's bad poison (the toxic counter starts at 1). It rolls independently of the move's own added effect; once either statuses the target, the other fails.
+  - Plain and bad poison both count as poisoned for the payoff. Category is read from the move as used for this hit. The 1.3x rides the attacker's damage modifiers, so Mold Breaker never affects it and the AI's damage estimate models it.
+engine_hints:
+  essentials: "Rejuv: references/rejuv-harness/chrooked_festeringfang.rb, CHROOKED_DAMAGE_MODS (pbIsSpecial?(attacker, type) and opponent.status == :POISON -> 1.3; Rejuv's bad poison is :POISON with statusCount 1) and CHROOKED_ON_DEAL (pbIsPhysical?, pbCanPoison?, Shield Dust / Covert Cloak gate as Rejuv's Poison Touch, 30% -> pbPoison(user, true)). Essentials 21: references/essentials21-harness/chrooked_festeringfang.rb, Battle::AbilityEffects::DamageCalcFromUser (power_multiplier x1.3) and OnDealingHit (physicalMove?, pbCanPoison?, Shield Dust as Poison Touch, pbPoison(user, msg, true))."

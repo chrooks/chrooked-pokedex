@@ -1,31 +1,37 @@
 name: Houndoom
 chrooked_id: houndoom
 aka: { pokeemerald: SPECIES_HOUNDOOM }
+types: [Dark, Fire]
 abilities:
-  hidden: Infernal Maw
-stats: { atk: 105 }
+  primary: Flash Fire
+  secondary: Hellfire Breath
+  hidden: Festering Fang
+stats: { hp: 75, atk: 110, def: 50, spa: 110, spd: 80, spe: 95 }
 learnset:
+  - { level: 0, move: Nasty Plot }
   - { level: 1, move: Leer }
-  - { level: 1, move: Howl }
-  - { level: 1, move: Nasty Plot }
-  - { level: 1, move: Ember }
-  - { level: 2, move: Smog }
-  - { level: 3, move: Thunder Fang }
-  - { level: 7, move: Slander }
-  - { level: 13, move: Roar }
-  - { level: 15, move: Snarl }
-  - { level: 16, move: Bite }
-  - { level: 20, move: Incinerate }
-  - { level: 26, move: Beat Up }
-  - { level: 29, move: Dark Pulse }
-  - { level: 30, move: Fire Fang }
-  - { level: 35, move: Torment }
-  - { level: 41, move: Comeuppance }
-  - { level: 43, move: Night Daze }
-  - { level: 45, move: Foul Play }
-  - { level: 50, move: Flamethrower }
-  - { level: 56, move: Crunch }
-  - { level: 57, move: Overheat }
-  - { level: 59, move: Eclipse }
-  - { level: 62, move: Inferno }
-evolution: { from: Houndour, method: { level: 32 } }
+  - { level: 1, move: Scratch }
+  - { level: 5, move: Pursuit }
+  - { level: 9, move: Ember }
+  - { level: 12, move: Cheap Shot }
+  - { level: 16, move: Flame Charge }
+  - { level: 20, move: Will-O-Wisp }
+  - { level: 23, move: Sucker Punch }
+  - { level: 26, move: Burning Jealousy }
+  - { level: 29, move: Toxic }
+  - { level: 31, move: Fire Fang }
+  - { level: 34, move: Crunch }
+  - { level: 37, move: Poison Fang }
+  - { level: 39, move: Fire Lash }
+  - { level: 42, move: Dark Pulse }
+  - { level: 45, move: Sludge Bomb }
+  - { level: 48, move: Throat Chop }
+  - { level: 50, move: Poison Jab }
+  - { level: 52, move: Flamethrower }
+  - { level: 54, move: Fiery Wrath }
+  - { level: 56, move: Heat Wave }
+  - { level: 58, move: Night Daze }
+  - { level: 61, move: Fire Blast }
+  - { level: 65, move: Eclipse }
+  - { level: 70, move: Gunk Shot }
+evolution: { from: Houndour, method: { level: 30 } }

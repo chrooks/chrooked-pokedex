@@ -1,0 +1,35 @@
+# Behavior spec — human-owned. The seed never touches this folder.
+name: Hellfire Breath
+chrooked_id: hellfirebreath
+applies_to: ability
+aka: {  }
+effects:
+  - summary: Special Fire moves gain a 30% chance to burn.
+    trigger: status-apply
+    when: this Pokemon's special-category Fire-type damaging move damages a target that can be burned
+    effect: with 30% probability, apply the burn status to the target, rolled independently of the move's own burn chance
+  - summary: Physical moves deal 1.3x damage to burned foes.
+    trigger: damage-calc
+    when: this Pokemon uses a physical-category damaging move on a burned target
+    effect: multiply the move's damage by 1.3
+test_cases:
+  - given: a Hellfire Breath user uses Flamethrower many times against a burnable target
+    expect: the ability burns the target about 30% of the time, on top of the move's own 10%
+  - given: a Hellfire Breath user uses Flamethrower against a Fire-type
+    expect: the ability never burns it (Fire-types are burn-immune)
+  - given: a Hellfire Breath user uses Fire Fang (a physical Fire move)
+    expect: no added burn chance from the ability; only the move's own
+  - given: a Hellfire Breath user uses Crunch against a burned target
+    expect: damage is multiplied by 1.3
+  - given: a Hellfire Breath user uses Crunch against a target with no status
+    expect: no boost
+  - given: a Hellfire Breath user uses Dark Pulse (special) against a burned target
+    expect: no boost; the payoff is physical only
+notes:
+  - "Designed for Houndoom (Atk 110 / SpA 110), 2026-12-31: special Fire moves set up the burn, physical moves cash it in, so a mixed attacker is rewarded for splitting."
+  - "Burn-chance stacking: the ability's 30% and the move's own burn chance roll independently; whichever lands first burns, the other then fails because the target is already statused (Flamethrower: about 37% combined). Never a double burn and no chance is replaced."
+  - "The burn uses the engine's own burn check (Fire-types, Water Veil, Water Bubble, an existing status, Safeguard) and is shaped like Poison Touch: no roll through Shield Dust (unless mold-broken), Covert Cloak, or a substitute, and only after the hit dealt damage."
+  - Category and type are read from the move as used for this hit. The 1.3x rides the attacker's damage modifiers, so Mold Breaker never affects it and the AI's damage estimate models it.
+  - The holder's own burn still halves its physical damage; the payoff reads the target's burn only.
+engine_hints:
+  essentials: "Rejuv: references/rejuv-harness/chrooked_hellfirebreath.rb, CHROOKED_DAMAGE_MODS (physical via pbIsPhysical?(attacker, type) and opponent.status == :BURN -> 1.3) and CHROOKED_ON_DEAL (Fire + pbIsSpecial?, pbCanBurn?, Shield Dust / Covert Cloak gate as Rejuv's Poison Touch, 30% -> pbBurn). Essentials 21: references/essentials21-harness/chrooked_hellfirebreath.rb, Battle::AbilityEffects::DamageCalcFromUser (power_multiplier x1.3) and OnDealingHit (calcType :FIRE + specialMove?, pbCanBurn?, Shield Dust as Poison Touch)."
